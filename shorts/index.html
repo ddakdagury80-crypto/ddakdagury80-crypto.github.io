@@ -11278,6 +11278,9 @@
     var nm = spokenNameOf(inp) || inp.name || '상품';
     nm = stripSpace(String(nm).replace(/\[[^\]]*\]|\([^)]*\)/g, ' '));
     nm = stripSpace(nm.replace(/\s*\d+(?:[.,]\d+)?\s*(?:킬로그램|킬로|그램|밀리리터|리터|개입|박스|세트|개|입|팩|포|정|장|매|종|봉|병|캔)(?![가-힣])/g, ' '));
+    nm = stripSpace(nm.replace(/\s*\d+(?:[.,]\d+)?\s*(?:kg|g|ml|l)(?![a-zA-Z가-힣])/gi, ' '));
+    // 이벤트·혜택 문구는 위쪽 이벤트 자막으로 따로 나오니 상품명에서는 덜어낸다
+    nm = stripSpace(nm.replace(/(오늘의?\s*특가|타임\s*특가|한정\s*특가|핫딜|초특가|특가|무료\s*배송|무\s*배|한정\s*수량|수량\s*한정|선착순|쿠폰\s*할인|할인\s*쿠폰|쿠폰|1\s*\+\s*1|2\s*\+\s*1|사은품\s*증정|사은품|증정|최대\s*\d+\s*%\s*할인|\d+\s*%\s*할인|세일|할인)/g, ' '));
     if(nm.length > 14) nm = stripSpace(nm.slice(0, 14));
     return nm || stripSpace(String(spokenNameOf(inp) || inp.name || '상품'));
   }
