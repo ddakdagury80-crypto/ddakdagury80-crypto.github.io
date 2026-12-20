@@ -696,6 +696,9 @@
   .actor-card[aria-pressed="true"]{border-color:var(--brand);box-shadow:0 0 0 3px rgba(255,59,92,.2);background:var(--brand-soft);}
   .actor-thumb{position:relative;display:block;width:100%;aspect-ratio:3 / 4;background:linear-gradient(160deg,#f3e8e2,#e7d9f5);overflow:hidden;}
   .actor-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;display:block;}
+  .actor-badge{position:absolute;top:4px;left:4px;z-index:2;max-width:calc(100% - 34px);padding:2px 5px;border-radius:8px;font-size:8.6px;font-weight:900;line-height:1.3;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:0 2px 5px rgba(0,0,0,.22);}
+  .actor-badge.is-video{background:linear-gradient(135deg,#ff3b5c,#ff7a45);color:#fff;}
+  .actor-badge.is-photo{background:rgba(255,255,255,.93);color:#5c4a8e;border:1px solid #e3d9ff;}
   .actor-pick{position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font-size:13px;font-weight:900;line-height:22px;text-align:center;display:none;box-shadow:0 2px 6px rgba(0,0,0,.28);}
   .actor-card[aria-pressed="true"] .actor-pick{display:block;}
   .actor-body{display:block;padding:6px 4px 8px;min-width:0;}
@@ -1048,10 +1051,10 @@
       <h3>출연 배우 고르기</h3>
       <span class="studio-count" id="modelBadge">유나</span>
     </div>
-    <p class="sub-note">실사 한국인 배우 11명 중 상품에 어울리는 배우를 고르세요. 배우가 화면에 나와 장면마다 표정·손짓을 바꾸며 상품 장점을 말하고, 말하는 동안 호흡과 음파 링이 살아 움직여요.</p>
+    <p class="sub-note">실사 한국인 배우 11명(살아 움직이는 🎬 영상 배우 6명 + 🖼️ 사진 배우 5명) 중 상품에 어울리는 배우를 고르세요. 🎬 영상 배우는 눈을 깜빡이고 손짓하며 말하는 실제 영상이 화면에 나오고, 말하는 동안 호흡과 음파 링이 함께 살아 움직여요.</p>
     <button type="button" class="btn btn-soft actor-auto-btn" id="actorAutoBtn">✨ 상품에 맞는 배우 자동 추천</button>
     <p class="actor-auto-note" id="actorAutoNote">상품명을 넣고 대본을 만들면 상품에 가장 어울리는 실사 배우를 자동으로 골라 드려요.</p>
-    <div class="actor-grid" id="actorGrid" role="radiogroup" aria-label="실사 배우 11명 중 고르기"></div>
+    <div class="actor-grid" id="actorGrid" role="radiogroup" aria-label="실사 배우 11명(영상 배우 6명·사진 배우 5명) 중 고르기"></div>
     <div class="chips model-chips" id="modelChips" role="radiogroup" aria-label="다른 출연 모델 선택">
       <button type="button" class="chip model-chip" data-model="custom" role="radio" aria-checked="false" aria-pressed="false">📸 내 사진·영상 넣기</button>
       <button type="button" class="chip model-chip" data-model="illus" role="radio" aria-checked="false" aria-pressed="false">🎨 일러스트 캐릭터(유나·민준)</button>
@@ -5282,16 +5285,17 @@
   };
   var MODEL_LABEL = { actor: '실사 배우', illus: '일러스트 캐릭터', custom: '내 사진·영상 모델', off: '배우 끄기' };
 
-  /* ===== 실사 한국인 배우 11명 (actors/<id>.webp · 540×720 · 18~55KB) ===== */
+  /* ===== 실사 한국인 배우 11명 (사진 actors/<id>.webp · 540×720 / 영상 배우 6명 actors/<id>.mp4 · 540×960 · 4초 루프) ===== */
+  /* 🎬 video:true = 살아 움직이는 영상 배우(soojin·jiyeon·yuna·donghyun·minjun·youngho), 나머지 5명은 사진 배우 */
   var ACTOR_CDN_BASE = 'https://ddakdagury80-crypto.github.io/shorts/actors/';
   var ACTORS = [
-    { id:'soojin', name:'수진', age:'30대', emoji:'🍳', role:'주방·식품', outfit:'린넨 앞치마', short:'앞치마', tone:'#e08a3c',
+    { id:'soojin', name:'수진', age:'30대', emoji:'🍳', role:'주방·식품', outfit:'린넨 앞치마', short:'앞치마', tone:'#e08a3c', video:true,
       hint:'감귤·스팸·반찬·식재료·주방용품',
       keys:['감귤','한라봉','천혜향','오렌지','과일','사과','포도','딸기','복숭아','바나나','수박','참외','키위','망고','체리','블루베리','자두','석류','레몬','토마토','샤인머스켓','스팸','햄','반찬','김치','식재료','채소','야채','정육','수산','생선','새우','오징어','쌀','잡곡','견과','아몬드','호두','주방','조리','프라이팬','냄비','도마','밀폐','용기','그릇','식기','커피','음료','주스','생수','탄산','라면','즉석','통조림','참치','계란','달걀','우유','소시지','도시락','양념','소스','간장','된장','고추장','식용유','꿀','잼','시리얼','젓갈','어묵','만두','카레','스프','양파','마늘','감자','고구마','버섯','나물','두부','콩나물','식품','먹거리','신선','가공식품','제철','산지','농산','축산','해산','에어프라이어','믹서','블렌더','밥솥','전자레인지','주전자','녹차','홍차','보리차','옥수수차','유자차','대추차','생강차','떡','빵','고춧가루','참기름','들기름','후추','소금','설탕','시럽','토핑','드레싱','마요네즈','케첩','머스터드','치즈','버터','요거트','요구르트','두유','순두부','맛김','미역','다시마','멸치','건어물','한끼','식탁','반찬거리','식단'] },
-    { id:'jiyeon', name:'지연', age:'40대', emoji:'🧺', role:'살림·리빙', outfit:'베이지 가디건', short:'가디건', tone:'#7a8f5a',
+    { id:'jiyeon', name:'지연', age:'40대', emoji:'🧺', role:'살림·리빙', outfit:'베이지 가디건', short:'가디건', tone:'#7a8f5a', video:true,
       hint:'이불·세탁·수납·생활용품',
       keys:['이불','차렵','침구','패브릭','베개','시트','커튼','블라인드','카페트','러그','매트','수건','타월','세탁','빨래','섬유유연제','세제','표백','얼룩','수납','정리','정리함','바구니','옷걸이','행거','청소포','걸레','밀대','빗자루','먼지','탈취','제습','방향제','디퓨저','생활용품','생필품','살림','리빙','홈데코','방수','매트리스','토퍼','쿠션','방석','담요','무릎담요','전기요','온수매트','수면','숙면','호텔수건','극세사','양털','이불커버','기능성패드','건조대','빨래건조대','다리미','스팀다리미','옷정리','압축팩','제습제','방습','신발정리','신발장','정리대'] },
-    { id:'yuna', name:'유나', age:'20대 후반', emoji:'🛍️', role:'데일리·인기템', outfit:'크림 니트', short:'크림 니트', tone:'#d98a8a',
+    { id:'yuna', name:'유나', age:'20대 후반', emoji:'🛍️', role:'데일리·인기템', outfit:'크림 니트', short:'크림 니트', tone:'#d98a8a', video:true,
       hint:'범용 기본 추천',
       keys:['데일리','인기','베스트','스테디','기본템','필수템','꿀템','만능','올인원','입문','무난','실속','특가','신상','신제품','리뉴얼','컬러','인테리어','홈','가정','1위','국민템','화제','핫템','아이템'] },
     { id:'seoyeon', name:'서연', age:'30대', emoji:'💄', role:'뷰티·패션·오피스', outfit:'화이트 블라우스', short:'블라우스', tone:'#c96f8f',
@@ -5300,10 +5304,10 @@
     { id:'hayoung', name:'하영', age:'20대 초반', emoji:'✨', role:'간식·MZ·소품', outfit:'파스텔 니트', short:'파스텔 니트', tone:'#e29ac2',
       hint:'디저트·문구·소형템',
       keys:['간식','디저트','케이크','마카롱','쿠키','젤리','사탕','아이스크림','빙수','푸딩','도넛','와플','브라우니','휘낭시에','약과','한과','양갱','캐러멜','카라멜','스낵','팝콘','육포','문구','다이어리','노트','형광펜','볼펜','필통','스티커','마스킹테이프','포토카드','키링','인형','봉제','토이','피규어','장난감','폰케이스','케이스','그립톡','스마트톡','헤어핀','머리끈','헤어밴드','집게핀','저금통','보틀','무드등','무드','트렌디','MZ','소품','퍼즐','보드게임','리본','파우치','포토북','스티커북','컬러링','캘리그라피','수첩','메모지','포스트잇','자석','키홀더','뱃지','아크릴'] },
-    { id:'donghyun', name:'동현', age:'20대 후반', emoji:'💪', role:'헬스·다이어트·스포츠', outfit:'운동복 집업', short:'운동복', tone:'#4a8fd6',
+    { id:'donghyun', name:'동현', age:'20대 후반', emoji:'💪', role:'헬스·다이어트·스포츠', outfit:'운동복 집업', short:'운동복', tone:'#4a8fd6', video:true,
       hint:'프로틴·운동기구·건강기능식품',
       keys:['프로틴','단백질','웨이','보충제','헬스','운동','홈트','요가','필라테스','스트레칭','폼롤러','마사지건','덤벨','아령','케틀벨','바벨','푸시업','턱걸이','철봉','저항밴드','줄넘기','러닝','조깅','마라톤','사이클','실내자전거','수영','수영복','스쿼트','다이어트','체중','체지방','칼로리','근육','근력','유산소','크로스핏','복근','복부','허벅지','종아리','팔굽혀펴기','배드민턴','테니스','골프','축구','농구','야구','볼링','탁구','배구','스포츠','운동기구','운동복','드라이핏','압박','보호대','무릎보호대','손목보호대','헬스장','홈짐','짐볼','요가매트','헬스용품','스포츠용품'] },
-    { id:'minjun', name:'민준', age:'30대 초반', emoji:'🔌', role:'가전·테크', outfit:'네이비 셔츠', short:'네이비 셔츠', tone:'#3b4d8f',
+    { id:'minjun', name:'민준', age:'30대 초반', emoji:'🔌', role:'가전·테크', outfit:'네이비 셔츠', short:'네이비 셔츠', tone:'#3b4d8f', video:true,
       hint:'청소기·전자기기·스마트템',
       keys:['청소기','핸디청소기','로봇청소기','가전','전자','디지털','테크','스마트','스마트워치','워치','충전기','충전','보조배터리','배터리','케이블','usb','C타입','이어폰','블루투스','헤드폰','스피커','사운드바','모니터','키보드','마우스','노트북','태블릿','컴퓨터','메모리','라우터','공유기','와이파이','공기청정기','제습기','가습기','선풍기','서큘레이터','히터','온풍기','드라이기','헤어드라이어','고데기','면도기','전동칫솔','세탁기','건조기','냉장고','인덕션','커피머신','청소','진공','흡입','먼지통','스팀청소기','물걸레','led','캠코더','카메라','삼각대','셀카봉','프로젝터','빔프로젝터','리모컨','멀티탭','콘센트','플러그','어댑터','무선','블랙박스','내비게이션','액션캠','전동','모터','공기','스마트홈','스마트폰','휴대폰','핸드폰','충전식','전자기기','가전제품','디지털기기','주방가전','생활가전'] },
     { id:'taehyun', name:'태현', age:'20대 중반', emoji:'🎧', role:'패션·취미·자취', outfit:'후드 스트리트', short:'후드', tone:'#4b4652',
@@ -5315,7 +5319,7 @@
     { id:'junho', name:'준호', age:'40대 중반', emoji:'🏠', role:'가구·공구·실용템', outfit:'차콜 니트', short:'차콜 니트', tone:'#5c5c66',
       hint:'실용·가성비·생활가전',
       keys:['가구','의자','책상','테이블','식탁','선반','서랍','장식장','옷장','침대','소파','스툴','협탁','공구','드라이버','전동드라이버','렌치','망치','펜치','톱','사포','글루건','접착제','순간접착','실리콘','페인트','도배','벽지','시트지','수리','보수','나사','피스','볼트','너트','체인','자물쇠','경첩','손잡이','호스','수도','배관','밸브','전기','공구세트','공구함','작업대','사다리','안전화','실용','가성비','대용량','업소용','가정용','방충망','창문','베란다','정원','원예','화분','텃밭','삽','전지가위','카트','손수레','대차','벽선반','거실','조명','스탠드','형광등','전등','전구','수납장','책꽂이','책장','거실장','화장대','드레서','벤치','파라솔','그늘막','생활가전'] },
-    { id:'youngho', name:'영호', age:'50대 초반', emoji:'🎁', role:'건강·효도·선물', outfit:'안경·재킷', short:'안경 재킷', tone:'#a05a3c',
+    { id:'youngho', name:'영호', age:'50대 초반', emoji:'🎁', role:'건강·효도·선물', outfit:'안경·재킷', short:'안경 재킷', tone:'#a05a3c', video:true,
       hint:'홍삼·영양제·명절선물',
       keys:['홍삼','홍삼정','영양제','비타민','유산균','프로바이오틱스','오메가','루테인','마그네슘','아연','철분','칼슘','관절','연골','콘드로이친','글루코사민','면역','건강기능식품','건강식품','보양','녹용','산삼','인삼','보약','한방','효도','명절','추석','설날','어버이','부모님','시부모','장인','장모','답례','상견례','건강','혈압','혈당','금연','금주','지팡이','보행기','안마','안마기','전동안마','어깨','허리','온열','찜질','족욕','발마사지','내복','발열','기모','보양식','굴비','한우','갈비','영양','홍삼스틱','홍삼진액','침향','공진단','경옥고','쌍화차','도라지','더덕','숙취','간건강','밀크씨슬','코엔자임','엽산','비오틴','아르기닌','멜라토닌','철분제','칼슘제','눈건강','노안','기력','선물세트','명절선물','효도선물','답례품'] }
   ];
@@ -5324,6 +5328,8 @@
     return null;
   }
   function actorImagePath(a){ return 'actors/' + a.id + '.webp'; }
+  function isVideoActor(a){ return !!(a && a.video); }
+  function actorVideoPath(a){ return 'actors/' + a.id + '.mp4'; }
 
   /* ----- 실사 배우 이미지 로더 (상대경로 → CDN 절대경로 → CORS 없이 순서로 안전 폴백) ----- */
   var ACTOR_IMG = {};
@@ -5371,6 +5377,87 @@
     return rec;
   }
 
+  /* ----- 살아 움직이는 실사 영상 배우 로더 (actors/<id>.mp4 · 540×960 · 4초 루프 · muted/loop/playsInline/crossOrigin=anonymous/preload=auto) ----- */
+  // 숨겨진 <video> 를 하나씩 만들어 캔버스에 실시간으로 그린다. 영상이 준비되기 전에는 포스터 사진(webp)이 즉시 대신 그려진다.
+  var ACTOR_VID = {};
+  function loadActorVideo(a){
+    if(!isVideoActor(a)) return null;
+    var rec = ACTOR_VID[a.id];
+    if(rec) return rec;
+    var v = document.createElement('video');
+    rec = { el: v, state: 'loading', url: '', waiters: [] };
+    ACTOR_VID[a.id] = rec;
+    var isFile = false;
+    try{ isFile = (typeof location !== 'undefined' && location.protocol === 'file:'); }catch(e){}
+    try{
+      v.muted = true; v.setAttribute('muted', '');
+      v.loop = true; v.setAttribute('loop', '');
+      v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+      v.preload = 'auto'; v.setAttribute('preload', 'auto');
+      v.crossOrigin = 'anonymous';
+      try{ v.disablePictureInPicture = true; }catch(e){}
+      v.style.cssText = 'position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;';
+      v.setAttribute('aria-hidden', 'true');
+      v.setAttribute('data-actor-video', a.id);
+    }catch(e){}
+    var stage = -1;
+    function finish(ok){
+      if(rec.state !== 'loading') return;
+      rec.state = ok ? 'ok' : 'error';
+      var ws = rec.waiters || []; rec.waiters = [];
+      for(var i = 0; i < ws.length; i++){ try{ ws[i](ok); }catch(e){} }
+      try{ if(ok && state.generated) refreshStudioPreviewSoon(); }catch(e){}
+    }
+    function tryStage(n){
+      if(n > 1){ finish(false); return; }
+      stage = n;
+      try{
+        try{ v.crossOrigin = 'anonymous'; }catch(e){}
+        rec.url = (n === 0) ? actorVideoPath(a) : (ACTOR_CDN_BASE + a.id + '.mp4');
+        v.src = rec.url;
+        try{ v.load(); }catch(e){}
+      }catch(e){ tryStage(n + 1); }
+    }
+    function onReady(){
+      try{
+        if(v.videoWidth > 0 && v.videoHeight > 0) finish(true);
+        else if(stage < 1) tryStage(stage + 1);
+        else finish(false);
+      }catch(e){ finish(false); }
+    }
+    v.addEventListener('loadeddata', onReady);
+    v.addEventListener('canplay', function(){ try{ if(v.readyState >= 2 && v.videoWidth > 0) finish(true); }catch(e){} });
+    v.addEventListener('error', function(){ if(stage < 1) tryStage(stage + 1); else finish(false); });
+    try{ document.body.appendChild(v); }catch(e){}
+    // file:// 로 연 단일 HTML 파일은 옆에 actors 폴더가 없으니 곧바로 깃허브 페이지 절대 주소에서 불러온다
+    tryStage(isFile ? 1 : 0);
+    return rec;
+  }
+  // 영상 배우 재생/일시정지를 미리보기 ▶ 재생·MP4 녹화 상태와 맞춘다
+  function syncActorVideoPlay(play){
+    if(studio.model !== 'actor') return;
+    var a = actorById(studio.actorId) || ACTORS[0];
+    if(!isVideoActor(a)) return;
+    var rec = loadActorVideo(a);
+    if(!rec || rec.state !== 'ok' || !rec.el) return;
+    try{
+      if(play){
+        if(rec.el.paused){
+          rec.el.muted = true;
+          var pr = rec.el.play();
+          if(pr && pr.catch) pr.catch(function(){});
+        }
+      } else if(!rec.el.paused){ rec.el.pause(); }
+    }catch(e){}
+  }
+  function resetActorVideo(){
+    if(studio.model !== 'actor') return;
+    var a = actorById(studio.actorId) || ACTORS[0];
+    if(!isVideoActor(a)) return;
+    var rec = ACTOR_VID[a.id];
+    if(rec && rec.el){ try{ rec.el.currentTime = 0; }catch(e){} }
+  }
+
   /* ----- 상품에 맞는 배우 자동 추천 (상품명·장점·카테고리·쇼핑몰·음식/물건 여부) ----- */
   function actorCountHits(text, key){
     if(!text || !key) return 0;
@@ -5378,12 +5465,24 @@
     while(true){ i = text.indexOf(k, i); if(i === -1) break; n++; i += k.length; }
     return n;
   }
+  /* 사진 배우가 강한 상품군은 가장 어울리는 영상 배우에게 점수를 넘겨, 자동 추천이 6명 영상 배우를 우선 고르게 한다 (11명 모두는 언제든 직접 고를 수 있음) */
+  var PHOTO_TO_VIDEO = {
+    seoyeon: ['yuna'],              // 뷰티·패션·오피스 → 20대 후반 여성 데일리
+    hayoung: ['yuna'],              // 간식·MZ·소품 → 데일리·인기템
+    taehyun: ['donghyun', 'minjun'], // 패션·취미·자취 → 20대 후반 남성 / 가전·테크
+    chaeyoung: ['donghyun', 'yuna'], // 여행·캠핑·외출 → 운동복 집업 / 데일리
+    junho: ['minjun', 'jiyeon']     // 가구·공구·실용템 → 가전·테크 / 살림·리빙
+  };
+  function actorIndexById(id){
+    for(var i = 0; i < ACTORS.length; i++){ if(ACTORS[i].id === id) return i; }
+    return -1;
+  }
   function recommendActor(inp){
     inp = inp || {};
     var nm = String(inp.name || '').toLowerCase();
     var bs = (inp.benefits || []).join(' ').toLowerCase();
     var cat = [inp.catLabel || '', inp.category || '', inp.mall || ''].join(' ').toLowerCase();
-    var best = null, bestScore = 0, bestHits = [];
+    var rawScores = [], rawHits = [];
     for(var a = 0; a < ACTORS.length; a++){
       var act = ACTORS[a], score = 0, hits = [];
       for(var k = 0; k < act.keys.length; k++){
@@ -5394,7 +5493,27 @@
         score += w * (hN * 3 + hB * 1 + hC * 1.5);
         hits.push(key);
       }
-      if(score > bestScore){ bestScore = score; best = act; bestHits = hits; }
+      rawScores.push(score); rawHits.push(hits);
+    }
+    // 사진 배우가 받은 점수를 가장 어울리는 영상 배우에게도 넘긴다
+    for(var p = 0; p < ACTORS.length; p++){
+      if(isVideoActor(ACTORS[p]) || !rawScores[p]) continue;
+      var mapV = PHOTO_TO_VIDEO[ACTORS[p].id];
+      if(!mapV || !mapV.length) continue;
+      for(var m = 0; m < mapV.length; m++){
+        var vi = actorIndexById(mapV[m]);
+        if(vi < 0 || vi === p) continue;
+        rawScores[vi] += rawScores[p];
+        for(var h = 0; h < rawHits[p].length; h++){
+          if(rawHits[vi].indexOf(rawHits[p][h]) === -1) rawHits[vi].push(rawHits[p][h]);
+        }
+      }
+    }
+    var best = null, bestScore = 0, bestHits = [];
+    for(var j = 0; j < ACTORS.length; j++){
+      var actj = ACTORS[j];
+      var finalScore = rawScores[j] * (isVideoActor(actj) ? 1.15 : 0.7); // 6명 영상 배우 우선 가중치
+      if(finalScore > bestScore){ bestScore = finalScore; best = actj; bestHits = rawHits[j]; }
     }
     var matched = bestScore > 0;
     if(!best){
@@ -5433,6 +5552,7 @@
     studio.actorManual = false;
     studio.actorManualName = '';
     loadActorImage(rec.actor);
+    if(isVideoActor(rec.actor)) loadActorVideo(rec.actor);
     updateModelUI();
     updateActorAutoNote(rec, inp);
     refreshStudioPreviewSoon();
@@ -5477,7 +5597,7 @@
       else if(studio.model === 'illus') h.textContent = '일러스트 캐릭터 ' + (studio.illusWho === 'minjun' ? '민준' : '유나') + '이(가) 화면에 나와 장면마다 표정·손짓을 바꿔요.';
       else {
         var a = actorById(studio.actorId) || actorById('yuna');
-        h.textContent = '실사 배우 ' + a.name + '(' + a.age + ' · ' + a.outfit + ')가 화면에 나와 장면마다 표정과 말하는 연기를 보여 줘요. 다른 배우를 누르면 바로 바뀌어요.';
+        h.textContent = (isVideoActor(a) ? '🎬 영상 배우 ' : '🖼️ 사진 배우 ') + a.name + '(' + a.age + ' · ' + a.outfit + ')가 화면에 나와 장면마다 표정과 말하는 연기를 보여 줘요. 다른 배우를 누르면 바로 바뀌어요.';
       }
     }
   }
@@ -5487,6 +5607,7 @@
     studio.actorManual = true;
     try{ studio.actorManualName = el('productName') ? el('productName').value.trim() : ''; }catch(e){ studio.actorManualName = ''; }
     loadActorImage(a);
+    if(isVideoActor(a)) loadActorVideo(a);
     updateModelUI();
     if(state.input){ lastActorRec = null; updateActorAutoNote(null, state.input); }
     refreshStudioPreviewSoon();
@@ -5525,9 +5646,12 @@
     for(var i = 0; i < ACTORS.length; i++){
       var a = ACTORS[i];
       var thumbSrc = singleFile ? (ACTOR_CDN_BASE + a.id + '.webp') : actorImagePath(a);
+      var isVid = isVideoActor(a);
+      var badgeCls = isVid ? 'actor-badge is-video' : 'actor-badge is-photo';
+      var badgeTxt = isVid ? '🎬 영상 배우' : '🖼️ 사진 배우';
       parts.push(
-        '<button type="button" class="actor-card" data-actor="' + a.id + '" role="radio" aria-checked="false" aria-pressed="false" aria-label="' + a.name + ', ' + a.age + ', ' + a.role + ', ' + a.outfit + '">'
-        + '<span class="actor-thumb"><img src="' + thumbSrc + '" alt="' + a.name + ' 배우" data-actor-img="' + a.id + '" decoding="async"><span class="actor-pick" aria-hidden="true">✓</span></span>'
+        '<button type="button" class="actor-card" data-actor="' + a.id + '" data-actor-kind="' + (isVid ? 'video' : 'photo') + '" role="radio" aria-checked="false" aria-pressed="false" aria-label="' + a.name + ', ' + a.age + ', ' + a.role + ', ' + a.outfit + ', ' + (isVid ? '영상 배우' : '사진 배우') + '">'
+        + '<span class="actor-thumb"><span class="' + badgeCls + '" aria-hidden="true">' + badgeTxt + '</span><img src="' + thumbSrc + '" alt="' + a.name + ' 배우" data-actor-img="' + a.id + '" decoding="async"><span class="actor-pick" aria-hidden="true">✓</span></span>'
         + '<span class="actor-body"><span class="actor-name">' + a.name + '</span><span class="actor-role">' + a.emoji + ' ' + a.role + '</span><span class="actor-outfit">' + a.outfit + '</span></span>'
         + '</button>'
       );
@@ -6645,11 +6769,13 @@
     return t < sc[0].start ? 0 : sc.length - 1;
   }
   function setModelVideoPlay(play){
-    if(!(studio.customModel && studio.customModel.kind === 'video' && studio.customModel.el)) return;
-    try{
-      if(play){ if(studio.customModel.el.paused){ var pr = studio.customModel.el.play(); if(pr && pr.catch) pr.catch(function(){}); } }
-      else if(!studio.customModel.el.paused){ studio.customModel.el.pause(); }
-    }catch(e){}
+    if(studio.customModel && studio.customModel.kind === 'video' && studio.customModel.el){
+      try{
+        if(play){ if(studio.customModel.el.paused){ var pr = studio.customModel.el.play(); if(pr && pr.catch) pr.catch(function(){}); } }
+        else if(!studio.customModel.el.paused){ studio.customModel.el.pause(); }
+      }catch(e){}
+    }
+    syncActorVideoPlay(play);
   }
   function initStudioCanvas(){
     studioCanvas = el('studioCanvas');
@@ -6738,6 +6864,7 @@
     if(studio.customModel && studio.customModel.kind === 'video' && studio.customModel.el && !studio.customModel.el.paused){
       try{ studio.customModel.el.pause(); }catch(e){}
     }
+    syncActorVideoPlay(false); // 🎬 영상 배우도 멈춘다
   }
   function syncCustomModelVideo(play){
     if(!(studio.customModel && studio.customModel.kind === 'video' && studio.customModel.el)) return;
@@ -6749,6 +6876,7 @@
   function syncSceneVideos(idx){
     var active = resolveSceneMedia(idx);
     syncCustomModelVideo(true);
+    syncActorVideoPlay(true); // 🎬 영상 배우: 미리보기·녹화 중 실제 재생
     for(var i = 0; i < media.items.length; i++){
       var it = media.items[i];
       if(it.kind !== 'video' || !it.el) continue;
@@ -6826,9 +6954,9 @@
   function previewPlay(){
     if(!state.generated || !state.scenes.length || rec.active) return;
     stopTts();
-    setModelVideoPlay(true);
     var total = totalDuration();
-    if(preview.t >= total - 0.05) preview.t = 0;
+    if(preview.t >= total - 0.05){ preview.t = 0; resetActorVideo(); }
+    setModelVideoPlay(true);
     preview.playing = true;
     preview.last = performance.now();
     startBgmPlayback(preview.t);
@@ -6848,6 +6976,7 @@
     stopPreviewInternal();
     stopTts();
     preview.t = 0;
+    resetActorVideo();
     drawFrame(0, false);
     updatePreviewUI();
   }
@@ -7886,7 +8015,7 @@
   // 사진을 지정한 칸에 꽉 채워(cover) 그리고, 초점(fx·fy)과 줌·패닝을 적용한다
   function cineDrawPhoto(ctx, img, x, y, w, h, zoom, fx, fy, panX, panY){
     if(!img) return false;
-    var iw = img.naturalWidth || img.width || 0, ih = img.naturalHeight || img.height || 0;
+    var iw = img.videoWidth || img.naturalWidth || img.width || 0, ih = img.videoHeight || img.naturalHeight || img.height || 0;
     if(!iw || !ih) return false;
     var cs = Math.max(w / iw, h / ih) * (zoom || 1);
     var dw = iw * cs, dh = ih * cs;
@@ -7895,6 +8024,13 @@
     try{ ctx.drawImage(img, dx, dy, dw, dh); return true; }catch(e){ return false; }
   }
   function cineDrawActorPhoto(ctx, actor, rec, x, y, w, h, zoom, fx, fy, panX, panY){
+    // 🎬 영상 배우: 준비된 영상이 있으면 지금 재생 중인 실제 영상 프레임을 그린다 (로드 전에는 포스터 .webp 가 즉시 대신 그려짐)
+    if(isVideoActor(actor)){
+      var vrec = loadActorVideo(actor);
+      if(vrec && vrec.state === 'ok' && vrec.el && vrec.el.readyState >= 2 && vrec.el.videoWidth > 0){
+        if(cineDrawPhoto(ctx, vrec.el, x, y, w, h, zoom, fx, fy, panX, panY)) return true;
+      }
+    }
     if(rec && rec.state === 'ok' && rec.img && cineDrawPhoto(ctx, rec.img, x, y, w, h, zoom, fx, fy, panX, panY)) return true;
     // 사진을 불러오는 중이거나 막혔을 때의 안전한 기본 화면
     var g = ctx.createLinearGradient(x, y, x + w, y + h);
@@ -8292,6 +8428,9 @@
     var W = S_W, H = S_H;
     var actor = actorById(studio.actorId) || ACTORS[0];
     var rec = loadActorImage(actor);
+    var vrec0 = isVideoActor(actor) ? loadActorVideo(actor) : null;
+    var vState = vrec0 ? { state: vrec0.state, readyState: vrec0.el.readyState, paused: vrec0.el.paused, currentTime: Math.round((vrec0.el.currentTime || 0) * 100) / 100, w: vrec0.el.videoWidth, h: vrec0.el.videoHeight, source: 'video' } : { state: 'none', source: 'photo' };
+    if(vrec0 && !(vrec0.state === 'ok' && vrec0.el.readyState >= 2 && vrec0.el.videoWidth > 0)) vState.source = 'poster';
     var nowSec = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
     var speaking = !!(lip && lip.speaking);
     var lipOpen = speaking ? studioClamp(lip.open || 0, 0, 1) : 0;
@@ -8303,7 +8442,7 @@
     var cs = {
       layout: layout, layoutLabel: CINE_LAYOUT_LABEL[layout], phase: ph, sceneIdx: idx,
       p: Math.round(p * 1000) / 1000, t: Math.round(t * 1000) / 1000,
-      actor: actor.id, actorName: actor.name, actorImg: rec.state,
+      actor: actor.id, actorName: actor.name, actorImg: rec.state, actorVideo: vState,
       actorRect: null, actorCoverage: 0, insetRect: null, insetAlpha: 0,
       productMedia: false, spot: null, zoom: 1, speaking: speaking, speakingLevel: Math.round(level * 100) / 100,
       transition: null
@@ -8492,7 +8631,7 @@
 
     // 상태 기록(검증·디버그용)
     lastModelState = {
-      model: 'actor', who: actor.id, actor: actor.id, actorName: actor.name, actorImg: rec.state,
+      model: 'actor', who: actor.id, actor: actor.id, actorName: actor.name, actorImg: rec.state, actorVideo: vState,
       pose: poseForScene(sc, idx), lipOpen: lip.speaking ? lip.open : 0, speaking: speaking, src: lip.src,
       blink: 0, sceneIdx: idx, phase: ph, demo: isDemoScene(sc), t: t,
       cx: frame.x + frame.w / 2, cy: frame.y + frame.h / 2, sc: 1, frame: frame,
@@ -8914,12 +9053,16 @@
   }
   function withActorImageReady(fn){
     if(studio.model !== 'actor'){ fn(); return; }
-    var recA = loadActorImage(actorById(studio.actorId) || ACTORS[0]);
-    if(recA.state === 'ok' || recA.state === 'error'){ fn(); return; }
-    var done = false;
+    var actor = actorById(studio.actorId) || ACTORS[0];
+    var recA = loadActorImage(actor);
+    var recV = isVideoActor(actor) ? loadActorVideo(actor) : null;
+    var pending = 0, done = false;
     var go = function(){ if(done) return; done = true; fn(); };
-    recA.waiters.push(go);
-    setTimeout(go, 1600);
+    if(recA.state === 'loading'){ pending++; recA.waiters.push(function(){ pending--; if(pending <= 0) go(); }); }
+    // 🎬 영상 배우는 실제 영상이 재생 준비될 때까지 기다렸다가 녹화를 시작한다 (최대 2.6초)
+    if(recV && recV.state === 'loading'){ pending++; recV.waiters.push(function(){ pending--; if(pending <= 0) go(); }); }
+    if(pending <= 0){ go(); return; }
+    setTimeout(go, 2600);
   }
   function startRecording(){
     if(rec.active || rec.preparing) return;
@@ -8993,6 +9136,8 @@
       return;
     }
     startBgmPlayback(0);
+    resetActorVideo();
+    setModelVideoPlay(true); // 🎬 영상 배우를 녹화 시작과 함께 실제 재생
     // 내 목소리 녹음·음성 파일이 있으면 배경음악과 함께 녹화 스트림에 섞는다 (빠른 확인은 같은 비율로 빠르게)
     if(rec.voiceInFile && studio.voiceBuffer) startVoiceBuffer(0, quick ? Math.min(2.5, scale) : 1);
     function tick(){
@@ -9067,7 +9212,7 @@
     var fname = '쇼핑쇼츠_' + safeName + '_' + (state.input ? state.input.length : Math.round(totalDuration())) + '초' + (rec.quick ? '_빠른확인' : '') + '.' + rec.resultExt;
     var ve = el('resultVideo');
     var posterUrl = '';
-    try{ drawFrame(0, false); preview.t = 0; updatePreviewUI(); posterUrl = studioCanvas.toDataURL('image/jpeg', 0.82); }catch(e){ posterUrl = ''; }
+    try{ resetActorVideo(); drawFrame(0, false); preview.t = 0; updatePreviewUI(); posterUrl = studioCanvas.toDataURL('image/jpeg', 0.82); }catch(e){ posterUrl = ''; }
     if(ve){
       if(posterUrl) ve.poster = posterUrl;
       ve.src = rec.resultUrl;
@@ -9579,6 +9724,7 @@
       try{ e.target.value = ''; }catch(err){}
     });
     loadActorImage(actorById(studio.actorId) || ACTORS[0]);
+    loadActorVideo(actorById(studio.actorId) || ACTORS[0]);
     updateModelUI();
     el('badgeToggle').addEventListener('click', function(){
       studio.badge = !studio.badge;
@@ -9667,13 +9813,20 @@
       },
       scenes: function(){ return (state.scenes || []).map(function(s){ return { phase: s.phase, start: s.start, end: s.end, sub: s.sub, line: s.line, actingNote: s.actingNote || '', demoStep: s.demoStep || '' }; }); },
       state: function(){ return { theme: studio.theme, model: studio.model, pos: studio.pos, themeFilm: !!(THEMES[studio.theme] && THEMES[studio.theme].film), transDur: CINE_TRANS, layouts: CINE_LAYOUT_LABEL }; },
-      setTheme: function(k){ if(THEMES[k]){ studio.theme = k; refreshStudioPreviewSoon(); } return studio.theme; }
+      setTheme: function(k){ if(THEMES[k]){ studio.theme = k; refreshStudioPreviewSoon(); } return studio.theme; },
+      preview: function(){ return { playing: preview.playing, t: preview.t, recActive: rec.active }; }
     };
     window.__shortsActorAPI = {
-      list: function(){ return ACTORS.map(function(a){ return { id: a.id, name: a.name, age: a.age, role: a.role, outfit: a.outfit, hint: a.hint, img: actorImagePath(a) }; }); },
-      recommend: function(inp){ var r = recommendActor(inp || state.input || readForm()); return { id: r.actor.id, name: r.actor.name, score: r.score, hits: r.hits, matched: r.matched }; },
+      list: function(){ return ACTORS.map(function(a){ return { id: a.id, name: a.name, age: a.age, role: a.role, outfit: a.outfit, hint: a.hint, img: actorImagePath(a), video: isVideoActor(a), videoPath: isVideoActor(a) ? actorVideoPath(a) : '' }; }); },
+      recommend: function(inp){ var r = recommendActor(inp || state.input || readForm()); return { id: r.actor.id, name: r.actor.name, score: r.score, hits: r.hits, matched: r.matched, video: isVideoActor(r.actor) }; },
       selected: function(){ return { model: studio.model, actorId: studio.actorId, illusWho: studio.illusWho, label: modelBadgeText(), autoNote: (el('actorAutoNote') ? el('actorAutoNote').textContent : '') }; },
-      imageState: function(id){ var r = ACTOR_IMG[id]; return r ? r.state : 'none'; }
+      imageState: function(id){ var r = ACTOR_IMG[id]; return r ? r.state : 'none'; },
+      videoState: function(id){
+        var r = ACTOR_VID[id];
+        if(!r || !r.el) return { state: 'none' };
+        var v = r.el;
+        return { state: r.state, url: r.url, readyState: v.readyState, paused: v.paused, currentTime: Math.round((v.currentTime || 0) * 100) / 100, w: v.videoWidth, h: v.videoHeight, muted: v.muted, loop: v.loop, playsInline: v.playsInline, preload: v.preload, crossOrigin: v.crossOrigin, ended: v.ended };
+      }
     };
   }
   init();
