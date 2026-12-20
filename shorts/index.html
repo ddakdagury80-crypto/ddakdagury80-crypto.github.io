@@ -294,8 +294,12 @@
   }
   .phase-hook{background:#ffe3e8;color:#c8133c;}
   .phase-pain{background:var(--violet-soft);color:var(--violet);}
+  .phase-demo1{background:#e3edff;color:#1b4fd6;}
+  .phase-demo2{background:var(--ok-soft);color:var(--ok);}
   .phase-solve{background:var(--ok-soft);color:var(--ok);}
-  .phase-cta{background:var(--amber-soft);color:var(--amber);}
+  .phase-benefit{background:var(--amber-soft);color:var(--amber);}
+  .phase-cta{background:#ffe8d6;color:#b0450a;}
+  .demo-step-chip{font-size:11.6px;font-weight:800;line-height:1.4;border-radius:999px;padding:4px 10px;background:#e3edff;color:#1b4fd6;white-space:normal;}
   .edit-field{margin-bottom:10px;min-width:0;}
   .edit-field .field-label{margin-bottom:5px;font-size:13.2px;}
   .char-count{font-size:11.3px;font-weight:600;color:#a294a3;white-space:nowrap;}
@@ -670,6 +674,8 @@
   .bgm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;}
   .bgm-grid .style-box{min-height:60px;}
   .bgm-grid .style-option.wide{grid-column:1 / -1;}
+  .model-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .model-chips .chip{width:100%;min-width:0;min-height:48px;padding:6px 8px;border-radius:14px;font-size:12.8px;line-height:1.3;word-break:keep-all;white-space:normal;}
   .toggle-chip{width:100%;justify-content:center;gap:6px;font-size:13.6px;}
   .toggle-chip span{font-size:11.8px;font-weight:700;color:#a1607a;}
   .preview-wrap{margin-top:12px;}
@@ -1007,6 +1013,21 @@
     <p class="sub-note">기본은 넣은 순서대로 자동 배정돼요. 특정 장면만 다른 사진이나 기본 배경으로 바꿀 수 있어요.</p>
     <div class="scene-assign-list" id="sceneAssignList"></div>
 
+    <!-- 출연 모델 -->
+    <div class="sub-head">
+      <h3>출연 모델</h3>
+      <span class="studio-count" id="modelBadge">유나</span>
+    </div>
+    <p class="sub-note">모델이 화면에 나와 장면마다 표정·손짓을 바꾸며 상품 장점을 말하고, 직접 사용법을 보여 줘요. 말하는 동안 입 모양도 대사에 맞춰 움직여요.</p>
+    <div class="chips model-chips" id="modelChips" role="radiogroup" aria-label="출연 모델 선택">
+      <button type="button" class="chip model-chip" data-model="yuna" role="radio" aria-checked="true" aria-pressed="true">👩 밝은 쇼호스트 유나</button>
+      <button type="button" class="chip model-chip" data-model="minjun" role="radio" aria-checked="false" aria-pressed="false">🧑 친근한 크리에이터 민준</button>
+      <button type="button" class="chip model-chip" data-model="custom" role="radio" aria-checked="false" aria-pressed="false">📸 내 사진·영상 모델로 넣기</button>
+      <button type="button" class="chip model-chip" data-model="off" role="radio" aria-checked="false" aria-pressed="false">🚫 모델 끄기</button>
+    </div>
+    <input type="file" id="modelFileInput" class="sr-only" accept="image/*,video/*" aria-label="내 사진 또는 영상 모델 넣기">
+    <p class="hint" id="modelHint">기본은 밝은 쇼호스트 유나 모델이에요. 내 사진·영상을 넣으면 그 사진·영상이 모델 자리에 나와 말하는 느낌을 살려 줘요.</p>
+
     <!-- 화면 옵션 -->
     <div class="sub-head">
       <h3>화면 옵션</h3>
@@ -1230,9 +1251,12 @@
 
   var PHASE_LABEL = {
     hook:  '시선 끌기',
-    pain:  '공감/문제',
-    solve: '해결/사용감',
-    cta:   '혜택/구매 유도'
+    pain:  '공감',
+    demo1: '사용 시연 ①',
+    demo2: '사용 시연 ②',
+    benefit: '가격·혜택',
+    cta:   '행동 유도',
+    solve: '해결/사용감'
   };
 
   var EXAMPLE = {
@@ -1751,10 +1775,12 @@
     return '이거';
   }
 
-  /* ========== 시선 끌기 후보 3가지 ========== */
-  // 0~3초에 읽으므로 짧게(22~28자 안팎) · 친구에게 말 걸듯이
+  /* ========== 시선 끌기 후보 3가지 (프로 카피라이터 훅) ========== */
+  // 0~3초에 읽으므로 짧게(15~20자 안팎) · 호기심·반전 한 방으로 시선을 잡는다
   function hookCandidates(inp){
     var n = shortNameOf(inp, spokenNameOf(inp)) || spokenNameOf(inp) || inp.name;
+    var d = deicticOf(n, inp.kind);
+    var dSubj = d === '이거' ? '이게' : josa(d, '이/가');
     var food = inp.kind === 'food';
     var p = priceInfo(inp);
     var s = p.saleText;
@@ -1762,48 +1788,70 @@
 
     if(inp.style === 'honest'){
       hooks = [
-        { sub: food ? '먹어 본 솔직 후기' : '써 본 솔직 후기',
-          line: food ? (n + ', 한 입 먹고 진짜 깜짝 놀랐어요.') : ('이 ' + n + ', 한 번 써 보고 깜짝 놀랐어요.') },
-        { sub: '사기 전에 3초만',
-          line: '잠깐, ' + n + ' 사기 전에 이것만 보세요.' },
-        { sub: '광고 빼고 솔직하게',
-          line: '광고 아닙니다. ' + n + ', 진짜 ' + (food ? '맛있어요.' : '괜찮아요.') }
+        { sub: food ? '뜯자마자 반했어요' : '꺼내자마자 반했어요',
+          line: food ? '아니, 이거 뜯자마자 바로 알겠던데요?' : '아니, 이거 꺼내자마자 바로 알겠던데요?' },
+        { sub: '반신반의했는데',
+          line: food ? '솔직히 반신반의했는데, 한 입 먹고 말았어요.' : '솔직히 반신반의했는데, 한 번 써 보고 말았어요.' },
+        { sub: '광고 아닙니다',
+          line: '광고인 줄 알았는데, ' + d + ' 진짜 괜찮더라고요.' }
       ];
     } else if(inp.style === 'tip'){
       hooks = [
-        { sub: '모르고 지나치면 아까워요',
-          line: n + ', 이거 모르고 지나치면 아까워요.' },
+        { sub: '지나치면 아까워요',
+          line: d + ' 꿀팁, 모르고 지나치면 진짜 아까워요.' },
         { sub: '고를 때 딱 하나만',
-          line: n + ' 고를 때 딱 하나만 보세요.' },
-        { sub: '알아 두면 진짜 유용해요',
-          line: n + ' 꿀팁, 알아 두면 진짜 유용해요.' }
+          line: n + ' 고를 때 딱 하나만 보면 돼요.' },
+        { sub: '이렇게 하면 달라요',
+          line: '이 ' + n + (food ? ' 이렇게 먹어 보면 완전 달라요.' : ' 이렇게 써 보면 완전 달라요.') }
       ];
     } else if(inp.style === 'compare'){
       hooks = [
-        { sub: '비싼 것보다 나은 이유',
-          line: n + ', 꼭 비싼 것만 좋은 건 아니더라고요.' },
-        { sub: food ? '여러 개 먹어 본 결과' : '여러 개 써 본 결과',
-          line: '여러 개 ' + (food ? '먹어' : '써') + ' 봤는데 결국 ' + josa(n, '이더라고요', '더라고요') + '.' },
+        { sub: '비싸면 다 좋을까요?',
+          line: '비싸다고 다 좋은 건 아니잖아요, ' + d + ' 보세요.' },
+        { sub: food ? '여러 개 먹어 봤는데' : '여러 개 써 봤는데',
+          line: (food ? '먹어' : '써') + ' 봤는데 결국 ' + dSubj + ' 답이더라고요.' },
         { sub: '가성비로 고른다면',
-          line: '가성비로 고른다면 ' + n + '도 넣어 보세요.' }
+          line: '가성비로 고른다면 ' + d + ' 넣어 보세요.' }
       ];
     } else {
       // flash (마감 특가형)
       hooks = [
         { sub: s ? ('오늘까지 ' + s) : '오늘까지 이 가격',
-          line: s ? (n + ', 오늘까지 ' + s + '이에요!') : (n + ', 오늘 가격이 마지막이에요!') },
+          line: s ? (s + ', 오늘까지 이 가격이에요!') : '오늘 가격이 마지막이에요!' },
         { sub: '놓치면 후회해요',
-          line: n + ', 이 가격 오늘 안에 끝나요!' },
-        { sub: '지금 안 보면 놓쳐요',
-          line: '잠깐! ' + n + ', 이 가격 놓치지 마세요!' }
+          line: '이 가격 다시는 안 와요, 지금 보세요!' },
+        { sub: '지금이 마지막!',
+          line: '잠깐! ' + d + ', 이 가격 놓치지 마세요!' }
       ];
     }
     return hooks.map(function(h){ return { sub: toSpokenText(h.sub), line: toSpokenText(h.line) }; });
   }
 
-  /* ========== 장면표 생성 ========== */
-  // 실제 사람이 말하듯 짧고 경쾌하게. 상품명은 첫 장면에만 짧게 부르고, 뒤 장면은 "이거"·"이 귤"처럼 이어 간다.
-  // 장면 길이에 맞춰 대사 글자 수도 맞춘다: 3초 ≈ 18~28자, 4초 ≈ 26~34자, 5초 ≈ 34~44자, 6초 ≈ 38~48자, 7~8초 ≈ 46~58자
+  /* ========== 장면표 생성 (프로 카피라이터 스토리라인) ========== */
+  // 0~3초 훅 → 3~9초 공감 → 9~16초 사용 시연 ① → 16~23초 사용 시연 ② → 23~27초 가격·혜택 → 27~30초 행동 유도
+  // 15초는 [3,2,3,3,2,2], 30초는 [3,6,7,7,4,3], 45초는 [3,8,10,10,8,6]초로 같은 6단계를 유지한다.
+  // 실제 사람이 말하듯 짧고 생생한 구어체로 쓰고, 장면 시간 안에 읽히는 가장 풍부한 문장을 고른다.
+  function fitSpeechLine(variants, dur){
+    var list = [];
+    for(var i = 0; i < variants.length; i++){
+      var v = toSpokenText(variants[i] || '');
+      if(v) list.push(v);
+    }
+    if(!list.length) return '';
+    for(var k = 0; k < list.length; k++){
+      if(estimateSpeechSec(list[k]) <= dur * 1.18 + 0.02) return list[k];
+    }
+    return list[list.length - 1];
+  }
+  function benefitShort(s){
+    s = stripSpace(String(s || '')).replace(/[.!?]+$/, '');
+    if(s.length <= 15) return s;
+    var parts = s.split(/[,·]/);
+    if(parts.length > 1){ var tail = stripSpace(parts[parts.length - 1]); if(tail) return tail; }
+    var m = s.match(/(?:돼 있어|되어 있어|되어|해서|라서|이라서|이라|하고|이고|하며)\s*(.+)$/);
+    if(m && m[1] && m[1].length >= 5 && m[1].length <= 22) return stripSpace(m[1]);
+    return s;
+  }
   function buildScenes(inp, hook){
     var style = inp.style, T = inp.length;
     var a = stripSpace(inp.audience) || '';
@@ -1811,335 +1859,202 @@
     var audTo = hasAud ? (a + '한테') : '';
     var n = shortNameOf(inp, spokenNameOf(inp)) || spokenNameOf(inp) || inp.name;
     var d = deicticOf(n, inp.kind);
-    var dTopic = d === '이거' ? '이건' : josa(d, '은/는');
     var dSubj = d === '이거' ? '이게' : josa(d, '이/가');
     var b = (inp.benefits || []).map(function(x){ return toSpokenText(x); }).filter(Boolean).slice(0, 3);
     var p = priceInfo(inp);
     var food = inp.kind === 'food';
-    var eat = food ? '먹어' : '써';
+    var hay = String((inp.name || '') + ' ' + (inp.benefits || []).join(' '));
+    var isFruit = /(귤|감귤|오렌지|사과|배|포도|딸기|복숭아|바나나|수박|참외|키위|망고|체리|블루베리|자두|석류|레몬|라임|토마토|한라봉|천혜향|샤인머스켓|과일)/.test(hay);
+    var isDrink = /(커피|음료|주스|생수|탄산|스무디|밀크티|우유)/.test(hay);
+    var machineWash = /(세탁기|세탁|빨래|워싱)/.test(hay);
+    var easyWash = /(세척|물세척|헹굼|분리형|먼지통)/.test(hay);
+    var durs = T === 15 ? [3, 2, 3, 3, 2, 2] : (T === 45 ? [3, 8, 10, 10, 8, 6] : [3, 6, 7, 7, 4, 3]);
     var rawScenes = [];
 
-    var TIP = {
-      hookShort: '폰을 세로로 세워 촬영하고, 0.5초 안에 상품을 화면 가득 비춰 주세요. 자막은 가운데에 크게!',
-      hook: '폰을 세로로 세워 촬영하고, 0.5초 안에 상품을 화면 가득 비춰 주세요. 화면 가운데에 큼직한 자막을 띄우면 시선이 머물러요.',
-      pain: '공감 가는 표정과 몸짓을 크게 보여 주세요. 불편했던 상황을 짧게 재연하면 몰입이 잘 돼요.',
-      solve1: food ? '실제로 먹는 모습을 클로즈업으로 담아 주세요. 젓가락으로 집거나 한 입 베어 무는 장면이 들어가면 더 생생해요.'
-                  : '실제로 쓰는 모습을 클로즈업으로 담아 주세요. 손이 움직이는 장면이 들어가면 더 생생해요.',
-      solve2: food ? '장점이 잘 보이는 각도로 천천히 움직이며 찍어 보세요. 먹기 전과 후를 나란히 보여 줘도 좋아요.'
-                  : '장점이 잘 보이는 각도로 천천히 움직이며 찍어 보세요. 사용 전과 후를 나란히 보여 줘도 좋아요.',
-      solve3: '상품의 디테일을 가까이에서 보여 주세요. 한 장면에 욕심내지 말고 2~3컷으로 나눠 담으면 깔끔해요.',
-      price: '가격 숫자를 큰 글씨 자막으로 강조해 주세요. 화면을 살짝 확대하면 눈에 더 잘 들어와요.',
-      cta: '손가락으로 아래쪽을 가리키거나 상품을 흔들며 마무리해요. 마지막 자막은 2초 이상 유지해 주세요.'
-    };
-
-    // 장점 문구가 "~해요" 같은 문장이어도 말이 되도록 도와주는 도우미들
     function isSentBenefit(s){
       s = stripSpace(String(s || ''));
       if(!s) return false;
-      if(/(요|다|까|네|죠)$/.test(s)) return true;
-      return /(있어|없어|돼|해|편해|좋아|커|작아|가벼워)$/.test(s);
+      if(/(요|다|까|네|죠|군요|세요)$/.test(s)) return true;
+      return /(있어|없어|돼|해|편해|좋아|커|작아|가벼워|달라|남아|들어|맞아)$/.test(s);
     }
     function sentB(i){ return isSentBenefit(b[i]); }
     function copB(i, fb){
       var s = b[i] || fb || '';
       if(!s) return '';
-      return sentB(i) ? s : josa(s, '이에요/예요');
+      s = stripSpace(s).replace(/[.!?]+$/, '');
+      if(sentB(i)) return s;
+      return josa(s, '이에요/예요');
     }
-    // "그리고 X도 <doTail> <rest>" — 문장형 장점이면 "그리고 X. <rest>"
-    function andDo(lead, i, doTail, rest){
-      if(sentB(i)) return lead + b[i] + '.' + (rest ? ' ' + rest : '');
-      return lead + b[i] + '도 ' + doTail + (rest ? ' ' + rest : '');
+    function shortCopB(i){
+      var s = b[i] ? benefitShort(b[i]) : '';
+      if(!s) return '';
+      s = stripSpace(s).replace(/[.!?]+$/, '');
+      if(sentB(i) || /(요|다|까|네|죠)$/.test(s)) return s;
+      return josa(s, '이에요/예요');
     }
-    // "게다가 X이 <nounTail> <rest>" — 문장형이면 "게다가 X. <nounTail> <rest>"
-    function plusB(i, nounTail, rest){
-      if(sentB(i)) return '게다가 ' + b[i] + '. ' + nounTail + (rest ? ' ' + rest : '');
-      return '게다가 ' + josa(b[i], '이/가') + ' ' + nounTail + (rest ? ' ' + rest : '');
+    function beat(phase, sub, variants, tip, demoStep){
+      rawScenes.push({ dur: durs[rawScenes.length], phase: phase, sub: sub, line: variants, tip: tip, demoStep: demoStep || '' });
     }
-    // "특히 X이/가 <tail>" — 문장형이면 "특히 X. <tail>"
-    function subjTail(lead, i, fb, tail){
-      var s = b[i] || fb || '';
-      if(sentB(i)) return lead + s + '. ' + tail;
-      return lead + josa(s, '이/가') + ' ' + tail;
-    }
-    function add(dur, phase, sub, line, tip){
-      rawScenes.push({ dur: dur, phase: phase, sub: sub, line: line, tip: tip });
-    }
+
+    var TIP = {
+      hook: '모델이 반짝이는 눈과 손짓으로 시선을 잡는 첫 3초예요. 상품이 모델 옆에 살짝 비치도록 비춰 주세요.',
+      pain: '모델이 고개를 갸웃하며 시청자 고민에 공감하는 표정이에요. 자막은 짧게, 화면은 천천히 움직여 주세요.',
+      demo1: food ? '모델이 손가락으로 가리키는 스포트라이트 안에 실제로 먹는 모습을 비춰 주세요.' : '모델이 손가락으로 가리키는 스포트라이트 안에 실제로 쓰는 모습을 비춰 주세요.',
+      demo2: food ? '보관하거나 한입 먹는 마무리 동작을 보여 주면 시청자가 바로 따라 할 수 있어요.' : '세척·정리하는 마무리 동작을 보여 주면 관리가 쉽다는 느낌이 살아요.',
+      benefit: '모델이 엄지 척으로 가격을 강조해요. 가격 숫자는 배지와 자막으로 크게 보여 주세요.',
+      cta: '모델이 아래 링크를 가리키며 마무리해요. 마지막 자막은 2초 이상 유지해 주세요.'
+    };
+
     function priceSub(){
-      if(p.hasO && p.hasS) return p.rate > 0 ? (p.rate + '% 할인 · ' + p.saleText) : ('지금 ' + p.saleText);
+      if(p.hasO && p.hasS && p.rate > 0) return p.rate + '% 할인';
       if(p.hasS) return '지금 ' + p.saleText;
       if(p.hasO) return '가격 ' + p.origText;
-      return '가격·혜택은 설명란에';
+      return '가격·혜택 안내';
     }
-    var saleRo = p.hasS ? josa(p.saleText, '으로/로') : '';
 
-    // 1) 시선 끌기 (항상 0~3초)
-    add(3, 'hook', hook.sub, hook.line, T <= 15 ? TIP.hookShort : TIP.hook);
+    // ----- 사용 방법 시연 문장 재료 -----
+    var demo1Act = food
+      ? (isFruit ? '껍질만 살짝 까서 한 입 먹으면 되는데'
+        : (isDrink ? '컵에 따라 한 모금 마시면 되는데' : '포장만 살짝 뜯어서 한 입 먹으면 되는데'))
+      : '꺼내서 바로 쓰면 되는데';
+    var demo1ActShort = food
+      ? (isFruit ? '껍질만 살짝 까서 한 입 먹으면 돼요' : (isDrink ? '컵에 따라 한 모금 마시면 돼요' : '포장만 살짝 뜯어서 한 입 먹으면 돼요'))
+      : '꺼내서 바로 쓰면 돼요';
+    var demo2Core = food
+      ? (isDrink ? '다 마시고 남은 건 뚜껑 꼭 닫아 냉장고에 넣어 두면 돼요.' : '다 먹고 남은 건 밀봉해서 냉장고에 쏙 넣어 두면 돼요.')
+      : (machineWash ? '다 쓰고 나서는 그냥 세탁기에 툭 돌려주면 끝이라 손이 안 갈 수가 없어요.'
+        : (easyWash ? '다 쓰고 나서는 물로 한 번 헹궈 주면 끝이라 손이 안 갈 수가 없어요.'
+          : '다 쓰고 나면 정리도 금방이라 손이 안 갈 수가 없어요.'));
+    var demo2CoreShort = food
+      ? (isDrink ? '남은 건 뚜껑 닫아 냉장고에 넣어 두세요.' : '먹고 남은 건 밀봉해서 냉장고에 넣어 두세요.')
+      : (machineWash ? '쓰고 나서는 세탁기에 툭 돌려주면 돼요.'
+        : (easyWash ? '쓰고 나서는 물로 한 번 헹궈 주면 돼요.' : '다 쓰고 나면 정리도 금방이에요.'));
+    var demoStep1 = food ? '사용 시연 1 · 포장 열고 한 입' : '사용 시연 1 · 꺼내서 바로 쓰기';
+    var demoStep2 = food ? '사용 시연 2 · 보관하고 즐기기'
+      : (machineWash ? '사용 시연 2 · 세탁기 툭 마무리' : (easyWash ? '사용 시연 2 · 3초 세척 마무리' : '사용 시연 2 · 손쉬운 정리'));
+    var subDemo1 = food ? '이렇게 꺼내서 한 입' : '이렇게 꺼내서 바로 쓰세요';
+    var subDemo2 = food ? '먹고 남은 건 이렇게 보관해요'
+      : (machineWash ? '쓰고 나면 세탁기에 툭' : (easyWash ? '쓰고 나면 물로 헹궈요' : '쓰고 나면 정리도 간단해요'));
 
+    function extra45(second){
+      if(second){
+        if(hasAud) return audTo + ' 딱이에요.';
+        return food ? '한 번 먹어 보면 왜 인기인지 알게 돼요.' : '한 번 써 보면 왜 인기인지 알게 돼요.';
+      }
+      if(b[2]) return sentB(2) ? (stripSpace(b[2]).replace(/[.!?]+$/, '') + '.') : (stripSpace(b[2]) + '도 좋아요.');
+      if(hasAud) return audTo + ' 딱이에요.';
+      return food ? '한 번 먹어 보면 알게 돼요.' : '한 번 써 보면 알게 돼요.';
+    }
+    function demo1Variants(extra){
+      var out = [];
+      var cb = b[0] ? copB(0) : '';
+      var sb = b[0] ? shortCopB(0) : '';
+      var head = '여기 한 번 보세요. ' + demo1Act;
+      if(extra){
+        out.push(head + (cb ? ', ' + cb : '') + '. ' + extra);
+        if(sb && sb !== cb) out.push(head + ', ' + sb + '. ' + extra);
+      }
+      out.push(head + (cb ? ', ' + cb : '') + '. 진짜 장난 아니에요.');
+      if(sb) out.push(head + ', ' + sb + '.');
+      out.push(head + '.');
+      out.push(demo1ActShort + '.');
+      return out;
+    }
+    function demo2Variants(extra){
+      var out = [];
+      var cb = b[1] ? copB(1) : '';
+      var sb = b[1] ? shortCopB(1) : '';
+      var tail = food ? ' 다음 날 꺼내 먹어도 그대로예요.' : ' 다음 날 또 꺼내 쓰기 편해요.';
+      if(extra) out.push(demo2Core + (cb ? ' ' + cb + '.' : '') + tail + ' ' + extra);
+      out.push(demo2Core + (cb ? ' ' + cb + '.' : '') + tail);
+      if(sb) out.push(demo2Core + ' ' + sb + '.');
+      out.push(demo2Core);
+      out.push(demo2CoreShort);
+      return out;
+    }
+    // ----- 가격·혜택 대사 -----
+    function priceLines(dur){
+      if(dur <= 2){
+        if(p.hasS) return ['지금 ' + p.saleText + '이에요!', p.saleText + '이에요!'];
+        if(p.hasO) return ['가격은 ' + p.origText + '이에요!'];
+        return ['가격은 설명란에 있어요!'];
+      }
+      if(!p.hasS && !p.hasO) return ['가격이랑 혜택은 아래 설명란에 다 적어 뒀어요.', '가격은 아래 설명란에 있어요.'];
+      var hasBoth = p.hasO && p.hasS;
+      if(p.hasS){
+        var out;
+        if(style === 'flash'){
+          out = [ (hasBoth ? '정가 ' + p.origText + '인데 지금 ' + p.saleText + ', 오늘까지예요!' : '지금 ' + p.saleText + ', 오늘까지예요! 이 가격 놓치지 마세요.'), '지금 ' + p.saleText + ', 오늘까지예요!' ];
+        } else if(style === 'compare'){
+          out = [ (hasBoth ? '정가 ' + p.origText + '에서 ' + p.saleText + ', 비교해 볼 만하죠.' : '지금 ' + p.saleText + ', 비교해 볼 만하죠.'), '지금 ' + p.saleText + ', 비교해 볼 만하죠.' ];
+        } else if(style === 'tip'){
+          out = [ '지금 ' + p.saleText + ', 가성비로는 충분히 챙겨 볼 만해요.', (hasBoth ? '정가 ' + p.origText + '에서 ' + p.saleText + '이에요.' : '지금 ' + p.saleText + '이에요.') ];
+        } else {
+          out = [ '지금 ' + p.saleText + ', 이 가격 언제 또 올지 몰라요.', (hasBoth ? '정가 ' + p.origText + '에서 ' + p.saleText + '이에요.' : '지금 ' + p.saleText + '이에요.') ];
+        }
+        if(dur >= 5){
+          var more;
+          if(style === 'flash') more = '오늘 지나면 이 가격 없어요.';
+          else if(style === 'compare' || style === 'tip') more = (hasBoth && p.rate > 0) ? (p.rate + '%나 내려온 거예요.') : '지금이 제일 쌀 때예요.';
+          else more = hasBoth ? ('정가 ' + p.origText + '에서 ' + (p.rate > 0 ? (p.rate + '%나 ') : '') + '내려온 거예요.') : '지금 아니면 언제 볼지 모르니까요.';
+          out = [ out[0] + ' ' + more, out[0], out[1] ];
+        }
+        return out;
+      }
+      return ['가격은 ' + p.origText + ', 이 정도면 충분히 해 볼 만해요.', '가격은 ' + p.origText + '이에요.'];
+    }
+    // ----- 행동 유도 대사 -----
+    function ctaLines(dur){
+      if(dur <= 2) return ['아래 링크 눌러 보세요!'];
+      var base;
+      if(style === 'tip') base = '저장해 두고 아래 링크에서 확인해 보세요!';
+      else if(style === 'compare') base = '궁금하면 아래에서 직접 비교해 보세요!';
+      else if(style === 'flash') base = '오늘 안에 아래 링크 눌러 보세요!';
+      else base = '궁금하시면 아래 링크 한 번 눌러 보세요!';
+      if(dur >= 5) return [ base + ' 지금 확인하면 돼요. 고민되면 일단 저장해 두고 천천히 봐도 좋아요.', base + ' 지금 확인하면 돼요.', base ];
+      return [ base ];
+    }
+
+    // ---------- 1) 0~3초 · 훅 (호기심·반전 한 방) ----------
+    beat('hook', hook.sub, [hook.line], TIP.hook, '');
+
+    // ---------- 2) 공감 (내 이야기처럼 툭) ----------
     if(style === 'honest'){
-      /* ---------- 솔직 후기형 ---------- */
-      if(T === 15){
-        add(3, 'pain', '이런 적 있으시죠?',
-          eat + ' 보고 실망한 적 있죠? ' + dTopic + ' 달라요.', TIP.pain);
-        add(5, 'solve', b[0] || (food ? '직접 먹어 본 느낌' : '직접 써 본 느낌'),
-          subjTail('특히 ', 0, food ? '맛' : '쓰임새', '진짜 마음에 들어요.' + (sentB(0) ? '' : (food ? ' 자꾸 손이 가요.' : ' 쓸수록 편해요.'))), TIP.solve1);
-        var hp15;
-        if(p.hasO && p.hasS) hp15 = '정가 ' + p.origText + '에서 ' + p.saleText + ', 아래 링크에서 확인해 보세요!';
-        else if(p.hasS) hp15 = '지금 ' + p.saleText + ', 아래 링크에서 확인해 보세요!';
-        else if(p.hasO) hp15 = p.origText + ', 아래 링크에서 확인해 보세요!';
-        else hp15 = '자세한 건 아래 링크에서 확인해 보세요!';
-        if(hp15.length > 36 && p.hasO && p.hasS) hp15 = '지금 ' + p.saleText + ', 아래 링크에서 확인해 보세요!';
-        if(hp15.length > 36 && !p.hasS && p.hasO) hp15 = p.origText + ', 아래 링크에서 확인!';
-        add(4, 'cta', priceSub(), hp15, TIP.price);
-      } else if(T === 30){
-        add(6, 'pain', '이런 적 있으시죠?',
-          eat + ' 보고 실망한 적 있으시죠. 저도 반신반의했는데 ' + dTopic + ' 달랐어요.', TIP.pain);
-        add(7, 'solve', b[0] || (food ? '직접 먹어 본 느낌' : '직접 써 본 느낌'),
-          subjTail('특히 ', 0, food ? '맛' : '쓰임새', '진짜 마음에 들었어요.' + (food ? ' 먹을 때마다 기분이 좋아져요.' : ' 쓸 때마다 편하다는 게 느껴져요.')), TIP.solve1);
-        var hb30;
-        if(b[1]){
-          hb30 = andDo('그리고 ', 1, '은근히 좋더라고요.', hasAud ? (audTo + ' 특히 잘 맞아요.') : (food ? '요즘은 매일 챙겨 먹게 돼요.' : '요즘은 매일 꺼내 쓰게 돼요.'));
-        } else {
-          hb30 = hasAud ? (audTo + ' 특히 잘 맞아요. ' + (food ? '매일 챙겨 먹기 좋아요.' : '매일 쓰기 좋아요.'))
-                        : (food ? '솔직히 가격 대비 만족도가 꽤 높아요. 먹을수록 하나도 아깝지 않아요.' : '솔직히 가격 대비 만족도가 꽤 높아요. 쓸수록 하나도 아깝지 않아요.');
-        }
-        add(7, 'solve', b[1] || (hasAud ? (a + '에게 딱') : '만족도'), hb30, TIP.solve2);
-        var hp30;
-        if(p.hasO && p.hasS) hp30 = '정가 ' + p.origText + '인데 지금 ' + p.saleText + ', 솔직히 괜찮죠?';
-        else if(p.hasS) hp30 = '지금 ' + p.saleText + '이에요. 솔직히 이 가격이면 괜찮죠?';
-        else if(p.hasO) hp30 = '가격은 ' + p.origText + '. 솔직히 이 정도면 납득돼요.';
-        else hp30 = '가격은 아래 설명란에 정리해 뒀어요.';
-        add(4, 'cta', priceSub(), hp30, TIP.price);
-        add(3, 'cta', food ? '한 번 먹어 보세요' : '한 번 써 보세요',
-          '한 번 ' + eat + ' 보세요. 아래 링크예요!', TIP.cta);
-      } else { // 45초
-        add(7, 'pain', '이런 적 있으시죠?',
-          eat + ' 보고 실망한 적 있으시죠. 저도 반신반의하면서 시작했는데, ' + dTopic + ' 진짜 달랐어요.', TIP.pain);
-        add(8, 'solve', b[0] || (food ? '직접 먹어 본 느낌' : '직접 써 본 느낌'),
-          subjTail('특히 ', 0, food ? '맛' : '쓰임새', '진짜 마음에 들었어요. ' + (food ? '먹을 때마다 이걸 왜 이제 샀지 싶더라고요.' : '쓸 때마다 이걸 왜 이제 샀지 싶어요.')), TIP.solve1);
-        var hb45;
-        if(b[1]){
-          hb45 = andDo('그리고 ', 1, '은근히 좋더라고요.', food ? '매일 챙겨 먹게 되고, 먹고 나면 기분도 좋아요.' : '요즘은 매일 꺼내 쓰게 돼요. 하나도 안 불편해요.');
-        } else {
-          hb45 = '솔직히 가격 대비 만족도가 꽤 높아요. ' + (food ? '먹을수록 하나도 아깝지 않고요. 자주 찾게 돼요.' : '쓸수록 하나도 아깝지 않고요. 자주 손이 가요.');
-        }
-        add(8, 'solve', b[1] || '만족도', hb45, TIP.solve2);
-        var hc45;
-        if(b[2]){
-          hc45 = plusB(2, food ? '먹고 나면 더 만족스러워요.' : '써 보고 나면 더 만족스러워요.', '작은 것 같아도 차이가 커요.');
-        } else if(hasAud){
-          hc45 = audTo + ' 특히 잘 맞아요. ' + (food ? '매일 챙겨 먹기 좋은 것도 큰 장점이에요.' : '매일 꺼내 쓰기 좋은 것도 큰 장점이에요.');
-        } else {
-          hc45 = food ? '매일 챙겨 먹기 좋아요. 하나 있으면 은근히 자주 찾게 돼요.' : '매일 꺼내 쓰기 좋아요. 하나 있으면 은근히 자주 쓰게 돼요.';
-        }
-        add(8, 'solve', b[2] || (hasAud ? (a + '에게 추천') : '매일 쓰기 좋아요'), hc45, TIP.solve3);
-        var hp45;
-        if(p.hasO && p.hasS) hp45 = '솔직히 가격도 좋아요. 정가 ' + p.origText + '인데 지금 ' + p.saleText + '이에요.';
-        else if(p.hasS) hp45 = '솔직히 가격도 좋아요. 지금 ' + p.saleText + '에 만나볼 수 있어요.';
-        else if(p.hasO) hp45 = '가격은 ' + p.origText + '. 솔직히 이 정도면 충분히 납득돼요.';
-        else hp45 = '가격과 혜택은 아래 설명란에 정리해 뒀어요.';
-        add(5, 'cta', priceSub(), hp45, TIP.price);
-        add(6, 'cta', food ? '고민되면 한 번 먹어 보세요' : '고민되면 한 번 써 보세요',
-          '고민되면 한 번 ' + eat + ' 보세요. 저는 만족했어요. 아래 링크에서 확인하세요!', TIP.cta);
-      }
+      var hp15 = ['저도 처음엔 반신반의했어요.'];
+      var hp30 = ['사실 저도 처음엔 반신반의했거든요. 근데 막상 받아 보니까 얘기가 완전 달라요.', '사실 저도 처음엔 반신반의했어요. 근데 막상 받아 보니 얘기가 완전 달라요.'];
+      var hp45 = ['사실 저도 처음엔 반신반의했거든요. 근데 막상 받아 보니까 얘기가 완전 달라요. 기대 안 했는데 이 정도일 줄은 몰랐어요.', '사실 저도 처음엔 반신반의했거든요. 근데 막상 받아 보니까 얘기가 완전 달라요.'];
+      beat('pain', '반신반의했어요', T === 15 ? hp15 : (T === 45 ? hp45 : hp30), TIP.pain, '');
     } else if(style === 'tip'){
-      /* ---------- 생활 꿀팁형 ---------- */
-      if(T === 15){
-        add(3, 'pain', '고르기 어렵죠?',
-          '고르기 어렵죠? 기준 하나만 알려 드릴게요.', TIP.pain);
-        add(5, 'solve', b[0] || '고르는 기준',
-          (sentB(0) || (b[0] && b[0].length >= 18)) ? ('딱 하나만 보자면 ' + copB(0, '고르는 기준') + '.') : ('딱 하나만 보자면 ' + copB(0, '고르는 기준') + '. 이것만 봐도 반은 고르신 거예요.'), TIP.solve1);
-        var tp15;
-        if(p.hasO && p.hasS) tp15 = '정가 ' + p.origText + '에서 ' + p.saleText + ', 아래 링크에서 확인하세요!';
-        else if(p.hasS) tp15 = '지금 ' + p.saleText + ', 아래 링크에서 확인하세요!';
-        else if(p.hasO) tp15 = p.origText + ', 아래 링크에서 확인하세요!';
-        else tp15 = '아래 링크에서 자세히 확인하세요!';
-        if(tp15.length > 36 && p.hasO && p.hasS) tp15 = '정가 ' + p.origText + ', 지금 ' + p.saleText + '! 아래 링크예요.';
-        if(tp15.length > 36 && !p.hasS && p.hasO) tp15 = p.origText + ', 아래 링크예요.';
-        add(4, 'cta', priceSub(), tp15, TIP.price);
-      } else if(T === 30){
-        add(6, 'pain', '이것만 알면 돼요',
-          '비슷한 거 많아서 뭘 골라야 할지 모르겠죠. 기준 하나만 알려 드릴게요.', TIP.pain);
-        add(7, 'solve', b[0] || '고르는 기준',
-          '딱 하나만 보자면 ' + copB(0, '고르는 기준') + '. ' + (food ? '맛없는 거 골라서 아끼려면 이거 꼭 보세요.' : '싼 거 골랐다가 후회하기 싫으면 이거 꼭 보세요.'), TIP.solve1);
-        var tb30;
-        if(b[1]){
-          tb30 = andDo('그리고 ', 1, '확인하세요.', hasAud ? (audTo + ' 특히 좋아요. 하나씩 챙기면 실패 안 해요.') : (food ? '은근히 맛을 좌우하거든요. 하나씩 챙기면 실패 안 해요.' : '은근히 만족도 차이가 나요. 하나씩 챙기면 실패 안 해요.'));
-        } else {
-          tb30 = food ? '먹는 양이랑 보관 방법도 확인하세요. 은근히 차이 나요. 하나씩 챙기면 실패 안 해요.'
-                       : '크기랑 무게도 확인하세요. 은근히 차이 나요. 하나씩 챙기면 실패 안 해요.';
-        }
-        add(7, 'solve', b[1] || '한 번 더 확인', tb30, TIP.solve2);
-        var tp30;
-        if(p.hasO && p.hasS) tp30 = '가격은 ' + p.origText + '에서 ' + saleRo + ' 내려왔어요.';
-        else if(p.hasS) tp30 = '지금 ' + p.saleText + '이에요. 가성비로 챙겨 볼 만해요.';
-        else if(p.hasO) tp30 = '가격은 ' + p.origText + '. 한 번 ' + eat + ' 볼 만해요.';
-        else tp30 = '가격과 혜택은 아래 설명란에 정리해 뒀어요.';
-        add(4, 'cta', priceSub(), tp30, TIP.price);
-        add(3, 'cta', '설명란에 정리해 뒀어요', '자세한 건 아래 링크에서 확인하세요!', TIP.cta);
-      } else { // 45초
-        add(7, 'pain', '이것만 알면 돼요',
-          '비슷한 거 많아서 뭘 골라야 할지 모르겠죠. 많이들 모르고 지나치는데, 기준 하나만 알려 드릴게요.', TIP.pain);
-        add(8, 'solve', b[0] || '고르는 기준',
-          '딱 하나만 보자면 ' + copB(0, '고르는 기준') + '. ' + (food ? '맛없는 거 골라서 아끼려면 이거 꼭 보세요. 진짜 중요해요.' : '싼 거 골랐다가 후회하기 싫으면 이거 꼭 보세요. 진짜 중요해요.'), TIP.solve1);
-        var tb45;
-        if(b[1]){
-          tb45 = andDo('그리고 ', 1, '확인하세요.', food ? '은근히 맛을 좌우하거든요. 하나씩 챙기면 실패 안 해요.' : '은근히 만족도 차이가 나요. 하나씩 챙기면 실패 안 해요.');
-        } else {
-          tb45 = food ? '먹는 양이랑 보관 방법도 확인하세요. 은근히 차이 나요. 하나씩 챙기면 실패 안 해요.'
-                       : '크기랑 무게도 확인하세요. 은근히 차이 나요. 하나씩 챙기면 실패 안 해요.';
-        }
-        add(8, 'solve', b[1] || '한 번 더 확인', tb45, TIP.solve2);
-        var tc45;
-        if(b[2]){
-          var tipTail = (food ? '알고 먹으면 더 만족스러워요. ' : '알고 고르면 더 만족스러워요. ') + (hasAud ? (audTo + ' 특히 잘 맞아요.') : (food ? '먹고 나면 차이가 느껴져요.' : '써 보고 나면 차이가 느껴져요.'));
-          tc45 = sentB(2) ? ('그리고 ' + b[2] + '. ' + tipTail) : ('그리고 ' + b[2] + '도 포인트예요. ' + tipTail);
-        } else if(hasAud){
-          tc45 = audTo + ' 특히 잘 맞아요. ' + (food ? '먹는 양이랑 보관 방법도 꼭 확인하세요.' : '크기랑 무게도 꼭 확인하세요.');
-        } else {
-          tc45 = food ? '먹는 양이랑 보관 방법도 꼭 확인하세요. 알고 사면 실패 안 해요.' : '크기랑 무게도 꼭 확인하세요. 알고 사면 실패 안 해요.';
-        }
-        add(8, 'solve', b[2] || (hasAud ? (a + '에게 추천') : '마지막 확인'), tc45, TIP.solve3);
-        var tp45;
-        if(p.hasO && p.hasS) tp45 = '가격은 ' + p.origText + '에서 ' + saleRo + ' 내려왔어요. 가성비로 챙겨 볼 만해요!';
-        else if(p.hasS) tp45 = '지금 ' + p.saleText + '에 만나볼 수 있어요. 가성비로 챙겨 볼 만해요!';
-        else if(p.hasO) tp45 = '가격은 ' + p.origText + '. 한 번 ' + eat + ' 볼 만한 구성이에요!';
-        else tp45 = '가격과 혜택은 아래 설명란에 정리해 뒀어요. 궁금하면 확인해 보세요!';
-        add(5, 'cta', priceSub(), tp45, TIP.price);
-        var tcEnd = hasAud ? (audTo + ' 특히 좋아요. 저장해 두고 아래 링크에서 확인해 보세요!')
-                           : '저장해 두고 하나쯤 챙겨 보세요. 자세한 건 아래 링크에서 확인하세요!';
-        add(6, 'cta', '저장해 두고 챙겨 보세요', tcEnd, TIP.cta);
-      }
+      var tp15 = ['기준 하나만 알려 드릴게요.'];
+      var tp30 = ['비슷한 거 많아서 뭘 골라야 할지 모르겠죠. 많이들 모르는 기준 하나만 알려 드릴게요.', '비슷한 거 많아서 뭘 골라야 할지 모르겠죠. 기준 하나만 알려 드릴게요.'];
+      var tp45 = ['비슷한 거 많아서 뭘 골라야 할지 모르겠죠. 많이들 모르는 기준 하나만 알려 드릴게요. 이거 하나만 보면 실패 안 해요.', '비슷한 거 많아서 뭘 골라야 할지 모르겠죠. 기준 하나만 알려 드릴게요.'];
+      beat('pain', T === 15 ? '기준 하나만 알려요' : '고르는 기준 하나만', T === 15 ? tp15 : (T === 45 ? tp45 : tp30), TIP.pain, '');
     } else if(style === 'compare'){
-      /* ---------- 비교 추천형 ---------- */
-      if(T === 15){
-        add(3, 'pain', '비싼 게 다 좋을까요?',
-          '비싼 게 다 좋은 건 아니잖아요. 막상 보면요.', TIP.pain);
-        add(5, 'solve', b[0] || '비교해 본 결과',
-          subjTail('', 0, '가성비', '비싼 제품이랑 견줘도 안 밀려요.'), TIP.solve1);
-        var cp15;
-        if(p.hasO && p.hasS) cp15 = '정가 ' + p.origText + '에서 ' + p.saleText + ', 아래에서 비교해 보세요!';
-        else if(p.hasS) cp15 = '지금 ' + p.saleText + ', 아래에서 비교해 보세요!';
-        else if(p.hasO) cp15 = p.origText + ', 아래에서 비교해 보세요!';
-        else cp15 = '아래에서 직접 비교해 보세요!';
-        if(cp15.length > 36 && p.hasO && p.hasS) cp15 = '정가 ' + p.origText + ', 지금 ' + p.saleText + '! 아래에서 비교해 보세요.';
-        if(cp15.length > 36 && !p.hasS && p.hasO) cp15 = p.origText + ', 아래에서 비교해 보세요.';
-        add(4, 'cta', priceSub(), cp15, TIP.price);
-      } else if(T === 30){
-        add(6, 'pain', '비싼 게 다 좋을까요?',
-          '비싸다고 다 좋은 줄 알았는데, 막상 ' + eat + ' 보면 꼭 그렇지만도 않더라고요.', TIP.pain);
-        add(7, 'solve', b[0] || '비교해 본 결과',
-          subjTail('', 0, '가성비', '비싼 제품이랑 견줘도 하나도 안 밀리더라고요. 오히려 이쪽이 낫죠.'), TIP.solve1);
-        var cb30;
-        if(b[1]){
-          cb30 = andDo('그리고 ', 1, '부럽지 않아요.', hasAud ? (audTo + ' 더 추천하고 싶어요.') : ('솔직히 ' + (food ? '맛은' : '쓰임새는') + ' 비싼 것보다 낫다고 생각해요.'));
-        } else {
-          cb30 = food ? '맛도 가격도 가성비 괜찮아요. 비싼 거랑 비교해도 아쉽지 않아요.' : '가격도 쓰임새도 가성비 괜찮아요. 비싼 거랑 비교해도 아쉽지 않아요.';
-        }
-        add(7, 'solve', b[1] || '가성비 비교', cb30, TIP.solve2);
-        var cp30;
-        if(p.hasO && p.hasS) cp30 = '정가 ' + p.origText + '에서 ' + p.saleText + '! 비교해 볼 만하죠.';
-        else if(p.hasS) cp30 = '지금 ' + p.saleText + '. 이 가격이면 비교해 볼 만하죠.';
-        else if(p.hasO) cp30 = '가격은 ' + p.origText + '. 같은 가격대랑 비교해 보세요.';
-        else cp30 = '가격과 혜택은 아래 설명란에서 비교해 보세요.';
-        add(4, 'cta', priceSub(), cp30, TIP.price);
-        add(3, 'cta', '직접 비교해 보세요', '이게 답이에요. 아래에서 비교해 보세요!', TIP.cta);
-      } else { // 45초
-        add(7, 'pain', '비싼 게 다 좋을까요?',
-          '비싸다고 다 좋은 줄 알았는데, 막상 ' + eat + ' 보면 꼭 그렇지만도 않더라고요. 그래서 직접 골라 봤어요.', TIP.pain);
-        add(8, 'solve', b[0] || '비교해 본 결과',
-          subjTail('', 0, '가성비', '비싼 제품이랑 견줘도 하나도 안 밀리더라고요. ' + (food ? '매일 먹는 거라면 더 따져 봐야 하잖아요.' : '매일 쓰는 거라면 더 따져 봐야 하잖아요.')), TIP.solve1);
-        var cb45;
-        if(b[1]){
-          cb45 = andDo('그리고 ', 1, '부럽지 않아요.', food ? '맛은 비싼 것보다 낫다고 생각해요. 먹고 나면 알게 돼요.' : '쓰임새는 비싼 것보다 낫다고 생각해요. 써 보고 나면 알게 돼요.');
-        } else {
-          cb45 = '가격도 쓰임새도 가성비 괜찮아요. 비싼 거랑 비교해도 아쉽지 않아요. ' + (food ? '먹고 나면 알게 돼요.' : '써 보고 나면 알게 돼요.');
-        }
-        add(8, 'solve', b[1] || '가성비 비교', cb45, TIP.solve2);
-        var cc45;
-        if(b[2]){
-          cc45 = andDo('그리고 ', 2, '빼놓을 수 없죠.', hasAud ? (audTo + ' 더 추천하고 싶어요.') : (food ? '먹어 보고 나면 왜 이 가격인지 알게 돼요.' : '써 보고 나면 왜 이 가격인지 알게 돼요.'));
-        } else if(hasAud){
-          cc45 = audTo + ' 더 추천하고 싶어요. 하나하나 따져 봐도 아쉬운 데가 없어요.';
-        } else {
-          cc45 = '하나하나 따져 봐도 아쉬운 데가 없어요. 비싼 거랑 비교해도 괜찮아요.';
-        }
-        add(8, 'solve', b[2] || (hasAud ? (a + '에게 더 추천') : '하나하나 따져 보면'), cc45, TIP.solve3);
-        var cp45;
-        if(p.hasO && p.hasS) cp45 = '정가 ' + p.origText + '에서 ' + saleRo + ' 내려왔어요. 비교해 볼 만하죠.';
-        else if(p.hasS) cp45 = '지금 ' + p.saleText + '. 이 가격이면 충분히 비교해 볼 만하죠.';
-        else if(p.hasO) cp45 = '가격은 ' + p.origText + '. 같은 가격대 다른 제품이랑 비교해 보세요.';
-        else cp45 = '가격과 혜택은 아래 설명란에서 꼼꼼히 비교해 보세요.';
-        add(5, 'cta', priceSub(), cp45, TIP.price);
-        var ccEnd = hasAud ? (audTo + '는 ' + dSubj + ' 더 맞아요. 아래에서 직접 비교해 보세요!')
-                           : ('제 기준엔 ' + dSubj + ' 답이에요. 아래에서 직접 비교해 보세요!');
-        add(6, 'cta', '직접 비교해 보세요', ccEnd, TIP.cta);
-      }
+      var cp15 = ['비싸다고 다 좋은 건 아니잖아요.'];
+      var cp30 = ['비싸다고 다 좋은 줄 알았는데, 막상 ' + (food ? '먹어' : '써') + ' 보면 꼭 그렇지만도 않더라고요.', '비싸다고 다 좋은 줄 알았는데, 막상 보면 꼭 그렇지만도 않더라고요.'];
+      var cp45 = ['비싸다고 다 좋은 줄 알았는데, 막상 ' + (food ? '먹어' : '써') + ' 보면 꼭 그렇지만도 않더라고요. 그래서 직접 비교해 봤어요. 결론부터 말하면 이쪽이 낫더라고요.', '비싸다고 다 좋은 줄 알았는데, 막상 ' + (food ? '먹어' : '써') + ' 보면 꼭 그렇지만도 않더라고요. 그래서 직접 비교해 봤어요.'];
+      beat('pain', '비싸면 다 좋을까요?', T === 15 ? cp15 : (T === 45 ? cp45 : cp30), TIP.pain, '');
     } else {
-      /* ---------- 마감 특가형 ---------- */
-      if(T === 15){
-        add(3, 'pain', '왜 지금이어야 할까요?',
-          '이 가격 다시 안 와요. 지금 아니면 늦어요.', TIP.pain);
-        add(5, 'solve', b[0] || '이 가격의 이유',
-          plusB(0, '이 가격에 이 정도면 대박이죠.', ''), TIP.solve1);
-        var fp15;
-        if(p.hasO && p.hasS) fp15 = '정가 ' + p.origText + ', 지금 ' + p.saleText + '. 아래 링크예요!';
-        else if(p.hasS) fp15 = '지금 ' + p.saleText + ', 오늘까지예요. 아래 링크예요!';
-        else if(p.hasO) fp15 = p.origText + ', 아래 링크에서 확인하세요!';
-        else fp15 = '아래 링크에서 지금 확인하세요!';
-        if(fp15.length > 36 && p.hasO && p.hasS) fp15 = '지금 ' + p.saleText + ', 아래 링크예요!';
-        add(4, 'cta', priceSub(), fp15, TIP.price);
-      } else if(T === 30){
-        add(6, 'pain', '왜 지금이어야 할까요?',
-          '이 가격 다시 안 오거든요. 오늘 지나면 다음엔 없어요. 지금 챙겨야 해요.', TIP.pain);
-        add(7, 'solve', b[0] || '이 가격의 이유',
-          plusB(0, '이 가격에 이 정도면 대박이죠.', '하나도 안 아까워요.'), TIP.solve1);
-        var fb30;
-        if(b[1]){
-          fb30 = andDo('그리고 ', 1, '그냥 안 넘어가요.', hasAud ? (audTo + '도 이 가격엔 못 참죠.') : '이 가격에 이만큼이면 충분해요.');
-        } else {
-          fb30 = food ? '먹어 보면 만족도가 꽤 높아요. 이 가격이면 그냥 지나치기 아까워요.' : '써 보면 만족도가 꽤 높아요. 이 가격이면 그냥 지나치기 아까워요.';
-        }
-        add(7, 'solve', b[1] || '구성도 괜찮아요', fb30, TIP.solve2);
-        var fp30;
-        if(p.hasO && p.hasS) fp30 = '정가 ' + p.origText + ', 지금 ' + p.saleText + '. 오늘까지예요!';
-        else if(p.hasS) fp30 = '지금 ' + p.saleText + '. 이 가격 오늘까지예요!';
-        else if(p.hasO) fp30 = '가격은 ' + p.origText + '. 할인 혜택은 아래 설명란에서 확인하세요!';
-        else fp30 = '가격과 혜택이 궁금하면 아래 설명란을 보세요!';
-        add(4, 'cta', priceSub(), fp30, TIP.price);
-        add(3, 'cta', '지금 바로 확인하세요', '오늘 지나면 끝이에요. 지금 확인하세요!', TIP.cta);
-      } else { // 45초
-        add(7, 'pain', '왜 지금이어야 할까요?',
-          '이 가격 다시 안 오거든요. 오늘 지나면 다음엔 없어요. 고민하다 놓치면 진짜 아까워요.', TIP.pain);
-        add(8, 'solve', b[0] || '이 가격의 이유',
-          plusB(0, '이 가격에 이 정도면 대박이죠.', '하나도 안 아까워요. 살 수 있을 때 챙기세요.'), TIP.solve1);
-        var fb45;
-        if(b[1]){
-          fb45 = andDo('그리고 ', 1, '그냥 안 넘어가요.', '이 가격에 이만큼이면 충분해요. 가격 때문에 망설일 필요 없어요.');
-        } else {
-          fb45 = food ? '먹어 보면 만족도가 꽤 높아요. 가격 때문에 망설일 필요 없어요.' : '써 보면 만족도가 꽤 높아요. 가격 때문에 망설일 필요 없어요.';
-        }
-        add(8, 'solve', b[1] || '구성도 괜찮아요', fb45, TIP.solve2);
-        var fc45;
-        if(b[2]){
-          var fTail = '이 가격이면 오늘 안에 결정하세요. ' + (hasAud ? (audTo + '도 이 가격엔 못 참죠.') : '내일은 이 가격 없어요.');
-          fc45 = sentB(2) ? ('거기에 ' + b[2] + '. ' + fTail) : ('거기에 ' + b[2] + '도 빠지지 않아요. ' + fTail);
-        } else if(hasAud){
-          fc45 = audTo + '도 이 가격엔 못 참죠. 오늘 안에 결정하세요. 내일은 이 가격 없어요.';
-        } else {
-          fc45 = '가격도 가격인데 구성도 괜찮아요. 오늘 안에 결정하세요. 내일은 이 가격 없어요.';
-        }
-        add(8, 'solve', b[2] || (hasAud ? (a + '도 못 참아요') : '오늘 안에 결정'), fc45, TIP.solve3);
-        var fp45;
-        if(p.hasO && p.hasS) fp45 = '정가 ' + p.origText + '인데 지금 ' + p.saleText + ', 오늘까지예요! 이 가격 놓치면 아까워요.';
-        else if(p.hasS) fp45 = '지금 ' + p.saleText + ', 오늘까지예요! 이 가격 놓치면 아까워요.';
-        else if(p.hasO) fp45 = '가격은 ' + p.origText + '. 할인 혜택은 아래 설명란에서 확인하세요!';
-        else fp45 = '가격과 혜택이 궁금하면 아래 설명란을 확인해 보세요!';
-        add(5, 'cta', priceSub(), fp45, TIP.price);
-        var fcEnd = hasAud ? (audTo + '도 이 가격은 흔치 않아요. 오늘 안에 아래 링크에서 확인하세요!')
-                           : '오늘 안에 확인 안 하면 진짜 후회해요. 지금 바로 아래 링크에서 확인하세요!';
-        add(6, 'cta', '오늘 놓치면 끝이에요', fcEnd, TIP.cta);
-      }
+      var fp15 = ['이 가격 다시는 안 와요.'];
+      var fp30 = ['이 가격 다시 안 오거든요. 오늘 지나면 다음엔 없어요. 지금 챙겨야 해요.', '이 가격 다시 안 오거든요. 오늘 지나면 없어요.'];
+      var fp45 = ['이 가격 다시 안 오거든요. 오늘 지나면 다음엔 없어요. 고민하다 놓치면 진짜 아까워요. 살 수 있을 때 챙기세요.', '이 가격 다시 안 오거든요. 오늘 지나면 다음엔 없어요. 고민하다 놓치면 진짜 아까워요.'];
+      beat('pain', '오늘 놓치면 끝!', T === 15 ? fp15 : (T === 45 ? fp45 : fp30), TIP.pain, '');
     }
+
+    // ---------- 3) 사용 시연 ① (모델이 직접 보여 주며 말함) ----------
+    beat('demo1', subDemo1, demo1Variants(T === 45 ? extra45() : ''), TIP.demo1, demoStep1);
+
+    // ---------- 4) 사용 시연 ② (생활 속 활용 · 마무리) ----------
+    var d2extra = '';
+    if(T === 45) d2extra = extra45(true);
+    else if(style === 'flash') d2extra = '오늘 안에 결정하세요.';
+    beat('demo2', subDemo2, demo2Variants(d2extra), TIP.demo2, demoStep2);
+
+    // ---------- 5) 가격·혜택 (자연스럽게 툭) ----------
+    beat('benefit', priceSub(), priceLines(durs[4]), TIP.benefit, '');
+
+    // ---------- 6) 행동 유도 (다정하고 가볍게) ----------
+    beat('cta', style === 'flash' ? '오늘 안에 확인!' : '아래 링크 확인', ctaLines(durs[5]), TIP.cta, '');
 
     var t = 0;
     return rawScenes.map(function(sc){
@@ -2148,8 +2063,9 @@
         end: t + sc.dur,
         phase: sc.phase,
         sub: toSpokenText(sc.sub),
-        line: toSpokenText(sc.line),
-        tip: sc.tip
+        line: fitSpeechLine(sc.line, sc.dur),
+        tip: sc.tip,
+        demoStep: sc.demoStep || ''
       };
       t += sc.dur;
       return out;
@@ -2230,11 +2146,13 @@
     lines.push('- 말투 스타일: ' + (STYLES[inp.style] ? STYLES[inp.style].label : inp.style));
     lines.push('');
     lines.push('[꼭 지킬 조건]');
-    lines.push('1. 0~3초 시선 끌기 → 공감/문제 → 해결/사용감 → 혜택/구매 유도 순서로 장면을 잡아 줘.');
-    lines.push('2. 장면마다 "시간 / 화면 자막(짧고 굵게) / 읽을 대사(말하기 좋은 구어체) / 촬영 팁"을 표로 정리해 줘.');
+    lines.push('1. 0~3초 훅(호기심·반전 한 방) → 공감 → 사용 시연 ① → 사용 시연 ② → 가격·혜택 → 행동 유도 순서로 6장면을 잡아 줘.');
+    lines.push('2. 장면마다 "시간 / 화면 자막(짧고 굵게) / 읽을 대사(프로 카피라이터가 쓴 생생한 구어체) / 사용 시연 라벨 / 촬영 팁"을 표로 정리해 줘.');
+    lines.push('2-1. 3~4장면은 모델이 직접 보여 주며 말하듯 "이렇게 꺼내서…" 처럼 사용법을 시연하는 대사로 써 줘.');
+    lines.push('2-2. "특히 ~가 마음에 들었어요", "~도 은근히 좋더라고요" 같은 설명문과 나열식 접속사("그리고", "게다가", "첫째", "둘째")는 쓰지 말아 줘.');
     lines.push('3. 확인되지 않은 효능이나 과장된 표현은 쓰지 말고, 위에 적힌 장점만 사용해 줘.');
     lines.push('4. 전체 길이가 정확히 ' + inp.length + '초가 되게 시간을 배분해 줘.');
-    lines.push('5. 대본 3개는 첫 문장(시선 끌기)이 서로 다르게 나오게 해 줘.');
+    lines.push('5. 대본 3개는 첫 문장(훅)이 서로 다르게 나오게 해 줘.');
     lines.push('6. 맨 마지막에 설명란 문구와 해시태그 10개도 함께 제안해 줘.');
     lines.push('');
     lines.push('[지금 쓰고 있는 첫 문장]');
@@ -2607,6 +2525,12 @@
       badge.textContent = PHASE_LABEL[sc.phase] || '';
       top.appendChild(time);
       top.appendChild(badge);
+      if(sc.demoStep){
+        var dchip = document.createElement('span');
+        dchip.className = 'demo-step-chip';
+        dchip.textContent = '🎬 ' + sc.demoStep;
+        top.appendChild(dchip);
+      }
       li.appendChild(top);
 
       li.appendChild(makeTextField('화면 자막', 'sub', i, sc.sub, 'edit-sub', 100));
@@ -2723,7 +2647,7 @@
     out.push('길이 ' + inp.length + '초 · 말투 ' + STYLES[inp.style].label);
     out.push('');
     state.scenes.forEach(function(sc){
-      out.push('[' + sc.start + '~' + sc.end + '초 · ' + (PHASE_LABEL[sc.phase] || '') + ']');
+      out.push('[' + sc.start + '~' + sc.end + '초 · ' + (PHASE_LABEL[sc.phase] || '') + (sc.demoStep ? ' · ' + sc.demoStep : '') + ']');
       out.push(sc.line);
       out.push('');
     });
@@ -2888,7 +2812,7 @@
       hooks: state.hooks.map(function(h){ return { sub: h.sub, line: h.line }; }),
       selectedHook: state.selectedHook,
       scenes: state.scenes.map(function(s){
-        return { start: s.start, end: s.end, phase: s.phase, sub: s.sub, line: s.line, tip: s.tip };
+        return { start: s.start, end: s.end, phase: s.phase, sub: s.sub, line: s.line, tip: s.tip, demoStep: s.demoStep || '' };
       })
     };
     var list = getRecords();
@@ -2923,7 +2847,7 @@
       style: STYLES[savedInput.style] ? savedInput.style : 'honest'
     };
     var scenes = (rec.scenes || []).map(function(s){
-      return { start: s.start, end: s.end, phase: s.phase, sub: s.sub, line: s.line, tip: s.tip };
+      return { start: s.start, end: s.end, phase: s.phase, sub: s.sub, line: s.line, tip: s.tip, demoStep: s.demoStep || '' };
     });
     if(!scenes.length){ toast('대본 내용이 비어 있어요'); return; }
 
@@ -5163,8 +5087,77 @@
   var studio = {
     pos: 'bottom', theme: 'dark', badge: true, bgm: 'none', recMode: 'full',
     audioBuffer: null, audioName: '',
-    voiceBuffer: null, voiceName: '', voiceSource: ''
+    voiceBuffer: null, voiceName: '', voiceSource: '',
+    model: 'yuna', customModel: null
   };
+  var MODEL_LABEL = { yuna: '밝은 쇼호스트 유나', minjun: '친근한 크리에이터 민준', custom: '내 사진·영상 모델', off: '모델 끄기' };
+  function modelBadgeText(){
+    if(studio.model === 'custom' && studio.customModel) return '내 사진·영상';
+    return studio.model === 'minjun' ? '민준' : (studio.model === 'off' ? '꺼짐' : '유나');
+  }
+  function updateModelUI(){
+    var chips = document.querySelectorAll('#modelChips .model-chip');
+    for(var i = 0; i < chips.length; i++){
+      var m = chips[i].getAttribute('data-model');
+      var on = (m === studio.model);
+      chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      chips[i].setAttribute('aria-checked', on ? 'true' : 'false');
+    }
+    var b = el('modelBadge'); if(b) b.textContent = modelBadgeText();
+    var h = el('modelHint');
+    if(h){
+      if(studio.model === 'off') h.textContent = '모델을 껐어요. 기본 배경과 사용 시연 표시만으로 영상을 만들어요.';
+      else if(studio.model === 'custom' && studio.customModel) h.textContent = '내 사진·영상(' + studio.customModel.name + ')을 모델 자리에 넣었어요. 말하는 동안 음파 표시가 움직여요.';
+      else h.textContent = '기본은 밝은 쇼호스트 유나 모델이에요. 내 사진·영상을 넣으면 그 사진·영상이 모델 자리에 나와 말하는 느낌을 살려 줘요.';
+    }
+  }
+  function setModel(mode){
+    if(mode === 'custom'){
+      try{ el('modelFileInput').click(); }catch(e){}
+      return;
+    }
+    studio.model = (mode === 'minjun' || mode === 'off' || mode === 'yuna') ? mode : 'yuna';
+    updateModelUI();
+    refreshStudioPreviewSoon();
+    if(studio.model === 'off') toast('모델을 껐어요');
+    else toast('출연 모델을 ' + josa(MODEL_LABEL[studio.model], '으로', '로') + ' 바꿨어요');
+  }
+  function handleModelFile(file){
+    if(!file) return;
+    var type = String(file.type || ''), nm = String(file.name || '').toLowerCase();
+    var isImg = type.indexOf('image/') === 0 || /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/.test(nm);
+    var isVid = type.indexOf('video/') === 0 || /\.(mp4|mov|webm|m4v|3gp)$/.test(nm);
+    if(!isImg && !isVid){ toast('사진이나 영상 파일을 골라 주세요'); return; }
+    var url = '';
+    try{ url = URL.createObjectURL(file); }catch(e){ url = ''; }
+    if(!url){ toast('파일을 읽지 못했어요'); return; }
+    if(studio.customModel && studio.customModel.objUrl){ try{ URL.revokeObjectURL(studio.customModel.objUrl); }catch(e){} }
+    var name = String(file.name || '내 모델').slice(0, 30);
+    if(isImg){
+      var img = new Image();
+      img.onload = function(){
+        if(img.naturalWidth > 0){
+          studio.customModel = { kind: 'image', el: img, name: name, objUrl: url };
+          studio.model = 'custom'; updateModelUI(); refreshStudioPreviewSoon();
+          toast('내 사진을 모델로 넣었어요');
+        } else toast('사진을 불러오지 못했어요');
+      };
+      img.onerror = function(){ toast('사진을 불러오지 못했어요. 다른 사진을 골라 주세요'); };
+      img.src = url;
+    } else {
+      var v = document.createElement('video');
+      v.muted = true; v.playsInline = true; v.loop = true; v.preload = 'auto';
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+      v.onloadeddata = function(){
+        studio.customModel = { kind: 'video', el: v, name: name, objUrl: url };
+        studio.model = 'custom'; updateModelUI(); refreshStudioPreviewSoon();
+        try{ v.play(); }catch(e){}
+        toast('내 영상을 모델로 넣었어요');
+      };
+      v.onerror = function(){ toast('영상을 불러오지 못했어요. 다른 영상을 골라 주세요'); };
+      v.src = url;
+    }
+  }
   var media = { items: [], sceneAssign: {}, nextId: 1 };
   var preview = { playing: false, t: 0, raf: 0, last: 0 };
   var rec = { active: false, finalized: false, recorder: null, stream: null, chunks: [], t0: 0, raf: 0, duration: 5, scale: 1, quick: false, cancelled: false, requestedMime: '', resultUrl: '', resultExt: '', resultBlob: null };
@@ -5217,6 +5210,30 @@
       }
     }
     if(cur.trim().length) lines.push(cur.trim());
+    return lines;
+  }
+
+  // 띄어쓰기 단위로 줄을 나누는 줄바꿈 (상품 이름 판처럼 짧은 제목에 쓴다. 낱말 중간에서 잘리지 않음)
+  function wrapAtWords(ctx, text, maxW){
+    var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+    if(!t) return [];
+    var words = t.split(' ');
+    var lines = [], cur = '';
+    for(var i = 0; i < words.length; i++){
+      var w = words[i];
+      var cand = cur ? (cur + ' ' + w) : w;
+      if(ctx.measureText(cand).width <= maxW){ cur = cand; continue; }
+      if(cur){ lines.push(cur); cur = ''; }
+      if(ctx.measureText(w).width > maxW){
+        var part = '';
+        for(var k = 0; k < w.length; k++){
+          if(ctx.measureText(part + w.charAt(k)).width > maxW && part){ lines.push(part); part = ''; }
+          part += w.charAt(k);
+        }
+        cur = part;
+      } else cur = w;
+    }
+    if(cur) lines.push(cur);
     return lines;
   }
 
@@ -6008,7 +6025,7 @@
       u.pitch = 1;
       if(ttsVoice){ try{ u.voice = ttsVoice; }catch(e){} }
       speechBusy = true;
-      speechQ.current = { text: item.clean, scene: item.meta.scene, mode: item.meta.mode, rate: u.rate };
+      speechQ.current = { text: item.clean, scene: item.meta.scene, mode: item.meta.mode, rate: u.rate, t0: (typeof performance !== 'undefined' ? performance.now() : Date.now()) };
       lastSpeechInfo = { text: item.clean, scene: item.meta.scene, mode: item.meta.mode };
       var done = function(ok){
         if(token !== speechQ.token) return;
@@ -6208,6 +6225,13 @@
     for(var i = 0; i < sc.length; i++){ if(t >= sc[i].start && t < sc[i].end) return i; }
     return t < sc[0].start ? 0 : sc.length - 1;
   }
+  function setModelVideoPlay(play){
+    if(!(studio.customModel && studio.customModel.kind === 'video' && studio.customModel.el)) return;
+    try{
+      if(play){ if(studio.customModel.el.paused){ var pr = studio.customModel.el.play(); if(pr && pr.catch) pr.catch(function(){}); } }
+      else if(!studio.customModel.el.paused){ studio.customModel.el.pause(); }
+    }catch(e){}
+  }
   function initStudioCanvas(){
     studioCanvas = el('studioCanvas');
     if(studioCanvas){
@@ -6250,6 +6274,8 @@
     if(!state.generated) return;
     var card = el('studioCard'); if(card) card.classList.remove('hidden');
     if(!studioCanvas) initStudioCanvas();
+    updateModelUI();
+    startIdlePreview();
     var total = totalDuration();
     var rd = el('recFullDur'); if(rd) rd.textContent = total + '초';
     var sb = el('studioBadge'); if(sb) sb.textContent = state.scenes.length + '장면 · 9:16';
@@ -6290,9 +6316,20 @@
       var it = media.items[i];
       if(it.kind === 'video' && it.el && !it.el.paused){ try{ it.el.pause(); }catch(e){} }
     }
+    if(studio.customModel && studio.customModel.kind === 'video' && studio.customModel.el && !studio.customModel.el.paused){
+      try{ studio.customModel.el.pause(); }catch(e){}
+    }
+  }
+  function syncCustomModelVideo(play){
+    if(!(studio.customModel && studio.customModel.kind === 'video' && studio.customModel.el)) return;
+    try{
+      if(play){ if(studio.customModel.el.paused){ var pr = studio.customModel.el.play(); if(pr && pr.catch) pr.catch(function(){}); } }
+      else if(!studio.customModel.el.paused){ studio.customModel.el.pause(); }
+    }catch(e){}
   }
   function syncSceneVideos(idx){
     var active = resolveSceneMedia(idx);
+    syncCustomModelVideo(true);
     for(var i = 0; i < media.items.length; i++){
       var it = media.items[i];
       if(it.kind !== 'video' || !it.el) continue;
@@ -6353,9 +6390,24 @@
     syncPreviewVoice();
     preview.raf = requestAnimationFrame(previewTick);
   }
+  var idlePreviewTimer = 0;
+  function startIdlePreview(){
+    if(idlePreviewTimer) return;
+    idlePreviewTimer = setInterval(function(){
+      try{
+        if(!state.generated || preview.playing || rec.active) return;
+        if(typeof document !== 'undefined' && document.hidden) return;
+        var card = el('studioCard');
+        if(!card || card.classList.contains('hidden')) return;
+        var c = el('studioCanvas');
+        if(c && c.offsetParent !== null){ drawFrame(preview.t, false); }
+      }catch(e){}
+    }, 150);
+  }
   function previewPlay(){
     if(!state.generated || !state.scenes.length || rec.active) return;
     stopTts();
+    setModelVideoPlay(true);
     var total = totalDuration();
     if(preview.t >= total - 0.05) preview.t = 0;
     preview.playing = true;
@@ -6367,6 +6419,7 @@
   }
   function previewPause(){
     if(!preview.playing) return;
+    setModelVideoPlay(false);
     stopPreviewInternal();
     drawFrame(preview.t, false);
     updatePreviewUI();
@@ -6387,6 +6440,753 @@
   }
 
   /* ----- 캔버스 그리기 ----- */
+  var lastModelState = { model: '', pose: '', lipOpen: 0, speaking: false, src: '', blink: 0, sceneIdx: 0, demo: false };
+
+  function poseForScene(sc, idx){
+    var ph = sc && sc.phase;
+    if(ph === 'hook') return 'hook';
+    if(ph === 'pain') return 'empathy';
+    if(ph === 'demo1') return 'demo1';
+    if(ph === 'demo2') return 'demo2';
+    if(ph === 'benefit') return 'benefit';
+    if(ph === 'cta') return 'cta';
+    if(ph === 'solve') return (idx % 2 === 1) ? 'demo1' : 'demo2';
+    return ['hook', 'empathy', 'demo1', 'demo2', 'benefit', 'cta'][idx % 6];
+  }
+  function isDemoScene(sc){
+    if(!sc) return false;
+    return sc.phase === 'demo1' || sc.phase === 'demo2' || sc.phase === 'solve' || !!sc.demoStep;
+  }
+
+  /* ----- 모델 입모양 립싱크 (음절 리듬 · 대사 진행과 동기화) ----- */
+  function vowelOpenTable(v){
+    // 한글 중성(모음) 21개: 입이 크게 벌어지는 모음일수록 1에 가깝다
+    var table = [1.0, 0.82, 0.95, 0.82, 0.55, 0.66, 0.5, 0.58, 0.9, 0.86, 0.86, 0.56, 0.86, 0.88, 0.8, 0.8, 0.6, 0.86, 0.34, 0.4, 0.42];
+    return table[v] || 0.6;
+  }
+  function vowelOpenOf(code){
+    if(code >= 0xAC00 && code <= 0xD7A3) return vowelOpenTable((code - 0xAC00) % 28);
+    if(code >= 48 && code <= 57) return 0.62;
+    if((code >= 65 && code <= 90) || (code >= 97 && code <= 122)) return 0.55;
+    return 0.5;
+  }
+  // 글자 하나(음절)를 읽는 동안의 입 벌림: 시작·끝은 거의 다문 듯, 중간에 활짝
+  function mouthEnvelope(syllIdx, charCode, frac){
+    var base = vowelOpenOf(charCode);
+    var env = 0.4 + 0.6 * Math.sin(Math.PI * studioClamp(frac, 0, 1));
+    var accent = (syllIdx % 5 === 0) ? 0.94 : 1.0;
+    return studioClamp(base * env * accent, 0, 1);
+  }
+  // 글자 흐름을 시간표처럼 따라가며 지금 어느 음절을 말하는지 계산
+  function mouthFromCharStream(text, elapsedSec, rate){
+    var s = String(text || '');
+    var r = Math.max(0.5, Number(rate) || 1);
+    var tcur = 0, sylIdx = 0;
+    for(var i = 0; i < s.length; i++){
+      var ch = s.charAt(i);
+      var code = s.charCodeAt(i);
+      var isPunc = (ch === ',' || ch === '·' || ch === '.' || ch === '!' || ch === '?');
+      var d;
+      if(/\s/.test(ch)) d = 0;
+      else if(ch === ',' || ch === '·') d = 0.12 / r;
+      else if(ch === '.' || ch === '!' || ch === '?') d = 0.28 / r;
+      else d = 0.15 / r;
+      if(d <= 0) continue;
+      if(elapsedSec < tcur + d){
+        if(isPunc) return { open: 0, speaking: true, syllable: sylIdx, punc: true };
+        if(!/\s/.test(ch) && d >= 0.14 / r){
+          var frac = (elapsedSec - tcur) / d;
+          return { open: mouthEnvelope(sylIdx, code, frac), speaking: true, syllable: sylIdx };
+        }
+        return { open: 0, speaking: true, syllable: sylIdx, punc: true };
+      }
+      tcur += d;
+      if(!/\s/.test(ch) && !isPunc) sylIdx++;
+    }
+    return { open: 0, speaking: false, syllable: sylIdx, done: true };
+  }
+  // 장면 대사 시간표 기준(녹화 · 내 목소리 · 음성 없는 재생)
+  function mouthFromTimeline(t){
+    var scs = state.scenes || [];
+    if(!scs.length) return { open: 0, speaking: false, src: 'timeline' };
+    var idx = sceneIndexAt(t);
+    var sc = scs[idx];
+    var dur = Math.max(0.3, sc.end - sc.start);
+    var rate = speechRateForScene(idx, 1);
+    var text = toSpeechText(sc.line || sc.sub || '');
+    var speechDur = Math.min(dur, estimateSpeechSec(text) / Math.max(0.5, rate));
+    var local = t - sc.start;
+    if(local < 0 || local >= speechDur) return { open: 0, speaking: false, src: 'timeline' };
+    var m = mouthFromCharStream(text, local, rate);
+    return { open: m.open, speaking: !!m.speaking, src: 'timeline' };
+  }
+  function computeLip(t, allowPlay, idx){
+    var now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    var cur = speechQ.current;
+    // 1) 브라우저 음성(TTS)이 실제로 말하는 중이면 그 진행에 맞춰 입을 움직인다
+    if(cur && cur.text && allowPlay && (cur.mode === 'preview' || cur.mode === 'video')){
+      if(cur.mode === 'video'){
+        var v = el('resultVideo');
+        if(v && (v.paused || v.ended)) return { open: 0, speaking: false, src: 'tts-paused' };
+      }
+      var elapsed = Math.max(0, (now - (cur.t0 || now)) / 1000);
+      var m = mouthFromCharStream(cur.text, elapsed, cur.rate || 1);
+      if(m.speaking) return { open: m.open, speaking: true, src: 'tts' };
+      return { open: 0, speaking: false, src: 'tts-gap' };
+    }
+    // 2) 내 목소리(녹음·음성 파일)가 재생 중일 때
+    if(audio.voiceSrc && audio.active){
+      return mouthFromTimeline(t);
+    }
+    // 3) 녹화 중에는 장면 대사 시간표대로 입이 움직여 MP4에도 말하는 모습이 담긴다
+    if(rec.active) return mouthFromTimeline(t);
+    // 4) 음성 없이 화면만 재생 중일 때(음성 끔·TTS 없는 기기)
+    if(allowPlay && preview.playing){
+      var mt = mouthFromTimeline(t);
+      if(mt.speaking) return { open: mt.open, speaking: true, src: 'timeline' };
+      return { open: 0, speaking: false, src: 'timeline' };
+    }
+    return { open: 0, speaking: false, src: 'idle' };
+  }
+  function blinkAt(nowSec, seed){
+    // 3초 안팎마다 0.16초 동안 자연스럽게 깜빡임
+    var period = 3.0 + (seed % 5) * 0.21;
+    var ph = (nowSec + seed * 0.47) % period;
+    var st = period - 0.16;
+    if(ph >= st) return Math.sin(Math.PI * (ph - st) / 0.16);
+    return 0;
+  }
+
+  /* ----- 스토리라인 · 시연 라벨 ----- */
+  function demoStepsOf(sc){
+    var inp = state.input || {};
+    if(inp.kind === 'food') return ['포장 열기', '한 입 맛보기', '보관·즐기기'];
+    return ['꺼내서', '바로 사용', '손쉬운 정리'];
+  }
+  function demoActiveStep(sc, p){
+    if(sc.phase === 'demo2') return 2;
+    if(sc.phase === 'demo1') return p < 0.5 ? 0 : 1;
+    return p < 0.5 ? 1 : 2;
+  }
+  function demoBadgeText(sc){
+    if(sc.demoStep) return sc.demoStep;
+    var inp = state.input || {};
+    if(sc.phase === 'demo2') return inp.kind === 'food' ? '사용 시연 2 · 보관하고 즐기기' : '사용 시연 2 · 손쉬운 정리';
+    return inp.kind === 'food' ? '사용 시연 1 · 포장 열고 한 입' : '사용 시연 1 · 꺼내서 바로 쓰기';
+  }
+  function storyChipText(sc, idx){
+    var total = state.scenes.length;
+    var label = PHASE_LABEL[sc.phase] || '장면';
+    return '장면 ' + (idx + 1) + '/' + total + ' · ' + label;
+  }
+  function drawStoryChip(ctx, theme, sc, idx){
+    var label = storyChipText(sc, idx);
+    var hasBadge = studio.badge && !!badgeLabel();
+    var y = hasBadge ? 130 : 42;
+    ctx.save();
+    ctx.font = font(800, 24);
+    var tw = ctx.measureText(label).width;
+    var pw = Math.min(S_W - 56, tw + 62), ph = 46;
+    ctx.fillStyle = theme.key === 'white' ? 'rgba(29,23,36,0.82)' : 'rgba(10,7,16,0.66)';
+    roundRect(ctx, 28, y, pw, ph, 23); ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = theme.border; roundRect(ctx, 28, y, pw, ph, 23); ctx.stroke();
+    ctx.fillStyle = theme.accent; ctx.beginPath(); ctx.arc(28 + 24, y + ph / 2, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, 28 + 38, y + ph / 2 + 1);
+    ctx.restore();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  }
+
+  /* ----- 장면 자막 배치 계산 (시연 표시와 겹치지 않게 먼저 계산) ----- */
+  function sceneTextLayout(ctx, sc){
+    var W = S_W, H = S_H;
+    var head = String(sc.sub || '').trim() || String(sc.line || '').trim();
+    var body = String(sc.line || '').trim();
+    if(!head && !body) return null;
+    if(body === head) body = '';
+    var maxW = 640;
+    var h = fitWrapped(ctx, head, maxW, 3, 64, 38, 900);
+    var b = body ? fitWrapped(ctx, body, maxW, 6, 36, 23, 700) : null;
+    var hLh = Math.round(h.size * 1.22), bLh = b ? Math.round(b.size * 1.34) : 0;
+    var gap = b ? 18 : 0;
+    var contentH = h.lines.length * hLh + gap + (b ? b.lines.length * bLh : 0);
+    var padY = 28;
+    var yTop;
+    if(studio.pos === 'top') yTop = 188;
+    else if(studio.pos === 'middle') yTop = Math.round((H - contentH) / 2);
+    else yTop = H - 150 - contentH;
+    yTop = Math.max(150, Math.min(yTop, H - 80 - contentH));
+    return {
+      head: head, body: body, h: h, b: b, hLh: hLh, bLh: bLh, gap: gap, contentH: contentH,
+      padY: padY, yTop: yTop, boxTop: yTop - padY, boxBottom: yTop + contentH + padY - 4
+    };
+  }
+  function demoLayout(layoutT){
+    var H = S_H;
+    var subTop = layoutT ? layoutT.boxTop : H - 300;
+    var subBottom = layoutT ? layoutT.boxBottom : H - 100;
+    var cardH = 78, badgeH = 46, gap = 10, spotR = 128, spotCx = 198;
+    var cardsY, badgeY, spotCy;
+    if(studio.pos === 'top'){
+      cardsY = Math.min(H - 300, subBottom + 18);
+      badgeY = cardsY + cardH + gap;
+      spotCy = Math.min(H - 120 - spotR, badgeY + badgeH + 24 + spotR);
+    } else if(studio.pos === 'middle'){
+      cardsY = Math.min(H - 190, subBottom + 20);
+      badgeY = cardsY + cardH + gap;
+      spotCy = Math.min(H - 88 - spotR, badgeY + badgeH + 22 + spotR);
+    } else {
+      var bottom0 = Math.min(812, subTop - 16);
+      cardsY = bottom0 - cardH;
+      badgeY = cardsY - gap - badgeH;
+      spotCy = Math.max(168 + spotR, badgeY - 22 - spotR);
+    }
+    return { cardsY: cardsY, badgeY: badgeY, spotCx: spotCx, spotCy: spotCy, spotR: spotR, cardH: cardH, badgeH: badgeH };
+  }
+  function drawDemoSpotlight(ctx, theme, sc, idx, p, t, layoutT){
+    if(!isDemoScene(sc)) return;
+    var L = demoLayout(layoutT);
+    var pulse = 1 + Math.sin(t * 4.2) * 0.035;
+    var r = L.spotR * pulse;
+    var cx = L.spotCx, cy = L.spotCy;
+    ctx.save();
+    // 바깥 어둡게 + 원형 스포트라이트 구멍
+    ctx.fillStyle = 'rgba(8,6,14,0.44)';
+    ctx.beginPath();
+    ctx.rect(0, 0, S_W, S_H);
+    ctx.arc(cx, cy, r, 0, Math.PI * 2, true);
+    ctx.fill('evenodd');
+    var lg = ctx.createRadialGradient(cx, cy, r * 0.15, cx, cy, r);
+    lg.addColorStop(0, 'rgba(255,255,255,0.18)'); lg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = 8; ctx.strokeStyle = theme.accent;
+    ctx.setLineDash([22, 14]); ctx.lineDashOffset = -t * 44;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,0.62)';
+    ctx.beginPath(); ctx.arc(cx, cy, r + 12, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+  function drawDemoOverlay(ctx, theme, sc, idx, p, t, layoutT){
+    if(!isDemoScene(sc)) return;
+    var W = S_W;
+    var L = demoLayout(layoutT);
+    var steps = demoStepsOf(sc);
+    var active = demoActiveStep(sc, p);
+    // ----- STEP 카드 3장 -----
+    var padX = 28, gapX = 14;
+    var cw = (W - padX * 2 - gapX * 2) / 3;
+    for(var i = 0; i < 3; i++){
+      var x = padX + i * (cw + gapX), y = L.cardsY, h = L.cardH;
+      var st = i < active ? 'done' : (i === active ? 'on' : 'todo');
+      ctx.save();
+      if(st === 'on'){
+        ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6;
+        ctx.fillStyle = theme.accent;
+      } else if(st === 'done'){
+        ctx.fillStyle = theme.key === 'white' ? 'rgba(29,23,36,0.80)' : 'rgba(16,10,26,0.80)';
+      } else {
+        ctx.fillStyle = theme.key === 'white' ? 'rgba(255,255,255,0.88)' : 'rgba(16,10,26,0.58)';
+      }
+      roundRect(ctx, x, y, cw, h, 18); ctx.fill();
+      ctx.restore();
+      ctx.lineWidth = st === 'on' ? 4 : 2.5;
+      ctx.strokeStyle = st === 'on' ? '#ffffff' : (st === 'done' ? theme.accent : 'rgba(255,255,255,0.35)');
+      roundRect(ctx, x, y, cw, h, 18); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      var ink = st === 'on' ? (theme.key === 'white' ? '#1d1724' : '#241708') : (st === 'done' ? theme.accent : (theme.key === 'white' ? 'rgba(29,23,36,0.78)' : 'rgba(255,255,255,0.8)'));
+      ctx.fillStyle = ink;
+      ctx.font = font(900, 20);
+      ctx.fillText(st === 'done' ? ('STEP ' + (i + 1) + ' ✓') : ('STEP ' + (i + 1)), x + cw / 2, y + 24);
+      var stText = steps[i] || '';
+      var fs = 24; ctx.font = font(800, fs);
+      while(fs > 15 && ctx.measureText(stText).width > cw - 18){ fs -= 2; ctx.font = font(800, fs); }
+      ctx.fillText(stText, x + cw / 2, y + 54);
+      if(i < 2){
+        ctx.fillStyle = theme.accent; ctx.font = font(900, 26); ctx.textAlign = 'center';
+        ctx.fillText('→', x + cw + gapX / 2, y + h / 2 + 2);
+      }
+    }
+    // ----- 사용 시연 배지 -----
+    var btxt = demoBadgeText(sc);
+    var bfs = 26; ctx.font = font(900, bfs);
+    while(bfs > 16 && ctx.measureText(btxt).width + 68 > W - 56){ bfs -= 2; ctx.font = font(900, bfs); }
+    var tw = ctx.measureText(btxt).width;
+    var bw = tw + 68, bh = L.badgeH, bx = (W - bw) / 2, by = L.badgeY;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
+    ctx.fillStyle = theme.key === 'white' ? '#1d1724' : 'rgba(12,8,18,0.84)'; roundRect(ctx, bx, by, bw, bh, bh / 2); ctx.fill();
+    ctx.restore();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = theme.accent; roundRect(ctx, bx, by, bw, bh, bh / 2); ctx.stroke();
+    ctx.fillStyle = theme.accent; ctx.beginPath(); ctx.arc(bx + 25, by + bh / 2, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.font = font(900, bfs); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(btxt, W / 2 + 8, by + bh / 2 + 1);
+    // ----- 움직이는 포인터 · 화살표 (스포트라이트를 향해) -----
+    var cx = L.spotCx, cy = L.spotCy, r = L.spotR;
+    var ang = -0.72 + Math.sin(t * 3.2) * 0.08;
+    var pr = r + 26 + Math.sin(t * 5.2) * 8;
+    var px = cx + Math.cos(ang) * pr, py = cy + Math.sin(ang) * pr;
+    var pAng = Math.atan2(cy - py, cx - px);
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(pAng);
+    ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
+    ctx.fillStyle = theme.accent;
+    ctx.beginPath(); ctx.arc(0, 0, 30, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.fillStyle = theme.key === 'white' ? '#1d1724' : '#241708';
+    ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(4, -13); ctx.lineTo(4, -5); ctx.lineTo(-10, -5); ctx.lineTo(-10, 5); ctx.lineTo(4, 5); ctx.lineTo(4, 13); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    var tipTxt = (sc.phase === 'demo2') ? '이렇게 마무리!' : '여기 보세요!';
+    ctx.font = font(900, 24);
+    var lw = ctx.measureText(tipTxt).width + 34, lh = 42;
+    var lx = Math.min(W - lw - 20, Math.max(20, px - lw / 2)), ly = Math.max(12, py - 62);
+    ctx.fillStyle = theme.accent; roundRect(ctx, lx, ly, lw, lh, 14); ctx.fill();
+    ctx.fillStyle = theme.key === 'white' ? '#1d1724' : '#241708'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(tipTxt, lx + lw / 2, ly + lh / 2 + 1);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  }
+
+  /* ----- 출연 모델 (순수 Canvas 2D 일러스트) ----- */
+  var MODEL_PAL = {
+    yuna: {
+      skin1: '#ffe9d8', skin2: '#f7c3a2', skinLine: 'rgba(150,86,62,0.55)',
+      hair1: '#2e1a14', hair2: '#6a3b22', hairHi: 'rgba(255,190,130,0.42)',
+      cloth1: '#ff86a6', cloth2: '#dc3d6d', clothLine: 'rgba(120,10,50,0.35)',
+      inner: '#fff7f4', iris: '#5d3420', iris2: '#a8643a', lip: '#c33d58', lipDark: '#7d1c30', blush: '255,110,130',
+      acc: '#ffd15c'
+    },
+    minjun: {
+      skin1: '#ffe4cf', skin2: '#f0b892', skinLine: 'rgba(150,90,60,0.5)',
+      hair1: '#16141d', hair2: '#363247', hairHi: 'rgba(150,160,255,0.3)',
+      cloth1: '#4fcbab', cloth2: '#1e8a74', clothLine: 'rgba(8,60,50,0.35)',
+      inner: '#f4fffb', iris: '#2b2a3a', iris2: '#5a5a80', lip: '#b8455c', lipDark: '#6e1a2a', blush: '255,130,120',
+      acc: '#7be0c6'
+    }
+  };
+  function drawSparkle(ctx, x, y, r, color){
+    ctx.save(); ctx.translate(x, y); ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, -r); ctx.quadraticCurveTo(r * 0.2, -r * 0.2, r, 0);
+    ctx.quadraticCurveTo(r * 0.2, r * 0.2, 0, r);
+    ctx.quadraticCurveTo(-r * 0.2, r * 0.2, -r, 0);
+    ctx.quadraticCurveTo(-r * 0.2, -r * 0.2, 0, -r);
+    ctx.fill(); ctx.restore();
+  }
+  function strokeArm(ctx, P, pts, w){
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = P.clothLine; ctx.lineWidth = w + 7;
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for(var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.stroke();
+    var g = ctx.createLinearGradient(pts[0][0], pts[0][1], pts[pts.length - 1][0], pts[pts.length - 1][1]);
+    g.addColorStop(0, P.cloth1); g.addColorStop(1, P.cloth2);
+    ctx.strokeStyle = g; ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for(var j = 1; j < pts.length; j++) ctx.lineTo(pts[j][0], pts[j][1]);
+    ctx.stroke();
+  }
+  function drawHandOpen(ctx, P, x, y, r, rot){
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0);
+    var g = ctx.createLinearGradient(-r, -r, r, r);
+    g.addColorStop(0, P.skin1); g.addColorStop(1, P.skin2);
+    ctx.fillStyle = g; ctx.strokeStyle = P.skinLine; ctx.lineWidth = 2.5;
+    for(var i = 0; i < 4; i++){
+      var ang = -0.62 + i * 0.42;
+      var fx = Math.sin(ang) * r * 0.95, fy = -Math.cos(ang) * r * 1.02;
+      ctx.beginPath(); ctx.ellipse(fx, fy, r * 0.22, r * 0.46, ang, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.ellipse(-r * 0.86, r * 0.6, r * 0.24, r * 0.44, 0.9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.92, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  function drawHandPoint(ctx, P, x, y, ang){
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang || 0);
+    var g = ctx.createLinearGradient(-20, -20, 20, 20);
+    g.addColorStop(0, P.skin1); g.addColorStop(1, P.skin2);
+    ctx.fillStyle = g; ctx.strokeStyle = P.skinLine; ctx.lineWidth = 2.5;
+    ctx.beginPath(); roundRect(ctx, 10, -8, 36, 16, 8); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, 0, 21, 19, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-5, 1); ctx.lineTo(8, 3); ctx.moveTo(-4, 8); ctx.lineTo(8, 9); ctx.stroke();
+    ctx.restore();
+  }
+  function drawHandThumb(ctx, P, x, y, rot){
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0);
+    var g = ctx.createLinearGradient(-20, -30, 20, 20);
+    g.addColorStop(0, P.skin1); g.addColorStop(1, P.skin2);
+    ctx.fillStyle = g; ctx.strokeStyle = P.skinLine; ctx.lineWidth = 2.5;
+    ctx.beginPath(); roundRect(ctx, -9, -46, 18, 34, 9); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, 0, 21, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-13, -4); ctx.lineTo(-1, -2); ctx.moveTo(-13, 6); ctx.lineTo(-1, 7); ctx.stroke();
+    ctx.restore();
+  }
+  function drawModelMouth(ctx, P, x, y, mouth, smile){
+    ctx.save(); ctx.translate(x, y);
+    var sm = studioClamp(smile, -1, 1);
+    var cornerY = -sm * 5;
+    if(mouth < 0.1){
+      ctx.strokeStyle = P.lip; ctx.lineWidth = 4.6; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-17, -cornerY * 0.3);
+      ctx.quadraticCurveTo(0, sm * 12 + (sm < 0 ? 6 : 0), 17, -cornerY * 0.3);
+      ctx.stroke();
+      ctx.strokeStyle = P.lipDark; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-10, 1); ctx.quadraticCurveTo(0, sm * 9 + 3, 10, 1); ctx.stroke();
+    } else {
+      var mw = 18 + 6 * Math.max(0, sm) + mouth * 5;
+      var mh = 8 + mouth * 26;
+      ctx.beginPath();
+      ctx.moveTo(-mw, -2 + cornerY);
+      ctx.quadraticCurveTo(0, -6 - sm * 3, mw, -2 + cornerY);
+      ctx.quadraticCurveTo(0, mh + 10, -mw, -2 + cornerY);
+      ctx.closePath();
+      ctx.save();
+      ctx.fillStyle = P.lipDark; ctx.fill(); ctx.clip();
+      ctx.beginPath(); ctx.ellipse(0, mh * 0.72 + 4, mw * 0.62, mh * 0.46, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#e87a8c'; ctx.fill();
+      if(mouth > 0.26){
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(-mw, -8, mw * 2, 7 + mouth * 5);
+      }
+      ctx.restore();
+      ctx.strokeStyle = P.lip; ctx.lineWidth = 3.4; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-mw, -2 + cornerY);
+      ctx.quadraticCurveTo(0, -6 - sm * 3, mw, -2 + cornerY);
+      ctx.quadraticCurveTo(0, mh + 10, -mw, -2 + cornerY);
+      ctx.closePath(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function drawHairFront(ctx, who, P){
+    ctx.save();
+    if(who === 'yuna'){
+      var hg = ctx.createLinearGradient(-80, -100, 80, -20);
+      hg.addColorStop(0, P.hair2); hg.addColorStop(1, P.hair1);
+      // 옆머리(얼굴 양옆으로 흐르는 긴 머리)
+      ctx.beginPath(); ctx.moveTo(-78, -6); ctx.quadraticCurveTo(-94, 58, -74, 132); ctx.quadraticCurveTo(-62, 60, -66, 4); ctx.closePath();
+      ctx.fillStyle = P.hair2; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(82, -4); ctx.quadraticCurveTo(96, 60, 78, 134); ctx.quadraticCurveTo(66, 60, 70, 4); ctx.closePath();
+      ctx.fillStyle = P.hair1; ctx.fill();
+      // 앞머리(가르마)
+      ctx.beginPath();
+      ctx.moveTo(-78, -6);
+      ctx.bezierCurveTo(-92, -74, -52, -108, 4, -108);
+      ctx.bezierCurveTo(62, -108, 96, -70, 82, -4);
+      ctx.bezierCurveTo(70, -38, 48, -56, 22, -62);
+      ctx.bezierCurveTo(-8, -70, -44, -58, -62, -30);
+      ctx.bezierCurveTo(-70, -18, -74, -10, -78, -6);
+      ctx.closePath();
+      ctx.fillStyle = hg; ctx.fill();
+      ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(30,14,10,0.5)'; ctx.stroke();
+      ctx.strokeStyle = P.hairHi; ctx.lineWidth = 6; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-36, -84); ctx.quadraticCurveTo(2, -98, 40, -80); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-70, 40); ctx.quadraticCurveTo(-82, 74, -74, 112); ctx.stroke();
+    } else {
+      var hg2 = ctx.createLinearGradient(-80, -110, 80, -30);
+      hg2.addColorStop(0, P.hair2); hg2.addColorStop(1, P.hair1);
+      ctx.beginPath();
+      ctx.moveTo(-82, -10);
+      ctx.bezierCurveTo(-96, -80, -52, -112, 0, -112);
+      ctx.bezierCurveTo(54, -112, 96, -78, 82, -8);
+      ctx.bezierCurveTo(66, -44, 34, -62, 6, -40);
+      ctx.bezierCurveTo(-8, -30, -12, -18, -22, -6);
+      ctx.bezierCurveTo(-40, -30, -62, -40, -82, -10);
+      ctx.closePath();
+      ctx.fillStyle = hg2; ctx.fill();
+      ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(10,10,18,0.55)'; ctx.stroke();
+      ctx.strokeStyle = P.hairHi; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-30, -88); ctx.quadraticCurveTo(6, -100, 42, -84); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function drawIllustratedModel(ctx, who, theme, cx, cy, s, st){
+    var P = MODEL_PAL[who] || MODEL_PAL.yuna;
+    var pose = st.pose || 'hook';
+    var t = st.t || 0;
+    var mouth = studioClamp(st.mouth || 0, 0, 1);
+    var blink = studioClamp(st.blink || 0, 0, 1);
+    var wave = st.wave || 0;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(s, s);
+
+    // 뒤쪽 은은한 빛무리 (사진 배경 위에서도 모델이 또렷하게)
+    if(theme.key !== 'white'){
+      var glow = ctx.createRadialGradient(0, 140, 30, 0, 140, 320);
+      glow.addColorStop(0, who === 'yuna' ? 'rgba(255,190,120,0.36)' : 'rgba(110,230,200,0.32)');
+      glow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, 140, 320, 0, Math.PI * 2); ctx.fill();
+    } else {
+      var glow2 = ctx.createRadialGradient(0, 140, 30, 0, 140, 320);
+      glow2.addColorStop(0, who === 'yuna' ? 'rgba(255,120,150,0.22)' : 'rgba(60,200,170,0.20)');
+      glow2.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = glow2; ctx.beginPath(); ctx.arc(0, 140, 320, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // ----- 몸통(상반신) -----
+    var torso = ctx.createLinearGradient(-150, 120, 150, 330);
+    torso.addColorStop(0, P.cloth1); torso.addColorStop(1, P.cloth2);
+    ctx.beginPath();
+    ctx.moveTo(-142, 344);
+    ctx.bezierCurveTo(-152, 250, -140, 176, -66, 140);
+    ctx.quadraticCurveTo(-44, 128, -26, 122);
+    ctx.lineTo(26, 122);
+    ctx.quadraticCurveTo(44, 128, 66, 140);
+    ctx.bezierCurveTo(140, 176, 152, 250, 142, 344);
+    ctx.closePath();
+    ctx.fillStyle = torso; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = P.clothLine; ctx.stroke();
+
+    // 목
+    ctx.beginPath();
+    ctx.moveTo(-25, 74); ctx.lineTo(25, 74); ctx.lineTo(28, 126); ctx.lineTo(-28, 126); ctx.closePath();
+    ctx.fillStyle = P.skin2; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, 92, 23, 12, 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(120,60,40,0.22)'; ctx.fill();
+
+    if(who === 'yuna'){
+      ctx.beginPath(); ctx.moveTo(-24, 122); ctx.lineTo(0, 216); ctx.lineTo(24, 122); ctx.closePath();
+      ctx.fillStyle = P.inner; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-24, 122); ctx.lineTo(-72, 140); ctx.lineTo(-30, 250); ctx.lineTo(0, 216); ctx.closePath();
+      ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(24, 122); ctx.lineTo(72, 140); ctx.lineTo(30, 250); ctx.lineTo(0, 216); ctx.closePath();
+      ctx.fillStyle = 'rgba(0,0,0,0.10)'; ctx.fill();
+      ctx.lineWidth = 2.5; ctx.strokeStyle = P.clothLine;
+      ctx.beginPath(); ctx.moveTo(-24, 122); ctx.lineTo(0, 216); ctx.lineTo(24, 122); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 196, 7, 0, Math.PI * 2); ctx.fillStyle = P.acc; ctx.fill();
+    } else {
+      ctx.beginPath(); ctx.moveTo(-62, 140); ctx.quadraticCurveTo(0, 172, 62, 140); ctx.lineWidth = 12; ctx.strokeStyle = P.cloth2; ctx.stroke();
+      ctx.lineWidth = 3; ctx.strokeStyle = P.inner;
+      ctx.beginPath(); ctx.moveTo(-14, 152); ctx.lineTo(-17, 214); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(14, 152); ctx.lineTo(17, 214); ctx.stroke();
+      ctx.beginPath(); ctx.arc(-17, 217, 4.5, 0, Math.PI * 2); ctx.fillStyle = P.inner; ctx.fill();
+      ctx.beginPath(); ctx.arc(17, 217, 4.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // 기본으로 내려 둔 양팔
+    strokeArm(ctx, P, [[-112, 186], [-142, 268], [-132, 342]], 40);
+    strokeArm(ctx, P, [[112, 186], [142, 268], [132, 342]], 40);
+
+    // ----- 머리 -----
+    var tilt = pose === 'empathy' ? -0.10 : (pose === 'hook' ? 0.045 : (pose === 'demo1' ? 0.05 : (pose === 'demo2' ? 0.02 : 0)));
+    var nodY = pose === 'demo2' ? (st.nod || 0) * 4 : 0;
+    ctx.save();
+    ctx.translate(0, 106);
+    ctx.rotate(tilt);
+    ctx.translate(0, -106 + nodY);
+
+    // 뒷머리
+    if(who === 'yuna'){
+      var hairBack = ctx.createLinearGradient(0, -110, 0, 260);
+      hairBack.addColorStop(0, P.hair2); hairBack.addColorStop(1, P.hair1);
+      ctx.beginPath();
+      ctx.moveTo(-92, -6);
+      ctx.bezierCurveTo(-100, -92, -58, -112, 0, -112);
+      ctx.bezierCurveTo(58, -112, 100, -92, 92, -6);
+      ctx.bezierCurveTo(112, 60, 108, 150, 96, 240);
+      ctx.quadraticCurveTo(58, 256, 36, 220);
+      ctx.lineTo(-36, 220);
+      ctx.quadraticCurveTo(-58, 256, -96, 240);
+      ctx.bezierCurveTo(-108, 150, -112, 60, -92, -6);
+      ctx.closePath();
+      ctx.fillStyle = hairBack; ctx.fill();
+    } else {
+      ctx.beginPath(); ctx.ellipse(0, -12, 86, 92, 0, 0, Math.PI * 2);
+      ctx.fillStyle = P.hair1; ctx.fill();
+    }
+    // 귀
+    ctx.fillStyle = P.skin2;
+    ctx.beginPath(); ctx.ellipse(-73, 12, 11, 17, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(73, 12, 11, 17, 0, 0, Math.PI * 2); ctx.fill();
+    // 얼굴
+    var face = ctx.createLinearGradient(-60, -70, 60, 90);
+    face.addColorStop(0, P.skin1); face.addColorStop(1, P.skin2);
+    ctx.beginPath(); ctx.ellipse(0, 4, 70, 84, 0, 0, Math.PI * 2);
+    ctx.fillStyle = face; ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = P.skinLine; ctx.stroke();
+    // 볼터치
+    var blushA = (pose === 'demo2' || pose === 'benefit' || pose === 'hook') ? 0.30 : 0.16;
+    var bg1 = ctx.createRadialGradient(-44, 32, 2, -44, 32, 26);
+    bg1.addColorStop(0, 'rgba(' + P.blush + ',' + blushA + ')'); bg1.addColorStop(1, 'rgba(' + P.blush + ',0)');
+    ctx.fillStyle = bg1; ctx.beginPath(); ctx.arc(-44, 32, 26, 0, Math.PI * 2); ctx.fill();
+    var bg2 = ctx.createRadialGradient(44, 32, 2, 44, 32, 26);
+    bg2.addColorStop(0, 'rgba(' + P.blush + ',' + blushA + ')'); bg2.addColorStop(1, 'rgba(' + P.blush + ',0)');
+    ctx.fillStyle = bg2; ctx.beginPath(); ctx.arc(44, 32, 26, 0, Math.PI * 2); ctx.fill();
+
+    // 표정
+    var ex = { eyeOpen: 1, sparkle: 0, browY: 0, browTilt: 0, smile: 0.55, happy: 0 };
+    if(pose === 'hook'){ ex.eyeOpen = 1.14; ex.sparkle = 1; ex.browY = -9; ex.smile = 0.72; }
+    else if(pose === 'empathy'){ ex.eyeOpen = 0.92; ex.browY = 2; ex.browTilt = 1; ex.smile = -0.22; }
+    else if(pose === 'demo1'){ ex.eyeOpen = 1.02; ex.browY = -4; ex.smile = 0.55; }
+    else if(pose === 'demo2'){ ex.eyeOpen = 0.82; ex.happy = 1; ex.browY = -4; ex.smile = 0.95; }
+    else if(pose === 'benefit'){ ex.eyeOpen = 1.04; ex.sparkle = 1; ex.browY = -6; ex.smile = 1.0; }
+    else if(pose === 'cta'){ ex.eyeOpen = 1.02; ex.sparkle = 1; ex.browY = -5; ex.smile = 0.95; }
+
+    // 눈썹
+    ctx.strokeStyle = who === 'yuna' ? '#4a2a1c' : '#1d1b24';
+    ctx.lineWidth = 5; ctx.lineCap = 'round';
+    for(var sd = -1; sd <= 1; sd += 2){
+      var bx = sd * 30, by = -32 + ex.browY;
+      var innerY = by + (ex.browTilt ? -6 * ex.browTilt : -2);
+      var outerY = by + (ex.browTilt ? 5 * ex.browTilt : 1);
+      ctx.beginPath();
+      ctx.moveTo(bx - sd * 17, innerY);
+      ctx.quadraticCurveTo(bx, by - 5, bx + sd * 18, outerY);
+      ctx.stroke();
+    }
+    // 눈
+    for(var side = -1; side <= 1; side += 2){
+      var exx = side * 30, eyy = 2;
+      var open = ex.eyeOpen * (1 - blink);
+      if(ex.happy && blink < 0.5){
+        ctx.strokeStyle = who === 'yuna' ? '#3a2018' : '#1b1a22';
+        ctx.lineWidth = 5.5; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(exx - 17, eyy + 4);
+        ctx.quadraticCurveTo(exx, eyy - 13, exx + 17, eyy + 4);
+        ctx.stroke();
+      } else if(open < 0.16){
+        ctx.strokeStyle = who === 'yuna' ? '#3a2018' : '#1b1a22';
+        ctx.lineWidth = 5; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(exx - 17, eyy + 1);
+        ctx.quadraticCurveTo(exx, eyy + 7, exx + 17, eyy + 1);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.ellipse(exx, eyy, 19, 15.5 * Math.min(1.16, open), 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#fffaf6'; ctx.fill();
+        ctx.lineWidth = 2.2; ctx.strokeStyle = 'rgba(90,50,40,0.45)'; ctx.stroke();
+        var ir = ctx.createRadialGradient(exx - 3, eyy - 4, 1, exx, eyy, 11);
+        ir.addColorStop(0, P.iris2); ir.addColorStop(1, P.iris);
+        ctx.beginPath();
+        ctx.ellipse(exx, eyy + 1, 10.5, Math.min(12, 10.5 * Math.min(1.1, open)), 0, 0, Math.PI * 2);
+        ctx.fillStyle = ir; ctx.fill();
+        ctx.beginPath(); ctx.arc(exx, eyy + 1, 4.6, 0, Math.PI * 2); ctx.fillStyle = '#1b1114'; ctx.fill();
+        ctx.beginPath(); ctx.arc(exx - 4, eyy - 5, 3.4, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
+        ctx.beginPath(); ctx.arc(exx + 4, eyy + 5, 1.7, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fill();
+        if(ex.sparkle) drawSparkle(ctx, exx + 2, eyy - 6, 5.5, 'rgba(255,255,255,0.95)');
+        ctx.strokeStyle = who === 'yuna' ? '#3a2018' : '#1b1a22';
+        ctx.lineWidth = 4.2; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(exx - 19, eyy - 4);
+        ctx.quadraticCurveTo(exx, eyy - 17 * Math.min(1.1, open), exx + 19, eyy - 4);
+        ctx.stroke();
+      }
+    }
+    // 코
+    ctx.strokeStyle = P.skinLine; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-2, 20); ctx.quadraticCurveTo(4, 30, -2, 32); ctx.stroke();
+    // 입 (립싱크·표정)
+    drawModelMouth(ctx, P, 0, 50, mouth, ex.smile);
+    // 앞머리
+    drawHairFront(ctx, who, P);
+    // 훅 표정 반짝이
+    if(ex.sparkle){
+      drawSparkle(ctx, -96, -64, 11 + Math.sin(t * 5) * 2, 'rgba(255,232,150,0.95)');
+      drawSparkle(ctx, 98, -30, 8 + Math.cos(t * 4.4) * 1.6, 'rgba(255,255,255,0.9)');
+    }
+    ctx.restore(); // 머리
+
+    // ----- 장면별 제스처 팔 -----
+    if(pose === 'hook'){
+      ctx.save();
+      ctx.translate(100, 182);
+      ctx.rotate(wave * 0.16 - 0.12);
+      strokeArm(ctx, P, [[0, 0], [28, -92], [-4, -164]], 38);
+      drawHandOpen(ctx, P, -6, -176, 26, -0.1);
+      ctx.restore();
+    } else if(pose === 'empathy'){
+      strokeArm(ctx, P, [[116, 186], [70, 246], [28, 232]], 38);
+      drawHandOpen(ctx, P, 18, 226, 22, -0.5);
+    } else if(pose === 'demo1'){
+      var bob = Math.sin(t * 4.5) * 5;
+      strokeArm(ctx, P, [[-114, 186], [-186, 200], [-244, 180 + bob]], 38);
+      drawHandPoint(ctx, P, -250, 180 + bob, Math.PI + 0.12);
+    } else if(pose === 'demo2'){
+      var bob2 = Math.sin(t * 4.2) * 5;
+      strokeArm(ctx, P, [[-114, 186], [-190, 232], [-236, 268 + bob2]], 38);
+      drawHandOpen(ctx, P, -244, 278 + bob2, 24, -0.9);
+    } else if(pose === 'benefit'){
+      var bob3 = Math.sin(t * 5) * 4;
+      strokeArm(ctx, P, [[104, 186], [148, 178], [136, 106 + bob3]], 38);
+      drawHandThumb(ctx, P, 136, 86 + bob3, 0.05);
+    } else if(pose === 'cta'){
+      var bob4 = Math.sin(t * 5) * 5;
+      strokeArm(ctx, P, [[100, 186], [142, 252], [136, 306 + bob4]], 38);
+      drawHandPoint(ctx, P, 136, 316 + bob4, Math.PI / 2 + 0.08);
+    }
+    ctx.restore();
+  }
+  function drawCustomModel(ctx, theme, pos, t, lip, pose, floatY){
+    var cm = studio.customModel;
+    var nowSec = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
+    var cx = pos.cx, cy = pos.cy + 70 + floatY + Math.sin(nowSec * 2.1) * 4;
+    var w = 250, h = 320;
+    var x = cx - w / 2, y = cy - h / 2;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 8;
+    ctx.fillStyle = '#171120'; roundRect(ctx, x, y, w, h, 34); ctx.fill();
+    ctx.restore();
+    ctx.save();
+    roundRect(ctx, x, y, w, h, 34); ctx.clip();
+    ctx.translate(x, y);
+    try{
+      if(cm && cm.el && (cm.kind !== 'video' || cm.el.readyState >= 2)){
+        drawCover(ctx, cm.el, w, h, 1.03 + Math.sin(nowSec * 2.1) * 0.01, 0, 0);
+      }
+    }catch(e){}
+    ctx.restore();
+    ctx.lineWidth = 6; ctx.strokeStyle = theme.accent; roundRect(ctx, x, y, w, h, 34); ctx.stroke();
+    if(lip.speaking){
+      var lvl = 0.45 + lip.open * 0.55;
+      for(var i = 0; i < 5; i++){
+        var bh = 8 + Math.abs(Math.sin(nowSec * 12 + i * 1.3)) * 26 * lvl + lip.open * 14;
+        ctx.fillStyle = theme.accent;
+        roundRect(ctx, cx - 50 + i * 20, y + h + 16 - bh / 2, 10, bh, 5); ctx.fill();
+      }
+    }
+  }
+  var MODEL_POS = {
+    bottom: { cx: 524, cy: 300, sc: 1.12 },
+    top:    { cx: 534, cy: 706, sc: 1.05 },
+    middle: { cx: 536, cy: 292, sc: 1.0 }
+  };
+  function drawModelLayer(ctx, theme, sc, idx, p, t, lip){
+    var modelOn = studio.model !== 'off';
+    if(!modelOn){
+      lastModelState = { model: 'off', pose: poseForScene(sc, idx), lipOpen: 0, speaking: false, src: lip.src, blink: 0, sceneIdx: idx, phase: sc.phase, demo: isDemoScene(sc), t: t,
+        demoStep: isDemoScene(sc) ? demoBadgeText(sc) : '', demoActive: isDemoScene(sc) ? demoActiveStep(sc, p) : -1, demoSteps: isDemoScene(sc) ? demoStepsOf(sc) : [] };
+      if(typeof window !== 'undefined') window.__shortsModelState = lastModelState;
+      return;
+    }
+    var pos = MODEL_POS[studio.pos] || MODEL_POS.bottom;
+    var pose = poseForScene(sc, idx);
+    var nowSec = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
+    var blink = blinkAt(nowSec, studio.model === 'minjun' ? 2 : 1);
+    var breathe = 1 + Math.sin(nowSec * 2.1) * 0.008;
+    var enter = studioEase(Math.min(1, p / 0.09));
+    var floatY = (1 - enter) * 24;
+    var who = studio.model === 'minjun' ? 'minjun' : 'yuna';
+    if(studio.model === 'custom' && studio.customModel && studio.customModel.el){
+      drawCustomModel(ctx, theme, pos, t, lip, pose, floatY);
+    } else {
+      drawIllustratedModel(ctx, who, theme, pos.cx, pos.cy + floatY, pos.sc * breathe, {
+        pose: pose, mouth: lip.speaking ? Math.max(0.05, lip.open) : 0, speaking: lip.speaking,
+        blink: blink, t: nowSec, nod: Math.sin(t * 5.2), wave: Math.sin(nowSec * 6.5)
+      });
+    }
+    lastModelState = {
+      model: studio.model, who: (studio.model === 'custom' ? 'custom' : who), pose: pose, lipOpen: lip.speaking ? lip.open : 0, speaking: !!lip.speaking, src: lip.src,
+      blink: blink, sceneIdx: idx, phase: sc.phase, demo: isDemoScene(sc), t: t,
+      cx: pos.cx, cy: pos.cy, sc: pos.sc,
+      demoStep: isDemoScene(sc) ? demoBadgeText(sc) : '',
+      demoActive: isDemoScene(sc) ? demoActiveStep(sc, p) : -1,
+      demoSteps: isDemoScene(sc) ? demoStepsOf(sc) : []
+    };
+    if(typeof window !== 'undefined') window.__shortsModelState = lastModelState;
+  }
+
   function drawFrame(t, allowPlay){
     if(!studioCtx || !state.generated || !state.scenes.length) return;
     var ctx = studioCtx, W = S_W, H = S_H;
@@ -6398,11 +7198,13 @@
     var p = studioClamp((t - sc.start) / Math.max(0.001, sc.end - sc.start), 0, 1);
     var theme = THEMES[studio.theme] || THEMES.dark;
     if(allowPlay) syncSceneVideos(idx); else pauseAllVideos();
+    var lip = computeLip(t, allowPlay, idx);
+    var modelOn = studio.model !== 'off';
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = 1;
     ctx.fillStyle = theme.bg1; ctx.fillRect(0, 0, W, H);
-    drawBackdrop(ctx, theme, sc, idx, p);
+    drawBackdrop(ctx, theme, sc, idx, p, modelOn);
     var scrim = ctx.createLinearGradient(0, 0, 0, H);
     scrim.addColorStop(0, 'rgba(0,0,0,0.30)');
     scrim.addColorStop(0.24, 'rgba(0,0,0,0)');
@@ -6413,13 +7215,18 @@
       ctx.fillStyle = 'rgba(255,255,255,' + (0.20 * (1 - p / 0.055)).toFixed(3) + ')';
       ctx.fillRect(0, 0, W, H);
     }
+    var layoutT = sceneTextLayout(ctx, sc);
+    drawDemoSpotlight(ctx, theme, sc, idx, p, t, layoutT);
     drawTopBadge(ctx, theme);
+    if(modelOn) drawStoryChip(ctx, theme, sc, idx);
+    drawModelLayer(ctx, theme, sc, idx, p, t, lip);
+    drawDemoOverlay(ctx, theme, sc, idx, p, t, layoutT);
     drawSceneText(ctx, theme, sc, idx, p);
     ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fillRect(0, H - 10, W, 10);
     ctx.fillStyle = theme.accent; ctx.fillRect(0, H - 10, Math.round(W * (t / total)), 10);
     ctx.restore();
   }
-  function drawBackdrop(ctx, theme, sc, idx, p){
+  function drawBackdrop(ctx, theme, sc, idx, p, modelOn){
     var W = S_W, H = S_H;
     var e = studioEase(p);
     var eff = idx % 4, z, ox = 0, oy = 0;
@@ -6438,7 +7245,7 @@
       ctx.restore();
       if(ok) return;
     }
-    drawGeneratedBg(ctx, theme, idx, e);
+    drawGeneratedBg(ctx, theme, idx, e, modelOn);
   }
   function drawCover(ctx, el, W, H, z, ox, oy){
     var iw = el.videoWidth || el.naturalWidth || el.width || 0;
@@ -6451,7 +7258,8 @@
     ctx.drawImage(el, dx, dy, dw, dh);
     return true;
   }
-  function drawGeneratedBg(ctx, theme, idx, e){
+  // 모델이 화면에 나오면 상품 이름 판은 왼쪽 위로 옮겨 모델·시연 표시와 겹치지 않게 한다
+  function drawGeneratedBg(ctx, theme, idx, e, modelOn){
     var W = S_W, H = S_H;
     var g = ctx.createLinearGradient(0, 0, W, H);
     g.addColorStop(0, theme.bg1); g.addColorStop(1, theme.bg2);
@@ -6470,24 +7278,65 @@
     ctx.globalAlpha = 1;
     var sc = state.scenes[idx];
     var inp = state.input || {};
+    if(modelOn === true){
+      var chipY = (studio.badge && !!badgeLabel()) ? 130 : 42;
+      var plateX = 24, plateW = 392;
+      var plateY = chipY + 58;
+      var pname = spokenNameOf(inp) || inp.name || '상품';
+      var nf = { size: 44, lines: [] };
+      for(var pfs = 44; pfs >= 28; pfs -= 2){
+        ctx.font = font(900, pfs);
+        var pls = wrapAtWords(ctx, pname, plateW - 36);
+        nf = { size: pfs, lines: pls.length > 3 ? pls.slice(0, 3) : pls };
+        if(pls.length <= 2) break;
+      }
+      var lineH = nf.size * 1.18;
+      var plateH = 30 + nf.lines.length * lineH;
+      ctx.fillStyle = theme.key === 'white' ? 'rgba(255,255,255,0.88)' : 'rgba(12,8,20,0.66)';
+      roundRect(ctx, plateX, plateY, plateW, plateH, 22); ctx.fill();
+      ctx.lineWidth = 2.5; ctx.strokeStyle = theme.border; roundRect(ctx, plateX, plateY, plateW, plateH, 22); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = theme.ink; ctx.font = font(900, nf.size);
+      nf.lines.forEach(function(ln, k){ ctx.fillText(ln, plateX + plateW / 2, plateY + 15 + lineH * k + lineH / 2); });
+      if(!isDemoScene(sc)){
+        var bs = (inp.benefits || []).slice(0, 3);
+        var yy = plateY + plateH + 12;
+        bs.forEach(function(b2, k){
+          ctx.font = font(700, 23);
+          var lines = wrapAtWords(ctx, '✔ ' + b2, plateW - 28);
+          if(lines.length > 2) lines = lines.slice(0, 2);
+          if(!lines.length) return;
+          var boxH = 16 + lines.length * 30;
+          if(yy + boxH > 610) return;
+          ctx.fillStyle = theme.key === 'white' ? 'rgba(255,255,255,0.82)' : 'rgba(12,8,20,0.52)';
+          roundRect(ctx, plateX, yy, plateW, boxH, 16); ctx.fill();
+          ctx.font = font(700, 23); ctx.fillStyle = theme.soft; ctx.textAlign = 'left';
+          lines.forEach(function(ln, k2){ ctx.fillText(ln, plateX + 14, yy + 8 + 15 + k2 * 30); });
+          yy += boxH + 8;
+        });
+      }
+      ctx.restore();
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      return;
+    }
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = theme.accent; ctx.font = font(800, 28);
     ctx.fillText('쇼핑쇼츠 · ' + (PHASE_LABEL[sc.phase] || ''), W / 2, 198);
-    var nf = fitWrapped(ctx, spokenNameOf(inp) || inp.name || '상품', 600, 3, 62, 36, 900);
-    var lineH = nf.size * 1.2;
+    var nf2 = fitWrapped(ctx, spokenNameOf(inp) || inp.name || '상품', 600, 3, 62, 36, 900);
+    var lineH2 = nf2.size * 1.2;
     var topY = 238;
-    ctx.font = font(900, nf.size);
+    ctx.font = font(900, nf2.size);
     ctx.fillStyle = theme.ink;
-    nf.lines.forEach(function(ln, k){ ctx.fillText(ln, W / 2, topY + k * lineH + lineH / 2); });
-    var afterName = topY + nf.lines.length * lineH;
+    nf2.lines.forEach(function(ln, k){ ctx.fillText(ln, W / 2, topY + k * lineH2 + lineH2 / 2); });
+    var afterName = topY + nf2.lines.length * lineH2;
     ctx.fillStyle = theme.accent; roundRect(ctx, W / 2 - 56, afterName + 10, 112, 8, 4); ctx.fill();
-    var bs = (inp.benefits || []).slice(0, 3);
+    var bs2 = (inp.benefits || []).slice(0, 3);
     var by = afterName + 50;
-    bs.forEach(function(b, k){
+    bs2.forEach(function(b, k){
       var lines = wrapLines(ctx, '✔ ' + b, 520).slice(0, 3);
       if(!lines.length) return;
       var boxH = 30 + lines.length * 42;
-      var active = k === (idx % Math.max(1, bs.length));
+      var active = k === (idx % Math.max(1, bs2.length));
       if(theme.key === 'white') ctx.fillStyle = active ? 'rgba(255,59,92,0.16)' : 'rgba(29,23,36,0.06)';
       else ctx.fillStyle = active ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.10)';
       roundRect(ctx, 74, by, W - 148, boxH, 24); ctx.fill();
@@ -6519,23 +7368,10 @@
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   }
   function drawSceneText(ctx, theme, sc, idx, p){
-    var W = S_W, H = S_H;
-    var head = String(sc.sub || '').trim() || String(sc.line || '').trim();
-    var body = String(sc.line || '').trim();
-    if(!head && !body) return;
-    if(body === head) body = '';
-    var maxW = 640;
-    var h = fitWrapped(ctx, head, maxW, 3, 64, 38, 900);
-    var b = body ? fitWrapped(ctx, body, maxW, 6, 36, 23, 700) : null;
-    var hLh = Math.round(h.size * 1.22), bLh = b ? Math.round(b.size * 1.34) : 0;
-    var gap = b ? 18 : 0;
-    var contentH = h.lines.length * hLh + gap + (b ? b.lines.length * bLh : 0);
-    var padY = 28;
-    var yTop;
-    if(studio.pos === 'top') yTop = 188;
-    else if(studio.pos === 'middle') yTop = Math.round((H - contentH) / 2);
-    else yTop = H - 150 - contentH;
-    yTop = Math.max(150, Math.min(yTop, H - 80 - contentH));
+    var W = S_W;
+    var L = sceneTextLayout(ctx, sc);
+    if(!L) return;
+    var h = L.h, b = L.b, hLh = L.hLh, bLh = L.bLh, gap = L.gap, contentH = L.contentH, padY = L.padY, yTop = L.yTop;
     var entry = p < 0.12 ? (1 - p / 0.12) : 0;
     var lift = Math.round(entry * 20);
     var bx = 12, by = yTop - padY + lift, bw = W - 24, bh = contentH + padY * 2 - 4;
@@ -7222,6 +8058,18 @@
     Array.prototype.slice.call(document.querySelectorAll('input[name="vidTheme"]')).forEach(function(r){
       r.addEventListener('change', function(){ if(r.checked){ studio.theme = r.value; refreshStudioPreviewSoon(); } });
     });
+    // 출연 모델 선택
+    if(el('modelChips')) el('modelChips').addEventListener('click', function(e){
+      var btn = e.target && e.target.closest ? e.target.closest('button.model-chip') : null;
+      if(!btn) return;
+      setModel(btn.getAttribute('data-model'));
+    });
+    if(el('modelFileInput')) el('modelFileInput').addEventListener('change', function(e){
+      var f = e.target && e.target.files && e.target.files[0];
+      if(f) handleModelFile(f);
+      try{ e.target.value = ''; }catch(err){}
+    });
+    updateModelUI();
     el('badgeToggle').addEventListener('click', function(){
       studio.badge = !studio.badge;
       updateBadgeUI();
