@@ -1067,10 +1067,14 @@
       <h3>출연 배우 고르기</h3>
       <span class="studio-count" id="modelBadge">유나</span>
     </div>
-    <p class="sub-note">실사 한국인 배우 11명 — 수진·지연·유나·동현·민준·영호 6명은 실제로 움직이는 실사 영상이 기본으로 재생되고, 나머지 5명은 사진 위에 대본 발음에 맞춘 입모양·눈 깜빡임으로 살아 움직여요. 음식·물건 시연 장면에서는 배우가 직접 맛보고 쓰는 시연 영상 클립이 함께 재생돼요.</p>
+    <p class="sub-note">실사 한국인 배우 11명 — 말하는 장면은 배우 사진 위에 실제 목소리에 맞춘 입모양·눈 깜빡임·고개 호흡으로 연기하고, 음식·물건 시연 장면에서는 배우가 직접 맛보고 쓰는 실사 시연 영상 클립이 재생돼요.</p>
     <button type="button" class="btn btn-soft actor-auto-btn" id="actorAutoBtn">✨ 상품에 맞는 배우 자동 추천</button>
     <p class="actor-auto-note" id="actorAutoNote">상품명을 넣고 대본을 만들면 상품에 가장 어울리는 실사 배우를 자동으로 골라 드려요.</p>
-    <div class="actor-grid" id="actorGrid" role="radiogroup" aria-label="실사 배우 11명(영상 배우 6명 · 대본 동기화 배우 5명) 중 고르기"></div>
+    <div class="actor-grid" id="actorGrid" role="radiogroup" aria-label="실사 배우 11명(대사 입모양 동기화 + 시연 영상 클립) 중 고르기"></div>
+    <div class="chips motion-chips" id="actorMotionChips" role="radiogroup" aria-label="말하는 장면 배우 연기 방식">
+      <button type="button" class="chip motion-chip" data-motion="cinema" role="radio" aria-checked="true" aria-pressed="true">🗣️ 대사 입모양 맞춤 (추천)</button>
+      <button type="button" class="chip motion-chip" data-motion="loop" role="radio" aria-checked="false" aria-pressed="false">🔁 대본 무시 반복 영상</button>
+    </div>
     <div class="chips model-chips" id="modelChips" role="radiogroup" aria-label="다른 출연 모델 선택">
       <button type="button" class="chip model-chip" data-model="custom" role="radio" aria-checked="false" aria-pressed="false">📸 내 사진·영상 넣기</button>
       <button type="button" class="chip model-chip" data-model="illus" role="radio" aria-checked="false" aria-pressed="false">🎨 일러스트 캐릭터(유나·민준)</button>
@@ -1081,7 +1085,7 @@
       <button type="button" class="chip illus-chip" data-illus="minjun" role="radio" aria-checked="false" aria-pressed="false">🧑 민준</button>
     </div>
     <input type="file" id="modelFileInput" class="sr-only" accept="image/*,video/*" aria-label="내 사진 또는 영상 모델 넣기">
-    <p class="hint" id="modelHint">기본은 상품에 어울리는 실사 배우가 자동으로 골라져요. 영상 배우 6명은 실제로 살아 움직이는 영상으로, 나머지 5명은 사진 위에 대본 발음 그대로 입모양을 그려 말하는 연기를 보여 줘요.</p>
+    <p class="hint" id="modelHint">기본은 상품에 어울리는 실사 배우가 자동으로 골라져요. 말하는 장면은 실제 목소리가 날 때만 배우 입모양이 대사를 따라 움직이고, 시연 장면은 배우가 직접 맛보고 쓰는 실사 시연 영상이 재생돼요. '대본 무시 반복 영상'을 고르면 예전처럼 4초 반복 영상을 틀어요.</p>
 
     <!-- 화면 옵션 -->
     <div class="sub-head">
@@ -1982,6 +1986,29 @@
     }
     return out;
   }
+  // 🎬 드라마 상황극형 장점 말투: "~잖아요" 같은 설명조 대신 짧고 감정이 살아 있는 구어체로
+  function actorFeatureLineDrama(feat){
+    var s = stripSpace(String(feat || '')).replace(/[.!?~…]+$/, '');
+    if(!s) return '';
+    if(isSentenceFeature(s)) return s.replace(/(돼|되어)\s*있어\s+(?=\S)/, '$1 있어서 ');
+    return josa(s, '은/는') + ' 진짜 좋아요';
+  }
+  function actorFeatureShortDrama(feat){
+    var s = stripSpace(String(feat || '')).replace(/[.!?~…]+$/, '');
+    if(!s) return '';
+    if(isSentenceFeature(s)) return benefitShort(s) || s;
+    var cand = josa(s, '은/는') + ' 진짜 좋아요';
+    if(estimateSpeechSec(cand) <= 2.35) return cand;
+    var parts = s.split(/\s+/);
+    for(var k = 3; k >= 1; k--){
+      if(parts.length <= k) continue;
+      var tail = parts.slice(-k).join(' ');
+      if(!tail) continue;
+      var c2 = josa(tail, '은/는') + ' 진짜 좋아요';
+      if(estimateSpeechSec(c2) <= 2.35) return c2;
+    }
+    return cand;
+  }
 
   /* ========== 시선 끌기 후보 3가지 (배우가 카메라에 대고 말하는 훅) ========== */
   // 0~3초에 읽으므로 짧게 · 실제 배우가 감탄·호기심을 담아 첫마디를 던지듯 쓴다
@@ -2034,33 +2061,33 @@
         { sub: '가성비로 고른다면', line: '가성비로 고른다면 ' + d + '도 넣어 보세요.' }
       ];
     } else if(inp.style === 'drama'){
-      // 🎬 드라마 상황극형: 첫 장면부터 팔지 않고, 일상 속 짧은 상황극·대화 한 마디로 시작한다
+      // 🎬 드라마 상황극형: 첫 장면부터 팔지 않고, 웹드라마처럼 짧고 감정이 살아 있는 대사 한 마디로 시작한다
       var isDrinkH = /(커피|음료|주스|생수|탄소|스무디|밀크티|우유)/.test(hay);
       if(food){
         if(isFruit){
           hooks = [
-            { sub: '그날 저녁, 식탁 위', line: '잠깐, ' + d + ' 어디서 났어?' },
-            { sub: '한 입 베어 문 순간', line: '이거 한 입 먹어 보더니 표정이 바뀌었어요.' },
-            { sub: '가족이 먼저 찾는 이유', line: '어제 ' + d + ' 사 왔더니 오늘 또 사 오래요.' }
+            { sub: '어? 잠깐만', line: '어? 잠깐만, 이거 어디서 났어?' },
+            { sub: '한 입 베어 문 순간', line: '한 입 먹어 보자마자 바로 알았어.' },
+            { sub: '가족이 먼저 찾는 이유', line: '어제 사 왔더니 오늘 또 찾더라고.' }
           ];
         } else if(isDrinkH){
           hooks = [
-            { sub: '어느 날의 한 모금', line: '잠깐, ' + d + ' 어디서 났어?' },
-            { sub: '한 모금 마신 순간', line: '이거 한 모금 마셔 보더니 표정이 바뀌었어요.' },
-            { sub: '이제는 이것부터 찾아요', line: '이제는 아침마다 ' + d + '부터 찾게 돼요.' }
+            { sub: '어? 잠깐만', line: '어? 잠깐만, 이거 어디서 났어?' },
+            { sub: '한 모금 마신 순간', line: '한 모금 마셔 보자마자 표정이 바뀌었어.' },
+            { sub: '이제는 이것부터 찾아요', line: '이제 아침마다 이거부터 찾게 돼.' }
           ];
         } else {
           hooks = [
-            { sub: '그날 저녁, 식탁 위', line: '잠깐, ' + d + ' 어디서 났어?' },
-            { sub: '한 입 먹어 본 순간', line: '이거 한 입 먹어 보고 말문이 막혔어요.' },
-            { sub: '또 사 오라는 한 마디', line: '어제 먹어 봤더니 오늘 또 사 오래요.' }
+            { sub: '어? 잠깐만', line: '어? 잠깐만, 이거 어디서 났어?' },
+            { sub: '한 입 먹어 본 순간', line: '한 입 먹어 보자마자 딱 알겠더라고.' },
+            { sub: '또 사 오라는 한 마디', line: '어제 먹어 봤더니 오늘 또 사 오래.' }
           ];
         }
       } else {
         hooks = [
-          { sub: '그날 저녁, 현관 앞', line: '잠깐, ' + d + ' 어디서 났어?' },
-          { sub: '며칠 써 보고 난 뒤', line: '며칠 써 봤더니 생각이 완전히 바뀌었어요.' },
-          { sub: '집이 달라진 한 가지', line: '이제는 ' + d + ' 없이는 못 살 것 같아요.' }
+          { sub: '어? 잠깐만', line: '어? 잠깐만, 이거 어디서 났어?' },
+          { sub: '며칠 써 보고 난 뒤', line: '며칠 써 보니까 생각이 완전 바뀌었어.' },
+          { sub: '집이 달라진 한 가지', line: '이제는 이거 없이는 못 살 것 같아.' }
         ];
       }
     } else {
@@ -2126,11 +2153,13 @@
     var rawScenes = [];
 
     // 장점 문구를 배우 말투로 바꾼 표현 (full: 풀어쓴 말, short: 15초처럼 빠듯한 장면용)
-    var f1 = b[0] ? actorFeatureLine(b[0], food) : '';
-    var f1s = b[0] ? actorFeatureShort(b[0], food) : '';
-    var f2 = b[1] ? actorFeatureLine(b[1], food) : '';
-    var f2s = b[1] ? actorFeatureShort(b[1], food) : '';
-    var f3 = b[2] ? actorFeatureLine(b[2], food) : '';
+    var featLine = (style === 'drama') ? actorFeatureLineDrama : actorFeatureLine;
+    var featShort = (style === 'drama') ? actorFeatureShortDrama : actorFeatureShort;
+    var f1 = b[0] ? featLine(b[0], food) : '';
+    var f1s = b[0] ? featShort(b[0], food) : '';
+    var f2 = b[1] ? featLine(b[1], food) : '';
+    var f2s = b[1] ? featShort(b[1], food) : '';
+    var f3 = b[2] ? featLine(b[2], food) : '';
 
     function beat(phase, sub, variants, tip, demoStep, actingNote){
       rawScenes.push({ dur: durs[rawScenes.length], phase: phase, sub: sub, line: variants, tip: tip, demoStep: demoStep || '', actingNote: actingNote || '' });
@@ -2157,6 +2186,12 @@
       ? (isFruit ? '껍질만 살짝 까서 한 입 물면 돼요'
         : (isDrink ? '컵에 따라 한 모금 마시면 돼요' : '포장만 살짝 뜯어서 한 입 먹으면 돼요'))
       : '꺼내서 바로 쓰면 돼요';
+    if(style === 'drama'){
+      demo1Act = food
+        ? (isFruit ? '껍질만 살짝 까서 한 입 먹어 봐요'
+          : (isDrink ? '컵에 따라 한 모금 마셔 봐요' : '포장만 뜯어서 한 입 먹어 봐요'))
+        : '꺼내서 바로 써 봐요';
+    }
     var briefAct = food
       ? (isFruit ? '한 입 물어 보세요.' : (isDrink ? '한 모금 마셔 보세요.' : '한 입 먹어 보세요.'))
       : '한번 써 보세요.';
@@ -2164,11 +2199,15 @@
       ? (isFruit ? '입에 넣자마자 달달한 게 확 퍼지죠.'
         : (isDrink ? '한 모금 넘기면 시원하게 확 넘어가죠.' : '한 입만 먹어도 바로 알 거예요.'))
       : '직접 써 보면 바로 느껴지죠.';
+    var react1Drama = food
+      ? (isFruit ? '한 입 먹자마자 진짜 달더라고.'
+        : (isDrink ? '한 모금 마시자마자 시원하게 확 넘어가.' : '한 입 먹어 보자마자 딱 알겠더라고.'))
+      : '써 보자마자 딱 느껴져.';
     var lead1 = style === 'honest' ? '근데 봐요, '
       : (style === 'tip' ? '여기서 봐요, '
         : (style === 'compare' ? '비싼 거랑 견줘 봐요, '
-          : (style === 'drama' ? '그런데 이건 달라요, ' : '일단 보세요, ')));
-    var tail1 = style === 'tip' ? '이것만 기억하면 돼요.' : react1;
+          : (style === 'drama' ? '근데 이거 봐요, ' : '일단 보세요, ')));
+    var tail1 = style === 'drama' ? react1Drama : (style === 'tip' ? '이것만 기억하면 돼요.' : react1);
     var demo2Core = food
       ? (isDrink ? '남은 건 뚜껑 꼭 닫아 냉장고에 쏙 넣어 두세요.' : '남은 건 밀봉해서 냉장고에 쏙 넣어 두세요.')
       : (machineWash ? '다 쓰고 나면 세탁기에 툭 돌려 버리면 끝이죠.'
@@ -2181,10 +2220,24 @@
       ? (isFruit ? '다음 날 먹어도 방금 딴 것처럼 싱싱하죠.'
         : (isDrink ? '다음 날 꺼내 마셔도 그대로 시원해요.' : '다음 날 꺼내 먹어도 그대로 맛있어요.'))
       : (machineWash ? '다음 날 바로 또 덮을 수 있죠.' : '다음 날 또 꺼내 쓰기 편해요.');
+    if(style === 'drama'){
+      demo2Core = food
+        ? (isDrink ? '남은 건 뚜껑 닫아 냉장고에 쏙 넣으면 돼요.' : '남은 건 밀봉해서 냉장고에 쏙 넣으면 돼요.')
+        : (machineWash ? '다 쓰고 나면 세탁기에 툭 넣으면 끝이에요.'
+          : (easyWash ? '다 쓰고 나면 물로 한 번 헹구면 끝이에요.' : '다 쓰고 나면 정리도 금방이에요.'));
+      demo2CoreShort = food
+        ? (isDrink ? '뚜껑 닫아 냉장고에 쏙 넣으면 돼요.' : '밀봉해서 냉장고에 쏙 넣으면 돼요.')
+        : (machineWash ? '세탁기에 툭 넣으면 끝이에요.'
+          : (easyWash ? '물로 한 번 헹구면 끝이에요.' : '정리도 금방이에요.'));
+      tail2 = food
+        ? (isFruit ? '다음 날 꺼내 먹어도 방금 딴 것처럼 싱싱해요.'
+          : (isDrink ? '다음 날 꺼내 마셔도 그대로 시원해요.' : '다음 날 꺼내 먹어도 그대로 맛있어요.'))
+        : (machineWash ? '다음 날 바로 또 덮을 수 있어요.' : '다음 날 또 꺼내 쓰기 편해요.');
+    }
     var styleTail2 = style === 'tip' ? '이게 진짜 꿀팁이죠.'
       : (style === 'compare' ? '이래서 비교해 볼 만하죠.'
         : (style === 'flash' ? '오늘 안에 정하세요.'
-          : (style === 'drama' ? '이게 진짜 반전이죠.' : '')));
+          : (style === 'drama' ? '이게 진짜 포인트예요.' : '')));
     var demoStep1 = food ? '사용 시연 1 · 포장 열고 한 입' : '사용 시연 1 · 꺼내서 바로 쓰기';
     var demoStep2 = food ? '사용 시연 2 · 보관하고 즐기기'
       : (machineWash ? '사용 시연 2 · 세탁기 툭 마무리' : (easyWash ? '사용 시연 2 · 3초 세척 마무리' : '사용 시연 2 · 손쉬운 정리'));
@@ -2194,18 +2247,18 @@
 
     // ----- 45초용 살 붙이기 (배우가 덧붙여 말하듯) -----
     function extraDemo1(){
-      if(b[2]) return f3 + '. 이것도 놓칠 수 없죠.';
-      if(hasAud) return audTo + ' 딱이거든요.';
+      if(b[2]) return f3 + (style === 'drama' ? '. 이것도 진짜 좋아요.' : '. 이것도 놓칠 수 없죠.');
+      if(hasAud) return audTo + (style === 'drama' ? ' 딱이에요.' : ' 딱이거든요.');
       return food ? '한 번 먹어 보면 왜 인기인지 알게 돼요.' : '한 번 써 보면 왜 인기인지 알게 돼요.';
     }
     function extraDemo2(){
-      if(hasAud) return audTo + ' 딱이거든요.';
+      if(hasAud) return audTo + (style === 'drama' ? ' 딱이에요.' : ' 딱이거든요.');
       return food ? '한 번 먹어 보면 왜 인기인지 알게 돼요.' : '한 번 써 보면 왜 인기인지 알게 돼요.';
     }
     // ----- 60초용 보너스 한 겹 (장면 시간에 비례해 충분히 말하도록) -----
     var bonus60 = '';
     if(T >= 60){
-      bonus60 = hasAud ? (audTo + ' 정말 잘 맞거든요.') : (food ? '먹어 본 사람들은 다 다시 찾아요.' : '써 본 사람들은 다 다시 찾아요.');
+      bonus60 = hasAud ? (audTo + (style === 'drama' ? ' 정말 잘 맞아요.' : ' 정말 잘 맞거든요.')) : (food ? '먹어 본 사람들은 다 다시 찾아요.' : '써 본 사람들은 다 다시 찾아요.');
       if(b[2]) bonus60 = f3 + '. ' + bonus60;
       bonus60 += food
         ? (isFruit ? ' 제철에 이 맛이면 다음에 또 찾게 돼요.' : (isDrink ? ' 한 번 마셔 보면 계속 손이 가요.' : ' 한 번 맛보면 계속 생각나는 맛이에요.'))
@@ -2305,7 +2358,7 @@
             : ('오늘 ' + p.saleText + '이래요.');
           var tailP = style === 'compare' ? '비싼 거랑 견줘도 안 밀리죠.'
             : (style === 'tip' ? '이 가격이면 하나 챙겨 둘 만하죠?'
-              : (style === 'drama' ? '이 가격이면 반전이죠.'
+              : (style === 'drama' ? '이 가격이면 고민할 게 없죠.'
                 : ('이 정도면 ' + who + ' 만하죠?')));
           longLine = stripSpace(head + ' ' + ratePart + ' ' + tailP);
         }
@@ -2388,13 +2441,13 @@
         (T >= 45 ? cp30 + ' 그래서 직접 견줘 봤어요. 결론은 이쪽이 낫더라고요.' : cp30), cp30, cp15[0]
       ], TIP.pain, '', '🤨 미간 찌푸렸다가 고개 끄덕');
     } else if(style === 'drama'){
-      // 🎬 드라마 상황극형: 고민·반전 — “그동안은 속았는데, 이번엔 달랐다”
-      var dr15 = [food ? '그동안 사 먹다 속았잖아요.' : '그동안 사다가 속았잖아요.'];
+      // 🎬 드라마 상황극형: 짧고 솔직한 구어체 — "솔직히 처음엔 별 기대 안 했어요. 그런데 달랐어요."
+      var dr15 = [food ? '솔직히 별 기대 안 했어요.' : '금방 질릴 줄 알았어요.'];
       var dr30 = food
-        ? ('그동안 ' + n + ' 살 때마다 속았어요. 겉만 번지르르하고 속은 밍밍할 때가 많았거든요.')
-        : ('그동안 ' + n + ' 살 때마다 속았어요. 비싼 돈 주고 샀는데 금방 숨이 죽는 것도 많았거든요.');
-      var dr45 = dr30 + ' 이번에도 큰 기대 안 했거든요. 그런데 이번엔 달랐어요.';
-      var dr60 = dr45 + ' 솔직히 반신반의했어요. 그런데 막상 ' + (food ? '먹어' : '써') + ' 보니까 얘기가 완전히 달라지더라고요.';
+        ? ('솔직히 처음엔 별 기대 안 했어요. 사진만 보고는 반신반의했죠.')
+        : ('솔직히 처음엔 별 기대 안 했어요. 금방 질릴 거라고 생각했죠.');
+      var dr45 = dr30 + ' 그런데 이게 달랐어요.';
+      var dr60 = dr45 + ' 막상 ' + (food ? '먹어' : '써') + ' 보니까 생각이 완전 바뀌더라고요.';
       beat('pain', '그동안의 고민', T === 15 ? dr15 : [
         (T >= 60 ? dr60 : dr30),
         (T >= 45 ? dr45 : dr30), dr30, dr15[0]
@@ -5492,14 +5545,14 @@
     audioBuffer: null, audioName: '',
     voiceBuffer: null, voiceName: '', voiceSource: '',
     model: 'actor', actorId: 'yuna', illusWho: 'yuna', actorManual: false, actorManualName: '', customModel: null,
-    actorMotion: 'cinema' // 'cinema'/'auto' = 실사 영상이 있는 6명은 실제 영상 재생 + 나머지 5명은 사진 픽셀 워핑 입모양·눈깜빡임 / 'script' = 전원 사진+발음 동기화
+    actorMotion: 'cinema' // 'cinema' = 말하는 장면은 배우 사진+실제 목소리 입모양 동기화(전원), 시연 장면은 실사 시연 영상 클립 / 'loop' = 대본 무시하고 actors/<id>.mp4 4초 반복 영상 재생 / 'script' = cinema와 같음
   };
   var MODEL_LABEL = { actor: '실사 배우', illus: '일러스트 캐릭터', custom: '내 사진·영상 모델', off: '배우 끄기' };
 
   /* ===== 실사 한국인 배우 11명 (사진 actors/<id>.webp · 540×720) — 대본 발음 동기화 실사 모델이 기본 ===== */
   /* mouth: 사진 속 입술 중앙·크기를 540×720 기준 픽셀에서 정밀 측정(OpenCV YuNet 입꼬리 랜드마크 + LAB 밝기·적색도 행 프로파일)해 0~1 정규화한 값 {cx, cy, w, h} — cy·h 는 720 기준, cx·w 는 540 기준 */
   /* tone: 입 주변 피부·윗입술·아랫입술·입안 어두운 색·치아 색을 사진 픽셀에서 직접 샘플링한 값 */
-  /* video:true 는 실사 움직임 영상(actors/<id>.mp4, 540×960 · 4초 루프)이 있는 배우 표시 — 기본(actorMotion:'cinema')은 이 영상을 실제로 재생한다 */
+  /* video:true 는 보조 반복 영상(actors/<id>.mp4, 540×960 · 4초 루프)이 있는 배우 표시 — 기본(actorMotion:'cinema')에서는 쓰지 않고, 사용자가 '대본 무시 반복 영상'(actorMotion:'loop')을 고를 때만 재생한다 */
   var ACTOR_CDN_BASE = 'https://ddakdagury80-crypto.github.io/shorts/actors/';
   var ACTORS = [
     { id:'soojin', name:'수진', age:'30대', emoji:'🍳', role:'주방·식품', outfit:'린넨 앞치마', short:'앞치마', tone:'#e08a3c', video:true,
@@ -5553,9 +5606,10 @@
   }
   function actorImagePath(a){ return 'actors/' + a.id + '.webp'; }
   function hasVideoFile(a){ return !!(a && a.video); }
-  // 기본(actorMotion:'cinema')은 실사 영상이 있는 6명(수진·지연·유나·동현·민준·영호)은 실제 영상(actors/<id>.mp4)을 재생하고,
-  // 영상이 없는 5명은 사진 + 대본 발음 동기화 입모양·눈 깜빡임·부드러운 카메라 호흡으로 살아 움직인다.
-  function isVideoActor(a){ return !!(a && a.video) && studio.actorMotion !== 'script'; }
+  // 기본(actorMotion:'cinema')은 11명 모두 말하는 장면에서 배우 사진 + 실제 목소리 동기화 입모양·눈 깜빡임·고개/호흡 모션으로 연기하고,
+  // 시연 장면(demo1·demo2)에서는 배우가 직접 맛보고 쓰는 실사 시연 영상 클립(actors/*_food.mp4 · *_use.mp4)을 재생한다.
+  // actors/<id>.mp4 4초 반복 영상은 사용자가 '대본 무시 반복 영상'(actorMotion:'loop')을 고를 때만 재생한다.
+  function isVideoActor(a){ return !!(a && a.video) && studio.actorMotion === 'loop'; }
   function actorVideoPath(a){ return 'actors/' + a.id + '.mp4'; }
 
   /* ----- 실사 배우 이미지 로더 (상대경로 → CDN 절대경로 → CORS 없이 순서로 안전 폴백) ----- */
@@ -5910,6 +5964,12 @@
       ichips[q].setAttribute('aria-checked', onI ? 'true' : 'false');
     }
     var ib = el('illusChips'); if(ib){ if(studio.model === 'illus') ib.classList.remove('hidden'); else ib.classList.add('hidden'); }
+    var mchips = document.querySelectorAll('#actorMotionChips .motion-chip');
+    for(var mm = 0; mm < mchips.length; mm++){
+      var onM = (mchips[mm].getAttribute('data-motion') === (studio.actorMotion === 'loop' ? 'loop' : 'cinema'));
+      mchips[mm].setAttribute('aria-pressed', onM ? 'true' : 'false');
+      mchips[mm].setAttribute('aria-checked', onM ? 'true' : 'false');
+    }
     var b = el('modelBadge'); if(b) b.textContent = modelBadgeText();
     var h = el('modelHint');
     if(h){
@@ -5919,8 +5979,8 @@
       else if(studio.model === 'illus') h.textContent = '일러스트 캐릭터 ' + (studio.illusWho === 'minjun' ? '민준' : '유나') + '이(가) 화면에 나와 장면마다 표정·손짓을 바꿔요.';
       else {
         var a = actorById(studio.actorId) || actorById('yuna');
-        if(isVideoActor(a)) h.textContent = '🎬 영상 배우 ' + a.name + '(' + a.age + ' · ' + a.outfit + ') — 실제로 살아 움직이는 실사 영상으로 고개·표정·상반신이 자연스럽게 움직여요. 시연 장면에서는 직접 맛보고 쓰는 시연 영상이 함께 재생돼요. 다른 배우를 누르면 바로 바뀌어요.';
-        else h.textContent = '🎬 대본 동기화 배우 ' + a.name + '(' + a.age + ' · ' + a.outfit + ') — 준비된 배우 사진 위에 대본 발음을 따라 입모양·눈 깜빡임이 실시간으로 움직여요. 다른 배우를 누르면 바로 바뀌어요.';
+        if(isVideoActor(a)) h.textContent = '🔁 대본 무시 반복 영상 ' + a.name + '(' + a.age + ' · ' + a.outfit + ') — actors/' + a.id + '.mp4 4초 반복 영상을 틀어요. 대사와 입모양은 맞지 않아요.';
+        else h.textContent = '🎬 대사 입모양 배우 ' + a.name + '(' + a.age + ' · ' + a.outfit + ') — 말하는 장면은 실제 목소리가 날 때만 사진 위 입모양이 대사를 따라 움직이고, 시연 장면은 실사 시연 영상이 재생돼요. 다른 배우를 누르면 바로 바뀌어요.';
       }
     }
   }
@@ -5935,6 +5995,17 @@
     if(state.input){ lastActorRec = null; updateActorAutoNote(null, state.input); }
     refreshStudioPreviewSoon();
     toast('출연 배우를 ' + a.name + '(' + a.outfit + ') 님으로 바꿨어요');
+  }
+  function setActorMotion(mode){
+    studio.actorMotion = (mode === 'loop') ? 'loop' : 'cinema';
+    renderActorGrid();
+    updateModelUI();
+    if(studio.model === 'actor' && studio.actorMotion === 'loop'){
+      var am = actorById(studio.actorId) || ACTORS[0];
+      if(am && am.video) loadActorVideo(am);
+    }
+    refreshStudioPreviewSoon();
+    toast(studio.actorMotion === 'loop' ? '대본 무시 반복 영상으로 바꿨어요' : '대사 입모양 맞춤으로 바꿨어요');
   }
   function setIllus(who){
     studio.model = 'illus';
@@ -5971,7 +6042,7 @@
       var thumbSrc = singleFile ? (ACTOR_CDN_BASE + a.id + '.webp') : actorImagePath(a);
       var isVid = isVideoActor(a);
       var badgeCls = isVid ? 'actor-badge is-video' : 'actor-badge is-sync';
-      var badgeTxt = isVid ? '🎬 영상 배우' : '🎬 대본 동기화';
+      var badgeTxt = isVid ? '🔁 반복 영상' : (hasVideoFile(a) ? '🎬 입모양+시연' : '🎬 입모양 동기화');
       parts.push(
         '<button type="button" class="actor-card" data-actor="' + a.id + '" data-actor-kind="' + (isVid ? 'video' : 'sync') + '" role="radio" aria-checked="false" aria-pressed="false" aria-label="' + a.name + ', ' + a.age + ', ' + a.role + ', ' + a.outfit + ', 대본 발음 동기화 배우">'
         + '<span class="actor-thumb"><span class="' + badgeCls + '" aria-hidden="true">' + badgeTxt + '</span><img src="' + thumbSrc + '" alt="' + a.name + ' 배우" data-actor-img="' + a.id + '" decoding="async"><span class="actor-pick" aria-hidden="true">✓</span></span>'
@@ -6034,7 +6105,8 @@
 
   var audio = {
     ctx: null, master: null, synthGain: null, fileGain: null, voiceGain: null, dest: null, monitor: null,
-    noiseBuf: null, timer: null, active: false, t0: 0, offset: 0, slot: 0, step: 0.125, nextSlotTime: 0, kind: 'upbeat', src: null, voiceSrc: null
+    noiseBuf: null, timer: null, active: false, t0: 0, offset: 0, slot: 0, step: 0.125, nextSlotTime: 0, kind: 'upbeat', src: null, voiceSrc: null,
+    voiceAnalyser: null, _rmsBuf: null
   };
 
   function font(weight, size){ return String(weight) + ' ' + Math.round(size) + 'px ' + FONT_STACK; }
@@ -6395,6 +6467,13 @@
       audio.synthGain.connect(audio.master);
       audio.fileGain.connect(audio.master);
       audio.voiceGain.connect(audio.master);
+      // 내 목소리(녹음·음성 파일)의 실시간 음량(RMS)을 읽어 입모양을 소리에 맞춰 여닫는 분석기
+      try{
+        audio.voiceAnalyser = ctx.createAnalyser();
+        audio.voiceAnalyser.fftSize = 512;
+        audio.voiceAnalyser.smoothingTimeConstant = 0.25;
+        audio.voiceGain.connect(audio.voiceAnalyser);
+      }catch(eA){ audio.voiceAnalyser = null; }
       if(ctx.createMediaStreamDestination){
         audio.dest = ctx.createMediaStreamDestination();
         audio.master.connect(audio.dest);
@@ -6568,6 +6647,18 @@
   function stopVoiceBuffer(){
     if(audio.voiceSrc){ try{ audio.voiceSrc.stop(); }catch(e){} audio.voiceSrc = null; }
   }
+  // 내 목소리 버퍼의 지금 이 순간 음량(RMS 0~1) — 소리가 없으면 0
+  function voiceBufferRms(){
+    try{
+      var an = audio.voiceAnalyser; if(!an) return 0;
+      var n = an.fftSize;
+      if(!audio._rmsBuf || audio._rmsBuf.length !== n) audio._rmsBuf = new Float32Array(n);
+      an.getFloatTimeDomainData(audio._rmsBuf);
+      var sum = 0, d = audio._rmsBuf;
+      for(var i = 0; i < n; i++){ var v = d[i]; sum += v * v; }
+      return Math.sqrt(sum / n);
+    }catch(e){ return 0; }
+  }
   function handleAudioFile(file){
     if(!file) return;
     var ctx = ensureAudio();
@@ -6613,11 +6704,23 @@
 
   /* ----- 한국어 음성 미리듣기 (speechSynthesis · 영상 파일에는 합쳐지지 않음) ----- */
   // 말하기 속도 3단계 (차분히 / 자연스럽게 / 경쾌하게)
+  var TTS_BASE_RATE = 1.04; // 기본 말하기 속도 (웹드라마 더빙처럼 매끄럽게)
   var SPEED_PRESETS = {
-    calm:    { label: '차분히',     rate: 0.90 },
-    natural: { label: '자연스럽게', rate: 1.02 },
-    bright:  { label: '경쾌하게',   rate: 1.18 }
+    calm:    { label: '차분히',     rate: 0.92 },
+    natural: { label: '자연스럽게', rate: 1.04 },
+    bright:  { label: '경쾌하게',   rate: 1.20 }
   };
+  // 배우 성별에 맞춘 목소리 톤: 여성 배우(유나·수진·지연·서연·하영·채영)는 살짝 밝게, 남성 배우(민준·동현·영호·태현·준호)는 자연스럽게 낮게
+  var VOICE_FEMALE_ACTORS = { yuna:1, soojin:1, jiyeon:1, seoyeon:1, hayoung:1, chaeyoung:1 };
+  var VOICE_MALE_ACTORS = { minjun:1, donghyun:1, youngho:1, taehyun:1, junho:1 };
+  function actorVoicePitch(){
+    var id = '';
+    if(studio.model === 'actor') id = studio.actorId;
+    else if(studio.model === 'illus') id = studio.illusWho;
+    if(VOICE_MALE_ACTORS[id]) return 0.96;
+    if(VOICE_FEMALE_ACTORS[id]) return 1.04;
+    return 1.0;
+  }
   var TTS_PREF_KEY = 'shoppingShortsMaker.ttsPrefs.v1';
   var ttsSpeed = 'natural';
   var ttsPrefs = { voiceName: '', speed: 'natural' };
@@ -6741,7 +6844,7 @@
   }
   function speakVoiceSample(){
     if(!speechSupported()) return;
-    speakAloud('안녕하세요! 이 목소리로 쇼츠 대사를 매끄럽게 읽어 드릴게요.', 1.02, { scene: -1, mode: 'sample' });
+    speakAloud('안녕하세요! 이 목소리로 쇼츠 대사를 매끄럽게 읽어 드릴게요.', 1.0, { scene: -1, mode: 'sample' });
   }
   function onVoiceSelectChange(){
     var sel = el('ttsVoiceSelect');
@@ -6786,9 +6889,16 @@
     b.textContent = on ? '⏹ 음성 미리듣기 멈추기' : '🗣️ 대사 음성으로 미리듣기';
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   }
+  function resetTtsSoundState(){
+    ttsSpeaking = false; ttsStartMs = 0; ttsBoundaryChar = -1; ttsBoundaryMs = 0;
+  }
   function stopTts(){
     ttsOn = false;
     if(ttsTimer){ try{ clearTimeout(ttsTimer); }catch(e){} ttsTimer = null; }
+    ttsLive.token++;
+    ttsLive.text = ''; ttsLive.mode = ''; ttsLive.scene = -1;
+    resetTtsSoundState();
+    ttsLastElapsed = 0;
     try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
     setTtsBtn(false);
   }
@@ -6802,29 +6912,50 @@
     ttsOn = true; setTtsBtn(true);
     if(ttsVoice == null) ttsVoice = resolveTtsVoice();
     var scenes = state.scenes.slice();
-    var idx = 0, chunks = null, chunkIdx = 0;
-    var speakRate = SPEED_PRESETS[ttsSpeed] ? SPEED_PRESETS[ttsSpeed].rate : 1.02;
+    var idx = 0;
+    var pitch = actorVoicePitch();
     try{ window.speechSynthesis.cancel(); }catch(e){}
     function finishAll(){ stopTts(); toast('음성 미리듣기가 끝났어요'); }
     function speakNext(){
       if(!ttsOn) return;
       if(idx >= scenes.length){ finishAll(); return; }
-      var sc = scenes[idx];
-      if(!chunks){
-        chunks = splitSpeechChunks(sc.line || sc.sub || '');
-        chunkIdx = 0;
-        jumpToScene(idx);
-        if(!chunks.length){ idx++; chunks = null; ttsTimer = setTimeout(speakNext, 0); return; }
-      }
-      if(chunkIdx >= chunks.length){ idx++; chunks = null; ttsTimer = setTimeout(speakNext, 0); return; }
-      var chunk = chunks[chunkIdx++];
+      var myIdx = idx++;
+      var sc = scenes[myIdx];
+      // 한 장면 대사는 문장부호(쉼표·마침표·물음표)를 그대로 살려 1개의 발화로 이어 읽는다
+      // (안드로이드 크롬 TTS가 문장마다 0.3~0.5초씩 멈추는 뚝뚝 끊김을 없앤다)
+      var text = toSpeechText(sc.line || sc.sub || '');
+      if(!text){ ttsTimer = setTimeout(speakNext, 30); return; }
+      jumpToScene(myIdx);
+      var rate = studioClamp(speechRateForScene(myIdx, 1) * speechPresetFactor(), 0.8, 2.0);
+      var myTok = ++ttsLive.token;
       try{
-        var u = new SpeechSynthesisUtterance(chunk);
-        u.lang = 'ko-KR'; u.rate = speakRate; u.pitch = 1;
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = 'ko-KR'; u.rate = rate; u.pitch = pitch;
         if(ttsVoice){ try{ u.voice = ttsVoice; }catch(e){} }
-        // 문장 사이 숨 고르기만 가볍게 (약 140ms) 두어 끊김 없이 이어 읽는다
-        u.onend = function(){ if(!ttsOn) return; ttsTimer = setTimeout(speakNext, 140); };
-        u.onerror = function(){ if(!ttsOn) return; ttsTimer = setTimeout(speakNext, 90); };
+        resetTtsSoundState();
+        ttsLastElapsed = 0;
+        ttsLive.text = text; ttsLive.rate = rate; ttsLive.mode = 'listen'; ttsLive.scene = myIdx;
+        u.onstart = function(){
+          if(!ttsOn || myTok !== ttsLive.token) return;
+          ttsSpeaking = true;
+          ttsStartMs = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+          ttsBoundaryChar = -1; ttsBoundaryMs = 0;
+        };
+        u.onboundary = function(ev){
+          if(!ttsOn || myTok !== ttsLive.token || !ttsSpeaking) return;
+          if(ev && typeof ev.charIndex === 'number' && ev.charIndex >= 0){
+            ttsBoundaryChar = ev.charIndex;
+            ttsBoundaryMs = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+          }
+        };
+        u.onend = function(){
+          if(myTok === ttsLive.token){ resetTtsSoundState(); }
+          if(!ttsOn) return; ttsTimer = setTimeout(speakNext, 120);
+        };
+        u.onerror = function(){
+          if(myTok === ttsLive.token){ resetTtsSoundState(); }
+          if(!ttsOn) return; ttsTimer = setTimeout(speakNext, 90);
+        };
         window.speechSynthesis.speak(u);
       }catch(e){ stopTts(); toast('음성 읽기를 시작하지 못했어요'); }
     }
@@ -6841,6 +6972,14 @@
   var videoVoice = { on: true, idx: -1, inFile: false };
   var speechQ = { token: 0, queue: [], gapTimer: 0, current: null };
   var videoPauseTimer = 0;
+  // 실제 목소리(speechSynthesis)가 소리로 나오는 순간에만 입을 움직이기 위한 실시간 상태
+  // ttsSpeaking 은 utterance.onstart 순간에만 true 가 되고 onend/onerror/cancel 즉시 false 로 닫힌다
+  var ttsSpeaking = false;
+  var ttsStartMs = 0;
+  var ttsBoundaryChar = -1;
+  var ttsBoundaryMs = 0;
+  var ttsLastElapsed = 0; // 마지막으로 계산한 발화 경과(초) — onend 뒤에도 자막이 마지막 문장을 유지하도록
+  var ttsLive = { text: '', rate: 1, mode: '', scene: -1, token: 0 };
 
   function speechSupported(){
     return ('speechSynthesis' in window) && typeof SpeechSynthesisUtterance !== 'undefined';
@@ -6863,7 +7002,7 @@
   // 사용자가 고른 말하기 속도(차분히/자연스럽게/경쾌하게)
   function speechPresetFactor(){
     var preset = SPEED_PRESETS[ttsSpeed] || SPEED_PRESETS.natural;
-    return preset.rate / 1.02;
+    return preset.rate; // '자연스럽게' = 1.04 기본 속도
   }
   // 사용자가 멈추기·처음부터·장면 이동·탐색바 이동을 했을 때만 부른다
   function cancelSpeech(){
@@ -6872,7 +7011,22 @@
     speechQ.current = null;
     if(speechQ.gapTimer){ try{ clearTimeout(speechQ.gapTimer); }catch(e){} speechQ.gapTimer = 0; }
     speechBusy = false;
+    resetTtsSoundState();
+    ttsLastElapsed = 0;
     try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
+  }
+  // 글자 위치(charIndex)까지 읽는 데 걸리는 예상 시간(초) — onboundary 가 오면 그 지점부터 음절을 추적한다
+  function charStreamTimeAt(text, charIndex, rate){
+    var str = String(text || ''), r = Math.max(0.5, Number(rate) || 1), t = 0;
+    var end = Math.max(0, Math.min(str.length, Number(charIndex) || 0));
+    for(var i = 0; i < end; i++){
+      var ch = str.charAt(i);
+      if(/\s/.test(ch)) continue;
+      if(ch === ',' || ch === '·') t += 0.12 / r;
+      else if(ch === '.' || ch === '!' || ch === '?') t += 0.28 / r;
+      else t += 0.15 / r;
+    }
+    return t;
   }
   function speechQueueInfo(){
     return { busy: speechBusy, queued: speechQ.queue.length, current: speechQ.current };
@@ -6888,13 +7042,33 @@
       var u = new SpeechSynthesisUtterance(item.clean);
       u.lang = 'ko-KR';
       u.rate = studioClamp(item.rate * speechPresetFactor(), 0.8, 2.0);
-      u.pitch = 1;
+      u.pitch = actorVoicePitch();
       if(ttsVoice){ try{ u.voice = ttsVoice; }catch(e){} }
       speechBusy = true;
-      speechQ.current = { text: item.clean, scene: item.meta.scene, mode: item.meta.mode, rate: u.rate, t0: (typeof performance !== 'undefined' ? performance.now() : Date.now()) };
+      var nowMs = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+      // onstart 전까지는 started:false — 실제 소리가 나기 전에는 입을 다문다
+      speechQ.current = { text: item.clean, scene: item.meta.scene, mode: item.meta.mode, rate: u.rate, pitch: u.pitch, t0: nowMs, started: false };
       lastSpeechInfo = { text: item.clean, scene: item.meta.scene, mode: item.meta.mode };
+      ttsLive.text = item.clean; ttsLive.rate = u.rate; ttsLive.mode = item.meta.mode; ttsLive.scene = item.meta.scene;
+      resetTtsSoundState();
+      ttsLastElapsed = 0;
+      u.onstart = function(){
+        if(token !== speechQ.token) return;
+        ttsSpeaking = true;
+        ttsStartMs = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+        ttsBoundaryChar = -1; ttsBoundaryMs = 0;
+        if(speechQ.current){ speechQ.current.started = true; speechQ.current.t0 = ttsStartMs; }
+      };
+      u.onboundary = function(ev){
+        if(token !== speechQ.token || !ttsSpeaking) return;
+        if(ev && typeof ev.charIndex === 'number' && ev.charIndex >= 0){
+          ttsBoundaryChar = ev.charIndex;
+          ttsBoundaryMs = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+        }
+      };
       var done = function(ok){
         if(token !== speechQ.token) return;
+        resetTtsSoundState();
         speechBusy = false;
         speechQ.current = null;
         if(ok) lastSpeechInfo.completed = (lastSpeechInfo.completed || 0) + 1;
@@ -6911,6 +7085,7 @@
       u.onerror = function(){ done(false); };
       window.speechSynthesis.speak(u);
     }catch(e){
+      resetTtsSoundState();
       speechBusy = false; speechQ.current = null;
     }
   }
@@ -6938,15 +7113,16 @@
     pumpSpeech();
     return true;
   }
-  // 장면 길이에 맞춰 말하는 속도를 조금 조절한다 (예상 읽기 시간이 장면보다 길면 최대 1.22배속까지)
+  // 장면 길이에 맞춰 말하는 속도를 조금 조절한다 (예상 읽기 시간이 장면보다 길면 최대 1.18배까지)
   function speechRateForScene(idx, factor){
     var sc = state.scenes && state.scenes[idx];
     if(!sc) return 1.0;
     var dur = Math.max(0.6, (sc.end - sc.start) / (factor || 1));
     var sec = estimateSpeechSec(sc.line || sc.sub || '');
     if(!sec) return 1.0;
+    // 대사가 장면보다 길면 살짝 빠르게, 짧으면 기본 속도(자연스럽게 1.04배)로 매끄럽게 읽는다
     var need = sec / dur;
-    return studioClamp(need, 0.96, 1.22);
+    return studioClamp(need, 1.0, 1.18);
   }
   function speakScene(idx, mode, factor){
     if(!state.scenes || !state.scenes[idx]) return false;
@@ -7240,12 +7416,12 @@
     if(!previewVoice.on){ stopVoiceBuffer(); previewVoice.mode = ''; return; }
     if(studio.voiceBuffer){ previewVoice.mode = 'buffer'; startVoiceBuffer(preview.t, 1); return; }
     stopVoiceBuffer();
-    previewVoice.mode = 'tts';
+    previewVoice.mode = speechSupported() ? 'tts' : 'timeline';
     syncPreviewVoice();
   }
   function syncPreviewVoice(){
     if(!preview.playing || !previewVoice.on) return;
-    if(previewVoice.mode === 'buffer') return;
+    if(previewVoice.mode !== 'tts') return;
     var idx = sceneIndexAt(preview.t);
     if(idx === previewVoice.idx) return;
     previewVoice.idx = idx;
@@ -7285,7 +7461,7 @@
         var c = el('studioCanvas');
         if(c && c.offsetParent !== null){ drawFrame(preview.t, false); }
       }catch(e){}
-    }, 150);
+    }, 80);
   }
   function previewPlay(){
     if(!state.generated || !state.scenes.length || rec.active) return;
@@ -7416,50 +7592,88 @@
     }
     return { open: 0, speaking: false, syllable: sylIdx, done: true };
   }
-  // 장면 대사 시간표 기준(녹화 · 내 목소리 · 음성 없는 재생)
+  // 장면 하나의 실제 발화 시간표: 장면이 시작되고 0.08초 뒤부터 대사 길이(speechDur) 동안만 말한다
+  var TIMELINE_SPEECH_LEAD = 0.08;
+  function sceneSpeechTiming(idx){
+    var scs = state.scenes || [];
+    var sc = scs[idx];
+    if(!sc) return null;
+    var dur = Math.max(0.3, sc.end - sc.start);
+    var rate = speechRateForScene(idx, 1) * speechPresetFactor(); // 기본 재생(자연스럽게 1.04배)과 같은 속도
+    var text = toSpeechText(sc.line || sc.sub || '');
+    var maxDur = Math.max(0.18, dur - TIMELINE_SPEECH_LEAD - 0.04);
+    var speechDur = text ? Math.min(maxDur, estimateSpeechSec(text) / Math.max(0.5, rate)) : 0;
+    return { text: text, dur: dur, rate: rate, lead: TIMELINE_SPEECH_LEAD, speechDur: speechDur };
+  }
+  // 장면 대사 시간표 기준(녹화 · 음성 없는 재생)
+  // 녹화 중에는 speechSynthesis 가 동작하지 않으므로 가상 시간(t)에서 발화 구간(0.08초~speechDur)에만 입을 움직이고,
+  // 그 전 대기 구간과 발화가 끝난 뒤 쉼 구간은 입을 다문다.
   function mouthFromTimeline(t){
     var scs = state.scenes || [];
     if(!scs.length) return { open: 0, speaking: false, src: 'timeline' };
     var idx = sceneIndexAt(t);
-    var sc = scs[idx];
-    var dur = Math.max(0.3, sc.end - sc.start);
-    var rate = speechRateForScene(idx, 1);
-    var text = toSpeechText(sc.line || sc.sub || '');
-    var speechDur = Math.min(dur, estimateSpeechSec(text) / Math.max(0.5, rate));
-    var local = t - sc.start;
-    if(local < 0 || local >= speechDur) return { open: 0, speaking: false, src: 'timeline' };
-    var m = mouthFromCharStream(text, local, rate);
+    var tm = sceneSpeechTiming(idx);
+    if(!tm || !tm.text || tm.speechDur <= 0) return { open: 0, speaking: false, src: 'timeline' };
+    var local = t - scs[idx].start;
+    if(local < tm.lead || local >= tm.lead + tm.speechDur) return { open: 0, speaking: false, src: 'timeline', state: 'closed' };
+    var m = mouthFromCharStream(tm.text, local - tm.lead, tm.rate);
     return { open: m.open, speaking: !!m.speaking, src: 'timeline', cls: m.cls || '', vowel: m.vowel, bilabial: !!m.bilabial, frac: m.frac || 0, syllable: m.syllable, punc: !!m.punc };
   }
   // 입·손동작 시계: 말하는 동안에만 흐르고, 쉬거나 멈추면 그 자리에서 멈춘다(반복 루프 아님)
   var lipClock = { t: 0, wall: 0 };
+  var lastFrameLip = null; // 현재 그린 프레임의 입 상태(자막도 같은 말 진행에 맞추기 위해)
   function computeLipRaw(t, allowPlay, idx){
     var now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
     var cur = speechQ.current;
-    // 1) 브라우저 음성(TTS)이 실제로 말하는 중이면 그 진행에 맞춰 입을 움직인다
-    if(cur && cur.text && allowPlay && (cur.mode === 'preview' || cur.mode === 'video')){
-      if(cur.mode === 'video'){
+    // 1) 브라우저 음성(TTS): utterance.onstart 로 실제 소리가 나기 시작한 순간부터 onend/onerror/cancel 직전까지만 입이 움직인다.
+    var ttsOnAir = !!(cur && (cur.mode === 'preview' || cur.mode === 'video' || cur.mode === 'sample'))
+      || (ttsOn && (ttsLive.mode === 'listen' || ttsLive.mode === 'sample'))
+      || (allowPlay && preview.playing && previewVoice.on && previewVoice.mode === 'tts');
+    if(ttsOnAir){
+      if(cur && cur.mode === 'video'){
         var v = el('resultVideo');
-        if(v && (v.paused || v.ended)) return { open: 0, speaking: false, src: 'tts-paused' };
+        if(v && (v.paused || v.ended)) return { open: 0, speaking: false, src: 'tts-paused', tts: true, scene: cur ? cur.scene : ttsLive.scene, elapsed: Math.round(ttsLastElapsed * 1000) / 1000 };
       }
-      var elapsed = Math.max(0, (now - (cur.t0 || now)) / 1000);
-      var m = mouthFromCharStream(cur.text, elapsed, cur.rate || 1);
-      if(m.speaking) return { open: m.open, speaking: true, src: 'tts', cls: m.cls || '', vowel: m.vowel, bilabial: !!m.bilabial, frac: m.frac || 0, syllable: m.syllable, punc: !!m.punc };
-      return { open: 0, speaking: false, src: 'tts-gap' };
+      if(!ttsSpeaking){
+        // onstart 전(안드로이드 크롬 0.2~0.8초 지연) 또는 onend 뒤: 소리가 없으므로 입을 100% 다문다
+        return { open: 0, speaking: false, src: 'tts-closed', state: 'closed', tts: true, scene: cur ? cur.scene : ttsLive.scene, elapsed: Math.round(ttsLastElapsed * 1000) / 1000 };
+      }
+      var liveText = cur ? cur.text : ttsLive.text;
+      var liveScene = cur ? cur.scene : ttsLive.scene;
+      if(liveScene >= 0 && idx != null && idx !== liveScene) return { open: 0, speaking: false, src: 'tts-closed', state: 'closed', tts: true, scene: liveScene, elapsed: Math.round(ttsLastElapsed * 1000) / 1000 };
+      var liveRate = (cur && cur.rate) || ttsLive.rate || 1;
+      var elapsed;
+      if(ttsBoundaryChar >= 0 && ttsBoundaryMs > 0){
+        // onboundary 가 오는 환경: 지금 읽는 글자 위치(charIndex)부터 음절을 즉시 추적한다
+        elapsed = charStreamTimeAt(liveText, ttsBoundaryChar, liveRate) + Math.max(0, (now - ttsBoundaryMs) / 1000);
+      } else {
+        // onboundary 가 안 오는 안드로이드 크롬: onstart 이후 실제 경과 시간 × 글자 수/속도로 음절을 추적한다
+        elapsed = Math.max(0, (now - ttsStartMs) / 1000);
+      }
+      ttsLastElapsed = elapsed;
+      var m = mouthFromCharStream(liveText, elapsed, liveRate);
+      if(m.speaking) return { open: m.open, speaking: true, src: 'tts', cls: m.cls || '', vowel: m.vowel, bilabial: !!m.bilabial, frac: m.frac || 0, syllable: m.syllable, punc: !!m.punc, tts: true, scene: liveScene, elapsed: Math.round(elapsed * 1000) / 1000 };
+      return { open: 0, speaking: false, src: 'tts-gap', state: 'closed', tts: true, scene: liveScene, elapsed: Math.round(elapsed * 1000) / 1000 };
     }
-    // 2) 내 목소리(녹음·음성 파일)가 재생 중일 때
-    if(audio.voiceSrc && audio.active){
-      return mouthFromTimeline(t);
+    // 2) 내 목소리(녹음·음성 파일)가 실제로 나오는 동안: AnalyserNode 실시간 음량(RMS)으로 입을 연다
+    if(audio.voiceSrc){
+      var rms = voiceBufferRms();
+      var lv = studioClamp((rms - 0.012) / 0.085, 0, 1);
+      if(lv < 0.04) return { open: 0, speaking: false, src: 'voice-rms', state: 'closed', rms: Math.round(rms * 1000) / 1000 };
+      var step = Math.floor(now / 1000 * 7.5);
+      var vcls = lv < 0.25 ? 'flat' : (lv < 0.55 ? 'mid' : (step % 3 === 0 ? 'round' : 'open'));
+      var vopen = studioClamp((0.32 + 0.68 * lv) * (0.62 + 0.38 * Math.abs(Math.sin(step * 1.31))), 0, 1);
+      return { open: vopen, speaking: true, src: 'voice-rms', cls: vcls, vowel: -1, bilabial: false, frac: 0.5, syllable: step, rms: Math.round(rms * 1000) / 1000, level: Math.round(lv * 100) / 100 };
     }
-    // 3) 녹화 중에는 장면 대사 시간표대로 입이 움직여 MP4에도 말하는 모습이 담긴다
+    // 3) 녹화 중(목소리 파일 없음): 가상 시간표의 발화 구간(0.08초~speechDur)에만 입이 움직여 MP4에도 말하는 모습이 담긴다
     if(rec.active) return mouthFromTimeline(t);
     // 4) 음성 없이 화면만 재생 중일 때(음성 끔·TTS 없는 기기)
-    if(allowPlay && preview.playing){
+    if(allowPlay && preview.playing && previewVoice.mode !== 'tts'){
       var mt = mouthFromTimeline(t);
       if(mt.speaking) return { open: mt.open, speaking: true, src: 'timeline', cls: mt.cls || '', vowel: mt.vowel, bilabial: !!mt.bilabial, frac: mt.frac || 0, syllable: mt.syllable, punc: !!mt.punc };
-      return { open: 0, speaking: false, src: 'timeline' };
+      return { open: 0, speaking: false, src: 'timeline', state: 'closed' };
     }
-    return { open: 0, speaking: false, src: 'idle' };
+    return { open: 0, speaking: false, src: 'idle', state: 'closed' };
   }
   function computeLip(t, allowPlay, idx){
     var nowSec = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
@@ -7641,11 +7855,11 @@
     var sh = MOUTH_SHAPES[cls] || MOUTH_SHAPES.mid;
     if(!speaking || (open < 0.03 && cls !== 'closed')){
       lipSmoothStep(1, sh, 0, false); // 무음·쉼표·정지 구간: 원본 사진 그대로 두고 보간 상태만 천천히 닫는다
-      return { drawn: false, open: 0 };
+      return { drawn: false, open: 0, cls: 'closed', state: 'closed' };
     }
     var mx = geo.dx + m.cx * geo.dw, my = geo.dy + m.cy * geo.dh;
     var mw = m.w * geo.dw, mh = m.h * geo.dh;
-    if(!(mw > 6) || !(mh > 3)) return { drawn: false, open: open };
+    if(!(mw > 6) || !(mh > 3)) return { drawn: false, open: open, cls: cls || 'mid', state: open > 0.03 ? 'open' : 'closed' };
     var op = studioClamp(open, 0, 1);
     var wantClosed = (cls === 'closed');
     // 상태·검증용 입 기하(기존 규격 유지): rx·ry = 입 벌림 반지름, w·h = 입술 외곽 크기
@@ -7655,7 +7869,7 @@
     var lipT = mh * 0.17;
     var outRx = Math.min(mw * 0.49, rx + lipT * 0.95);
     var outRy = Math.min(mh * 0.50, Math.max(ry + lipT, wantClosed ? mh * 0.42 : 0));
-    var outInfo = { drawn: true, open: op, cls: cls || 'mid', x: mx, y: my, w: outRx * 2, h: outRy * 2, rx: rx * 2, ry: ry * 2, mw: mw, mh: mh };
+    var outInfo = { drawn: true, open: op, cls: cls || 'mid', state: wantClosed ? 'closed' : 'open', x: mx, y: my, w: outRx * 2, h: outRy * 2, rx: rx * 2, ry: ry * 2, mw: mw, mh: mh };
 
     // 웃는 사진(치아가 이미 보이는 배우)은 입이 덜 벌어져도 크게 보이므로 턱 내림을 조금 줄이고, 다문 입 사진은 조금 키운다
     var sm = lipSmoothStep(mh * (m.teethOpen ? 0.86 : 1.12), sh, op, true);
@@ -8906,7 +9120,7 @@
     return { img: img, video: isVid, dx: dx, dy: dy, dw: dw, dh: dh, iw: iw, ih: ih };
   }
   function cineDrawActorPhoto(ctx, actor, rec, x, y, w, h, zoom, fx, fy, panX, panY){
-    // 기본(actorMotion:'script')은 반복 재생 영상 대신 준비된 배우 사진을 그리고, 대본 발음에 맞춘 입모양을 그 위에 그린다
+    // 기본(actorMotion:'cinema')은 반복 재생 영상 대신 준비된 배우 사진을 그리고, 실제 목소리에 맞춘 입모양을 그 위에 그린다
     var geo = cineActorPhotoGeo(actor, rec, x, y, w, h, zoom, fx, fy, panX, panY);
     if(geo){
       try{ ctx.drawImage(geo.img, geo.dx, geo.dy, geo.dw, geo.dh); return geo; }catch(e){}
@@ -8930,12 +9144,15 @@
   }
   // 사진 위에 눈 깜빡임(실사 눈꺼풀)과 대본 발음 입모양(원본 픽셀 워핑)을 그린다(보조 영상 프레임 위에는 그리지 않는다)
   function paintActorMouth(ctx, actor, geo, lip){
-    if(!geo || geo.video) return null;
+    if(!geo || geo.video){
+      lastMouthInfo = { drawn: false, open: 0, cls: 'closed', state: 'closed', reason: geo ? 'video' : 'nogeo' };
+      return null;
+    }
     var nowFaceSec = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
     drawActorBlink(ctx, actor, geo, nowFaceSec); // 3.1~4.4초마다 140ms 자연스러운 눈 깜빡임(무음에도)
-    if(!lip) return null;
-    var r = drawRealActorMouth(ctx, actor, geo, lip);
-    lastMouthInfo = r || null;
+    var r = drawRealActorMouth(ctx, actor, geo, lip || null);
+    lastMouthInfo = r || { drawn: false, open: 0, cls: 'closed', state: 'closed' };
+    if(lip && lip.src) lastMouthInfo.src = lip.src;
     return r;
   }
   var lastMouthInfo = null;
@@ -9460,7 +9677,7 @@
       actor: actor.id, actorName: actor.name, actorImg: rec.state, actorVideo: vState,
       actorRect: null, actorCoverage: 0, insetRect: null, insetAlpha: 0,
       productMedia: false, spot: null, zoom: 1, speaking: speaking, speakingLevel: Math.round(level * 100) / 100,
-      transition: null
+      actorMotion: studio.actorMotion, transition: null
     };
     var frame = { x: 0, y: 0, w: W, h: H, s: 1 };
     var zoomState = 1;
@@ -9672,7 +9889,8 @@
       cx: frame.x + frame.w / 2, cy: frame.y + frame.h / 2, sc: 1, frame: frame,
       sceneZoom: zoomState, speakingLevel: level, actingNote: sc.actingNote || '',
       layout: layout, actorCoverage: cs.actorCoverage, insetAlpha: cs.insetAlpha,
-      mouth: lastMouthInfo, gesture: gestureInfo, gestT: Math.round(lipClock.t * 1000) / 1000,
+      mouth: lastMouthInfo, mouthState: lastMouthInfo ? lastMouthInfo.state : 'none', ttsSpeaking: ttsSpeaking, actorMotion: studio.actorMotion,
+      gesture: gestureInfo, gestT: Math.round(lipClock.t * 1000) / 1000,
       motion: { dx: Math.round(mot.dx * 100) / 100, dy: Math.round(mot.dy * 100) / 100 },
       demoStep: isDemoScene(sc) ? demoBadgeText(sc) : '',
       demoActive: isDemoScene(sc) ? demoActiveStep(sc, p) : -1,
@@ -9689,7 +9907,8 @@
      - 앱/광고 UI(할인 배지·장면 칩·STEP 카드·말풍선·포인터 링·이모지 스티커·이름표) 없음
      - 하단 레터박스 경계 위, 네모 박스 없는 굵고 선명한 드라마 자막(두꺼운 검은 외곽선+그림자, 최대 2줄)
      - 6장면: 인물 클로즈업 ↔ 아웃포커싱 상품 인서트 ↔ 모델+상품 투샷 → 엔딩 타이틀(가격·구매 안내는 cta에서만)
-     - 실사 영상 배우 6명은 실제 영상 재생, 시연 장면은 음식/물건 유형에 맞는 시연 클립이 함께 흐른다
+     - 말하는 장면(훅·공감·혜택)은 배우 사진 + 실제 목소리 동기화 입모양·눈 깜빡임, 시연 장면은 음식/물건 유형에 맞는 실사 시연 클립이 흐른다
+     - 6명의 4초 반복 영상(actors/<id>.mp4)은 '대본 무시 반복 영상'(actorMotion:'loop') 옵션에서만 재생한다
      ============================================================ */
   var DRAMA_LB_TOP = 104, DRAMA_LB_BOT = 172;
   function isDramaTheme(){ var th = THEMES[studio.theme]; return !!(th && th.drama); }
@@ -9776,7 +9995,7 @@
     ctx.restore();
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   }
-  // 배우 한 컷을 부드럽게 그린다 (영상 배우는 실제 영상, 사진 배우는 픽셀 워핑 입모양+눈 깜박임)
+  // 배우 한 컷을 부드럽게 그린다 (기본은 사진+실제 목소리 픽셀 워핑 입모양+눈 깜박임, 반복 영상 옵션일 때만 영상)
   function dramaActorLayer(ctx, actor, rec, lip, zoom, fx, fy, panX, panY){
     var geo = cineDrawActorPhoto(ctx, actor, rec, 0, 0, S_W, S_H, zoom, fx, fy, panX, panY);
     if(geo && !geo.video) paintActorMouth(ctx, actor, geo, lip);
@@ -10143,7 +10362,7 @@
       actor: actor.id, actorName: actor.name, actorImg: rec.state, actorVideo: vState,
       clip: clipId || '', clipState: clipRec ? clipRec.state : 'none', clipPlaying: !!(clipOk && clipRec.el && !clipRec.el.paused),
       actorCoverage: 1, productMedia: !!(item && item.el), speaking: speaking, speakingLevel: Math.round(level * 100) / 100,
-      subLines: 0, transition: null
+      subLines: 0, actorMotion: studio.actorMotion, transition: null
     };
     var frame = { x: 0, y: 0, w: W, h: H, s: 1 };
     var zoomState = 1;
@@ -10155,7 +10374,8 @@
       cx: frame.x + frame.w / 2, cy: frame.y + frame.h / 2, sc: 1, frame: frame,
       sceneZoom: zoomState, speakingLevel: level, actingNote: sc.actingNote || '',
       layout: layout, actorCoverage: 1, insetAlpha: 0,
-      mouth: lastMouthInfo, gesture: gestureInfo, gestT: Math.round(lipClock.t * 1000) / 1000,
+      mouth: lastMouthInfo, mouthState: lastMouthInfo ? lastMouthInfo.state : 'none', ttsSpeaking: ttsSpeaking, actorMotion: studio.actorMotion,
+      gesture: gestureInfo, gestT: Math.round(lipClock.t * 1000) / 1000,
       motion: { dx: Math.round(mot.dx * 100) / 100, dy: Math.round(mot.dy * 100) / 100 },
       demoStep: '', demoActive: -1, demoSteps: [],
       dramaShot: shot, dramaClip: clipId || ''
@@ -10276,6 +10496,7 @@
     var theme = THEMES[studio.theme] || THEMES.dark;
     if(allowPlay) syncSceneVideos(idx); else pauseAllVideos();
     var lip = computeLip(t, allowPlay, idx);
+    lastFrameLip = lip;
     var modelOn = studio.model !== 'off';
     var cinemaActor = isCinemaActor();
     ctx.save();
@@ -10539,17 +10760,34 @@
     var line = String(sc.line || '').trim();
     if(!line) return [];
     var parts = line.match(/[^.!?…]+(?:[.!?…]+["'”’]?|$)/g) || [line];
-    var chunks = [], totalW = 0;
+    var idx = state.scenes ? state.scenes.indexOf(sc) : -1;
+    var dur = Math.max(0.3, Number(sc.end - sc.start) || 1);
+    var tm = (idx >= 0) ? sceneSpeechTiming(idx) : null;
+    var rate = tm ? tm.rate : ((SPEED_PRESETS[ttsSpeed] || SPEED_PRESETS.natural).rate);
+    var lead = tm ? tm.lead : TIMELINE_SPEECH_LEAD;
+    var chunks = [], t = lead;
     for(var i = 0; i < parts.length; i++){
       var s = parts[i].trim();
       if(!s) continue;
-      var w = Math.max(0.6, estimateSpeechSec(s) + 0.12);
-      chunks.push({ text: s, w: w }); totalW += w;
+      var d = Math.max(0.35, estimateSpeechSec(s) / Math.max(0.5, rate));
+      chunks.push({ text: s, t0: t, t1: t + d });
+      t += d;
     }
-    var acc = 0;
-    for(var k = 0; k < chunks.length; k++){ chunks[k].a = acc / totalW; acc += chunks[k].w; chunks[k].b = acc / totalW; }
-    if(chunks.length) chunks[chunks.length - 1].b = 1.0001;
-    return chunks;
+    if(!chunks.length) return [];
+    // 실제 발화 시간표와 같은 순간에 자막이 바뀐다: 첫 문장은 장면 시작부터, 다음 문장은 말이 그 문장에 닿을 때
+    var kept = [];
+    for(var k = 0; k < chunks.length; k++){
+      var a = (k === 0) ? 0 : (chunks[k].t0 / dur);
+      if(k > 0 && a >= 0.995) break;
+      var b = (k < chunks.length - 1) ? (chunks[k + 1].t0 / dur) : 1.0001;
+      kept.push({ text: chunks[k].text, a: Math.max(0, Math.min(0.995, a)), b: Math.min(1, b) });
+    }
+    if(!kept.length) kept.push({ text: chunks[0].text, a: 0, b: 1.0001 });
+    for(var j = 0; j < kept.length; j++){
+      if(j < kept.length - 1) kept[j].b = Math.max(kept[j].a + 0.0001, Math.min(1, kept[j + 1].a));
+      else kept[j].b = 1.0001;
+    }
+    return kept;
   }
   function drawDramaSubtitle(ctx, theme, sc, p){
     var W = S_W, H = S_H;
@@ -10559,9 +10797,20 @@
       if(!fb) return;
       chunks = [{ text: fb, a: 0, b: 1.0001 }];
     }
+    var dur = Math.max(0.3, sc.end - sc.start);
+    // 자막도 실제 말과 함께: TTS 가 소리로 나는 동안에는 onstart 이후 실제 진행(elapsed)에 맞춰 문장을 바꾼다
+    var lipNow = lastFrameLip;
+    var pSub = p;
+    var scIdxSub = state.scenes ? state.scenes.indexOf(sc) : -1;
+    if(lipNow && lipNow.tts && (lipNow.scene == null || lipNow.scene < 0 || scIdxSub < 0 || lipNow.scene === scIdxSub)){
+      var eSec = Math.max(0, Number(lipNow.elapsed) || 0);
+      // 발화 시작 전(elapsed 0)에는 첫 문장, 말이 끝난 뒤에는 마지막으로 읽은 문장을 그대로 유지한다
+      var subSec = eSec > 0 ? Math.min(dur, TIMELINE_SPEECH_LEAD + eSec) : TIMELINE_SPEECH_LEAD;
+      pSub = subSec / dur;
+    }
     var cur = chunks[chunks.length - 1];
-    for(var i = 0; i < chunks.length; i++){ if(p >= chunks[i].a && p < chunks[i].b){ cur = chunks[i]; break; } }
-    var tLocal = Math.max(0, (p - cur.a) * (sc.end - sc.start));
+    for(var i = 0; i < chunks.length; i++){ if(pSub >= chunks[i].a && pSub < chunks[i].b){ cur = chunks[i]; break; } }
+    var tLocal = Math.max(0, (pSub - cur.a) * dur);
     var enter = cineClamp01(tLocal / 0.12);
     var ee = 1 - Math.pow(1 - enter, 3);
     var lift = Math.round((1 - ee) * 14);
@@ -11357,6 +11606,11 @@
       if(!card) return;
       setActor(card.getAttribute('data-actor'));
     });
+    if(el('actorMotionChips')) el('actorMotionChips').addEventListener('click', function(e){
+      var mc = e.target && e.target.closest ? e.target.closest('button.motion-chip') : null;
+      if(!mc) return;
+      setActorMotion(mc.getAttribute('data-motion'));
+    });
     if(el('actorAutoBtn')) el('actorAutoBtn').addEventListener('click', function(){ applyActorRecommend(false); });
     if(el('illusChips')) el('illusChips').addEventListener('click', function(e){
       var ib = e.target && e.target.closest ? e.target.closest('button.illus-chip') : null;
@@ -11462,13 +11716,14 @@
         return { t: preview.t, total: total, model: window.__shortsModelState || null, cinema: window.__shortsCinemaState || null };
       },
       scenes: function(){ return (state.scenes || []).map(function(s){ return { phase: s.phase, start: s.start, end: s.end, sub: s.sub, line: s.line, actingNote: s.actingNote || '', demoStep: s.demoStep || '' }; }); },
-      state: function(){ return { theme: studio.theme, model: studio.model, pos: studio.pos, themeFilm: !!(THEMES[studio.theme] && THEMES[studio.theme].film), themeDrama: isDramaTheme(), transDur: CINE_TRANS, layouts: CINE_LAYOUT_LABEL, actorMotion: studio.actorMotion, lipClockT: Math.round(lipClock.t * 1000) / 1000 }; },
+      state: function(){ return { theme: studio.theme, model: studio.model, pos: studio.pos, themeFilm: !!(THEMES[studio.theme] && THEMES[studio.theme].film), themeDrama: isDramaTheme(), transDur: CINE_TRANS, layouts: CINE_LAYOUT_LABEL, actorMotion: studio.actorMotion, lipClockT: Math.round(lipClock.t * 1000) / 1000, ttsSpeaking: ttsSpeaking, ttsStartMs: Math.round(ttsStartMs * 100) / 100, ttsBoundaryChar: ttsBoundaryChar, ttsRate: (SPEED_PRESETS[ttsSpeed] || SPEED_PRESETS.natural).rate, actorPitch: actorVoicePitch() }; },
       drama: function(){
         var o = {};
         for(var k in DEMO_VID){ var r = DEMO_VID[k]; o[k] = { state: r.state, readyState: r.el.readyState, paused: r.el.paused, currentTime: Math.round((r.el.currentTime || 0) * 100) / 100, w: r.el.videoWidth, h: r.el.videoHeight, url: r.url }; }
         return { subtitle: (typeof window !== 'undefined' ? window.__shortsDramaSub || null : null), demoClips: o };
       },
       setTheme: function(k){ if(THEMES[k]){ studio.theme = k; updateBadgeUI(); refreshStudioPreviewSoon(); } return studio.theme; },
+      setMotion: function(m){ setActorMotion(m); return studio.actorMotion; },
       preview: function(){ return { playing: preview.playing, t: preview.t, recActive: rec.active }; }
     };
     window.__shortsActorAPI = {
@@ -11494,7 +11749,13 @@
         speechQ.current = { text: String(text), scene: 0, mode: mode || 'preview', rate: Number(rate) || 1, t0: nowMs - (Number(sec) || 0) * 1000 };
         return { text: speechQ.current.text, sec: Number(sec) || 0 };
       },
-      clock: function(){ return { t: Math.round(lipClock.t * 1000) / 1000, wall: lipClock.wall }; }
+      clock: function(){ return { t: Math.round(lipClock.t * 1000) / 1000, wall: lipClock.wall }; },
+      tts: function(){
+        return { speaking: ttsSpeaking, startMs: ttsStartMs, boundaryChar: ttsBoundaryChar, boundaryMs: ttsBoundaryMs, liveText: ttsLive.text, liveMode: ttsLive.mode, liveScene: ttsLive.scene, liveRate: ttsLive.rate, liveToken: ttsLive.token,
+          current: speechQ.current ? { text: speechQ.current.text, scene: speechQ.current.scene, mode: speechQ.current.mode, rate: speechQ.current.rate, pitch: speechQ.current.pitch, started: !!speechQ.current.started } : null };
+      },
+      rms: function(){ return audio.voiceSrc ? Math.round(voiceBufferRms() * 1000) / 1000 : -1; },
+      voiceState: function(){ return { hasSrc: !!audio.voiceSrc, hasBuffer: !!studio.voiceBuffer, analyser: !!audio.voiceAnalyser, active: !!audio.active }; }
     };
   }
   init();
