@@ -672,6 +672,10 @@
   .preview-frame{width:100%;max-width:286px;margin:0 auto;border-radius:26px;overflow:hidden;border:6px solid #241d2c;background:#000;box-shadow:0 10px 24px rgba(36,29,44,.25);}
   .preview-frame canvas{display:block;width:100%;height:auto;aspect-ratio:9 / 16;background:#171120;}
   .preview-controls{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px;margin:12px auto 0;max-width:286px;}
+  .preview-controls .toggle-chip{grid-column:1 / -1;min-height:44px;}
+  .video-voice-toggle{margin-top:10px;}
+  .kind-chips .chip{flex:1 1 auto;}
+  #kindHint{margin-top:6px;}
   .preview-meta{display:flex;justify-content:space-between;gap:8px;margin:8px auto 0;font-size:12.4px;font-weight:800;color:#4a4053;max-width:286px;}
   .preview-bar{height:8px;border-radius:999px;background:#f0e4e0;margin:6px auto 0;overflow:hidden;max-width:286px;}
   .preview-bar > div{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#ff3b5c,#ff7a3d);}
@@ -843,6 +847,16 @@
         <span class="benefit-num" aria-hidden="true">3</span>
         <input class="text-input" id="benefit3" type="text" maxlength="50" placeholder="예: 물세척 가능한 먼지통" autocomplete="off" aria-label="핵심 장점 3 (선택)">
       </div>
+    </div>
+
+    <div class="field">
+      <span class="field-label" id="kindLabel"><span>물건 종류</span><span class="opt">대사 표현을 자동으로 맞춰요</span></span>
+      <div class="chips kind-chips" id="kindChips" role="radiogroup" aria-labelledby="kindLabel">
+        <button type="button" class="chip kind-chip" data-kind="auto" role="radio" aria-checked="true" aria-pressed="true">✨ 자동 구분</button>
+        <button type="button" class="chip kind-chip" data-kind="item" role="radio" aria-checked="false" aria-pressed="false">🛍️ 쓰는 물건</button>
+        <button type="button" class="chip kind-chip" data-kind="food" role="radio" aria-checked="false" aria-pressed="false">🍽️ 먹는 음식</button>
+      </div>
+      <p class="price-preview muted" id="kindHint">상품명과 장점을 보고 쓰는 물건인지 먹는 음식인지 자동으로 구분해 대사를 맞춰요.</p>
     </div>
 
     <div class="field">
@@ -1053,18 +1067,31 @@
     <button type="button" class="btn btn-plain tts-btn" id="audioFileBtn">🎵 내 폰의 음악 파일 고르기 (.mp3/.m4a/.wav)</button>
     <div class="link-status info" id="audioStatus">배경음악: 음소거 — 영상에 소리가 없어요.</div>
     <button type="button" class="btn btn-soft tts-btn" id="ttsBtn">🗣️ 대사 음성으로 미리듣기</button>
-    <p class="hint" id="ttsNote">음성 읽기는 브라우저의 한국어 읽기 기능으로 <strong>미리듣기만</strong> 하는 거예요. 브라우저 구조상 이 음성은 영상 파일 안에 합쳐지지 않아요. 영상 파일에는 선택한 배경음악(또는 올린 음악)이 함께 녹음돼요.</p>
+    <p class="hint" id="ttsNote">이제 <strong>▶ 재생</strong>을 누르면 배경음악과 함께 장면마다 대사가 한국어 음성으로 자동으로 읽혀요. 브라우저 읽기 음성은 영상 파일 안에는 직접 들어가지 않아요. 파일 안에 목소리를 넣고 싶으면 아래 <strong>내 목소리 녹음·음성 파일 넣기</strong>를 이용하세요.</p>
+
+    <!-- 내 목소리 · 음성 파일 -->
+    <div class="sub-head">
+      <h3>내 목소리 · 음성 파일 넣기 <span class="studio-count" id="voiceInFileBadge">영상 파일 합치기</span></h3>
+    </div>
+    <p class="sub-note">브라우저 읽기 음성은 스피커로만 나와서 저장되는 영상 파일 안에 들어가지 않아요. 내 목소리를 녹음하거나 음성 파일을 올리면 선택한 배경음악과 함께 <strong>영상 파일 안에 합쳐져</strong> 저장돼요.</p>
+    <button type="button" class="btn btn-soft tts-btn" id="voiceRecBtn">🎙️ 내 목소리 녹음하기 (대사 읽기)</button>
+    <button type="button" class="btn btn-plain tts-btn hidden" id="voiceRecStopBtn">⏹ 녹음 멈추고 넣기</button>
+    <input type="file" id="voiceFileInput" class="sr-only" accept="audio/*,.mp3,.m4a,.wav,.ogg" aria-label="내 목소리 음성 파일 올리기">
+    <button type="button" class="btn btn-plain tts-btn" id="voiceFileBtn">🗣️ 음성 파일 넣기 (.mp3/.m4a/.wav)</button>
+    <button type="button" class="btn btn-plain tts-btn hidden" id="voiceClearBtn">🗑 넣은 목소리 빼기</button>
+    <div class="link-status info" id="voiceStatus">영상에 들어갈 목소리: 없음 — 재생할 때만 브라우저 음성으로 읽고, 영상 파일에는 배경음악만 들어가요.</div>
 
     <!-- 미리보기 -->
     <div class="sub-head">
       <h3>실시간 미리보기</h3>
     </div>
-    <p class="sub-note">재생을 누르면 위 대본과 옵션 그대로 세로 화면이 움직여요. 아래 장면 버튼을 누르면 그 장면으로 바로 이동해요.</p>
+    <p class="sub-note">재생을 누르면 위 대본과 옵션 그대로 세로 화면이 움직이고, 장면이 바뀔 때마다 그 장면의 대사를 한국어 음성으로 함께 읽어 줘요. 아래 장면 버튼을 누르면 그 장면으로 바로 이동해요.</p>
     <div class="preview-wrap">
       <div class="preview-frame"><canvas id="studioCanvas" width="720" height="1280" aria-label="세로 쇼츠 미리보기"></canvas></div>
       <div class="preview-controls">
         <button type="button" class="btn btn-primary" id="previewPlayBtn">▶ 재생</button>
         <button type="button" class="btn btn-plain" id="previewResetBtn">⏮ 처음부터</button>
+        <button type="button" class="chip toggle-chip" id="voiceToggle" aria-pressed="true">🗣️ 장면 대사 음성 켜짐</button>
       </div>
       <div class="preview-meta"><span id="previewTime">0.0초 / 30초</span><span id="previewSceneLabel">장면 1</span></div>
       <div class="preview-bar"><div id="previewBarFill"></div></div>
@@ -1097,6 +1124,8 @@
     <div class="video-result hidden" id="videoResult">
       <p class="video-result-title" id="videoResultTitle">완성된 쇼츠 영상</p>
       <video id="resultVideo" controls playsinline preload="metadata"></video>
+      <button type="button" class="chip toggle-chip video-voice-toggle" id="videoVoiceToggle" aria-pressed="true">🔊 결과 영상 재생할 때 대사 음성 읽기</button>
+      <p class="hint" id="videoVoiceNote"></p>
       <a class="btn btn-primary download-btn" id="downloadVideoBtn" download="쇼핑쇼츠.mp4" href="#">📥 쇼츠 영상 저장하기</a>
       <p class="hint" id="videoResultMeta"></p>
     </div>
@@ -1173,6 +1202,9 @@
 
   var pendingDeleteId = null;
   var toastTimer = null;
+  // 1단계 「물건 종류」 선택 (auto | item | food) 과 상품 찾기·링크에서 읽은 분류 힌트
+  var kindMode = 'auto';
+  var formHint = { category: '', catLabel: '', mall: '' };
 
   function el(id){ return document.getElementById(id); }
 
@@ -1224,7 +1256,7 @@
   }
 
   /* ========== 자연어 말투 변환 (입으로 읽기 편하게) ========== */
-  function toSpokenText(text){
+  function toSpokenText(text, forSpeech){
     var s = String(text == null ? '' : text);
     if(!s) return '';
     // 1+1, 2+1 같은 묶음 표현
@@ -1262,6 +1294,104 @@
     s = s.replace(/\s*[:：]\s*/g, ' ');
     s = s.replace(/\s+/g, ' ').trim();
     s = s.replace(/\s+([,.!?])/g, '$1');
+    // 음성으로 읽을 때는 금액(38,900원 → 삼만 팔천구백 원)과 할인율(51% → 오십일 퍼센트)을
+    // 한국어 숫자 읽기로 바꾼다. 화면 자막에는 읽기 편한 숫자를 그대로 둔다.
+    if(forSpeech) s = toSpeechNumbers(s);
+    return s;
+  }
+  // 음성 읽기 전용 변환 (숫자 그대로는 한국어 TTS가 만·천 단위를 어색하게 읽는 경우를 막는다)
+  function toSpeechText(text){
+    return toSpokenText(text, true);
+  }
+  function toSpeechNumbers(s){
+    s = numberToKoreanWon(s);
+    s = s.replace(/(\d+(?:\.\d+)?)\s*퍼센트/g, function(m, num){ return koreanPercentText(num) + ' 퍼센트'; });
+    return s;
+  }
+
+  /* ========== 한국어 숫자·금액 읽기 (만·천 단위) ========== */
+  var SINO_DIGIT = ['영', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
+  var SINO_PLACE = ['', '십', '백', '천'];
+  var BIG_UNITS = ['', '만', '억', '조'];
+
+  // 0~9999 한 묶음: 1은 '일십'이 아니라 '십', '일백'이 아니라 '백', '일천'이 아니라 '천'
+  function sinoKoreanGroup(n){
+    n = Math.floor(Number(n) || 0);
+    if(n <= 0) return '';
+    var digits = String(n).split('');
+    var len = digits.length;
+    var out = '';
+    for(var i = 0; i < len; i++){
+      var d = Number(digits[i]);
+      if(!d) continue;
+      var place = len - 1 - i;
+      if(d === 1 && place > 0) out += SINO_PLACE[place];
+      else out += SINO_DIGIT[d] + SINO_PLACE[place];
+    }
+    return out;
+  }
+  // 정수 하나를 한국어 읽기로: 158000 → '십오만 팔천', 1250000 → '백이십오만'
+  function sinoKoreanNumber(value){
+    var n = Math.floor(Math.abs(Number(value) || 0));
+    if(!n) return '영';
+    if(n > 999999999999999) return String(Math.floor(Number(value) || 0));
+    var groups = [];
+    while(n > 0){ groups.push(n % 10000); n = Math.floor(n / 10000); }
+    var parts = [];
+    for(var g = groups.length - 1; g >= 0; g--){
+      var v = groups[g];
+      if(!v) continue;
+      var unit = BIG_UNITS[g] || '';
+      if(g === 1 && v === 1) parts.push('만');            // 10,000 → '만' (일만 X)
+      else if(unit && v === 1) parts.push('일' + unit);   // 1억 → '일억'
+      else parts.push(sinoKoreanGroup(v) + unit);
+    }
+    return parts.join(' ');
+  }
+  function koreanWonText(num){
+    var n = Math.floor(Number(num) || 0);
+    if(!isFinite(n)) return '';
+    if(n <= 0) return '무료';
+    return sinoKoreanNumber(n) + ' 원';
+  }
+  function koreanPercentText(num){
+    var s = String(num == null ? '' : num).replace(/,/g, '');
+    if(s.indexOf('.') !== -1){
+      var p = s.split('.');
+      var frac = p[1].split('').map(function(d){ return SINO_DIGIT[Number(d)] || ''; }).join('');
+      return sinoKoreanNumber(Number(p[0])) + ' 점 ' + frac;
+    }
+    return sinoKoreanNumber(Number(s));
+  }
+  // '38,900원' / '29900원' / '1만원' / '38900' → '삼만 팔천구백 원'
+  // 문장 안에 섞여 있으면 금액 부분만 바꿔 돌려준다: '정가 38,900원' → '정가 삼만 팔천구백 원'
+  function numberToKoreanWon(textOrNum){
+    if(typeof textOrNum === 'number') return koreanWonText(textOrNum);
+    var s = String(textOrNum == null ? '' : textOrNum);
+    if(!s) return '';
+    var compact = s.replace(/\s+/g, '');
+    var bare = compact.replace(/원$/, '');
+    if(/^\d{1,3}(?:,\d{3})+$/.test(bare) || /^\d+$/.test(bare)){
+      if(/원\s*$/.test(s) || /^\d{1,3}(?:,\d{3})+$/.test(bare) || /^\d+$/.test(bare)){
+        return koreanWonText(Number(bare.replace(/,/g, '')));
+      }
+    }
+    // '1만 5천 원' 처럼 만·천을 나눠 쓴 금액
+    s = s.replace(/(\d+(?:,\d{3})*)\s*만\s*(\d+(?:,\d{3})*)\s*천\s*원/g, function(m, a, b){
+      return koreanWonText(Number(a.replace(/,/g, '')) * 10000 + Number(b.replace(/,/g, '')) * 1000);
+    });
+    // '2만원', '1.5만원'
+    s = s.replace(/(\d+(?:[.,]\d+)?)\s*만\s*원/g, function(m, a){
+      return koreanWonText(Math.round(Number(a.replace(/,/g, '').replace(',', '.')) * 10000));
+    });
+    // '5천원'
+    s = s.replace(/(\d+(?:[.,]\d+)?)\s*천\s*원/g, function(m, a){
+      return koreanWonText(Math.round(Number(a.replace(/,/g, '').replace(',', '.')) * 1000));
+    });
+    // '38,900원', '29900원', '0원'
+    s = s.replace(/(\d{1,3}(?:,\d{3})+|\d+)\s*원/g, function(m, a){
+      return koreanWonText(Number(a.replace(/,/g, '')));
+    });
     return s;
   }
 
@@ -1355,6 +1485,142 @@
     return sp || stripSpace(raw);
   }
 
+  /* ========== 물건 종류(쓰는 물건 · 먹는 음식) 자동 구분 ========== */
+  // 여러 글자 낱말은 그대로 찾고, 한 글자 낱말은 낱말 단위로 떨어진 것만 찾는다.
+  // (차렵이불의 '차', 물세척의 '물'을 먹거리로 잘못 보지 않게)
+  var FOOD_WORDS = [
+    '식품','먹거리','간식','과자','쿠키','크래커','젤리','사탕','초콜릿','초코','케이크','도넛','마카롱','약과','한과','시리얼','그래놀라','오트밀',
+    '견과','아몬드','호두','땅콩','건과','육포','젓갈','장아찌','통조림','스팸','런천미트','소시지','베이컨','고기','한우','삼겹살','목살','불고기',
+    '소고기','돼지고기','닭고기','닭가슴살','정육','수산','해산물','새우','오징어','조개','홍합','꽃게','대게','생선','연어','고등어','갈치',
+    '멸치','미역','다시마','김치','깍두기','라면','우동','국수','당면','파스타','스파게티','만두','떡볶이','치킨','피자','햄버거','샌드위치',
+    '도시락','밀키트','반찬','밑반찬','조림','볶음','찜요리','찜닭','탕','국물','카레','스프','소스','드레싱','양념','고추장','된장','간장','참기름',
+    '들기름','식용유','소금','설탕','잼','마요네즈','케첩','커피','원두','드립백','콜드브루','티백','홍차','녹차','보리차','현미차',
+    '옥수수차','유자차','대추차','생강차','매실차','두유','우유','요거트','요구르트','아이스크림','빙과','식혜','수정과','맥주','소주','와인',
+    '막걸리','전통주','위스키','하이볼','칵테일','탄산수','사이다','콜라','주스','쥬스','에이드','스무디','생수','광천수','음료','과즙',
+    '홍삼','인삼','녹용','영양제','비타민','유산균','프로바이오틱스','오메가','루테인','콜라겐','마그네슘','칼슘','철분','아연','엽산',
+    '효소','밀크씨슬','코엔자임','단백질','프로틴','쉐이크','분유','압타밀','이유식','이유밀','아기과자','츄어블','구미','캡슐','정제','알약',
+    '감귤','한라봉','천혜향','레드향','과일','사과','포도','딸기','수박','참외','복숭아','자두','체리','바나나','망고','키위','오렌지',
+    '레몬','자몽','블루베리','아보카도','토마토','방울토마토','채소','야채','상추','배추','양배추','브로콜리','오이','당근','감자',
+    '고구마','양파','마늘','버섯','샐러드','시금치','콩나물','파프리카','현미','잡곡','보리','두부','계란','달걀','메추리알','치즈',
+    '버터','마가린','어묵','맛살','떡국','갈비탕','삼계탕','설렁탕','부대찌개','김치찌개','된장찌개','찌개','나물','무침','보쌈','족발',
+    '순대','핫도그','돈가스','돈까스','초밥','김밥','분식','뮤즐리','식빵','바게트','크루아상','베이글','와플','팬케이크','호떡','붕어빵',
+    '인절미','찹쌀떡','경단','양갱','푸딩','젤라또','빙수','밀크티','버블티','아메리카노','라떼','카푸치노','에스프레소','믹스커피',
+    '커피믹스','콤부차','제로콜라','제로사이다','이온음료','스포츠음료','단백질바','에너지바','프로틴바','영양바','그래놀라바','견과바',
+    '쥐포','건어물','명란','어리굴젓','새우젓','액젓','청국장','고추냉이','와사비','후추','향신료','파슬리','로즈마리','바질','올리브유',
+    '카놀라유','포도씨유','현미유','참깨','통깨','들깨','미숫가루','선식','유기농','무농약','산지직송','제철','당도','농축액','홍삼정',
+    '홍삼스틱','멀티비타민','오메가3','루테인지아잔틴','코큐텐','아르기닌','글루타민','히알루론산','비오틴','판토텐산','프리바이오틱스',
+    '식이섬유','가르시니아','카테킨','녹차추출물','석류','콜라겐젤리','비타민젤리','키즈비타민','어린이비타민','비타민D','배도라지',
+    '도라지','더덕','산삼','한방','보양','스태미나','장건강','눈건강','혈당','콜레스테롤','체지방','다이어트','카르니틴','공액리놀레산',
+    '소화','케일','시리얼바','곡물','견과류','건강식품','건강기능식품','푸드','먹는','시식','시식용','떡','빵','쌀','햄','참치','오트','씨리얼',
+    '장조림','메추리','고로케','크로켓','만두피','떡만두','피클','피망','깻잎','미나리','부추','숙주','연근','우엉','마','고사리','취나물',
+    '시래기','된장국','미역국','북엇국','육개장','감자탕','순댓국','어묵탕','오뎅','떡꼬치','닭강정','떡갈비','너비아니','장터국밥','국밥',
+    '덮밥','비빔밥','볶음밥','오므라이스','리조또','그라탕','뇨끼','라자냐','퀘사디아','타코','부리또','베트남','쌀국수','마라탕','마라샹궈',
+    '훠궈','샤브샤브','돈부리','규동','가츠동','텐푸라','튀김','고로케','핫윙','치즈스틱','너겟','크리스피','베이컨','페퍼로니',
+    '모짜렐라','리코타','생크림','휘핑','연유','시럽','스프레드','땅콩버터','누텔라','허니','메이플','카라멜','푸딩','마시멜로',
+    '캔디','롤리팝','솜사탕','츄잉껌','껌','박하','상쾌환','숙취','간편식','즉석식품','냉동식품','냉동','간편조리','데우','전자레인지용',
+    '사료','츄르','개껌','강아지간식','고양이간식','반려동물간식','펫푸드','애견','애묘'
+  ];
+  var ITEM_WORDS = [
+    '청소기','가습기','공기청정기','선풍기','에어컨','히터','제습기','냉장고','김치냉장고','세탁기','건조기','식기세척기','밥솥','전기밥솥',
+    '전자레인지','에어프라이어','에어프라이','인덕션','가스레인지','정수기','비데','로봇청소기','핸디청소기','무선청소기','물걸레','다리미',
+    '의류관리기','가전','전자제품','충전기','케이블','보조배터리','배터리','이어폰','헤드폰','블루투스','스피커','키보드','마우스','모니터',
+    '노트북','태블릿','스마트워치','폰케이스','거치대','스탠드','조명','램프','전구','무드등','냉풍기','온풍기','전기요','전기장판',
+    '카페트','러그','방석','쿠션','베개','베개솜','이불','차렵이불','차렵','침구','매트리스','침대','프레임','소파','쇼파','의자','책상',
+    '테이블','수납장','서랍장','옷장','행거','선반','정리함','정리대','바구니','수납','커튼','블라인드','수건','타월','타올','욕조','샤워기',
+    '수전','변기','욕실','화장실','세면대','거울','휴지','티슈','물티슈','키친타월','호일','비닐봉지','봉투','세제','섬유유연제','표백제',
+    '세탁세제','주방세제','청소용품','걸레','밀대','빗자루','쓰레기통','분리수거','탈취','방향제','디퓨저','캔들','공기정화','샴푸','린스',
+    '트리트먼트','바디워시','바디로션','폼클렌징','클렌징','세안','비누','치약','칫솔','가글','면도기','전기면도기','제모기','드라이기',
+    '헤어드라이어','고데기','헤어','스킨','토너','로션','크림','세럼','앰플','에센스','마스크팩','시트마스크','선크림','선스틱','썬크림',
+    '립밤','립스틱','틴트','파운데이션','컨실러','블러셔','아이섀도','마스카라','아이라이너','향수','네일','손톱','화장품','뷰티','스킨케어',
+    '기초','보습','재생','미백','주름','탄력','모공','각질','여드름','아토피','수부지','지복합','복합성','지성','건성','중성','쿨링','진정',
+    '클렌저','필링','패치','아이패치','스팟','의류','티셔츠','셔츠','맨투맨','후드','후드티','니트','가디건','조끼','자켓','재킷','코트','패딩',
+    '점퍼','바람막이','원피스','스커트','치마','블라우스','바지','팬츠','청바지','데님','슬랙스','레깅스','조거','반바지','트레이닝',
+    '운동복','속옷','브라','팬티','양말','스타킹','신발','운동화','스니커즈','구두','로퍼','부츠','슬리퍼','샌들','가방','백팩','숄더백',
+    '크로스백','토트백','클러치','지갑','카드지갑','벨트','시계','손목시계','안경','선글라스','모자','비니','머플러','스카프','장갑','우산',
+    '양산','캐리어','여행가방','파우치','주방','프라이팬','냄비','솥','식기','그릇','접시','머그','텀블러','보틀','물병','수저','젓가락',
+    '숟가락','도마','가위','집게','채반','밀폐용기','반찬통','보관용기','주전자','커피포트','토스터','토스트기','블렌더','믹서기',
+    '핸드블렌더','조리기','계량컵','계량스푼','행주','수세미','키친','캠핑','텐트','타프','캠핑의자','캠핑테이블','버너','랜턴','침낭',
+    '등산','등산용품','스포츠','운동','요가','요가매트','덤벨','아령','헬스','자전거','킥보드','인라인','배드민턴','골프','낚시','문구',
+    '노트','공책','다이어리','플래너','볼펜','샤프','연필','형광펜','마커','필통','파일','바인더','클립','스테이플러','테이프','포스트잇',
+    '메모지','스티커','도장','도서','만화','퍼즐','보드게임','장난감','블록','인형','레고','유아','아동','키즈','기저귀','젖병','수유',
+    '유모차','카시트','아기옷','아동복','반려동물','강아지','고양이','펫','배변패드','하네스','목줄','켄넬','이동장','브러쉬',
+    '발톱','노즈워크','트릿','생활용품','생활','홈데코','인테리어','패브릭','잡화','디지털','레저','가구','리빙','수납함','정리',
+    '찜기','찜솥','행거','빨래','건조대','빨래건조대','세탁','청소','걸레','호스','분무기','스프레이','물통','보온병','아이스팩','보냉','보온',
+    '핫팩','손난로','우비','장화','마스크','방진','귀마개','수면','안대','목베개','허리','자세','교정','마사지기','안마기','발마사지',
+    '체중계','혈압계','체온계','가습','공기','제습','탈수','건조','세탁망','옷걸이','집게','압축','이불솜','토퍼','패드','커버','러그',
+    '발매트','주방매트','욕실매트','현관','신발장','신발정리','우산꽂이','화분','식물','화분대','조화','시계','벽시계','탁상시계','알람시계',
+    '무선이어폰','유선','핸즈프리','충전','전선','멀티탭','플러그','건전지','배터리','형광등','LED','led','전등','수납박스','수납함'
+  ];
+  // 낱말 하나로 떨어진 한 글자만 먹거리로 본다
+  var FOOD_SINGLE = ['차','물','김','떡','빵','쌀','꿀','햄','게','굴','콩','배','잼','죽','국','알','술','감','귤','밥','면'];
+  var FOOD_CAT_RE = /(식품|신선|가공식품|건강식품|푸드|베이커리|정육|수산|청과|과일|채소|음료|주류|간편식|간식|농산|축산|건강\s*식품)/;
+  var ITEM_CAT_RE = /(생활|가전|주방|식기|가구|침구|패브릭|홈데코|조명|수납|의류|패션|잡화|뷰티|화장품|디지털|스포츠|레저|캠핑|문구|반려동물|유아|아동|키즈|출산|육아|신발|가방|인테리어|홈)/;
+
+  function kindHayOf(inp){
+    if(typeof inp === 'string') return inp;
+    inp = inp || {};
+    var parts = [];
+    if(inp.name) parts.push(inp.name);
+    if(inp.spokenName) parts.push(inp.spokenName);
+    if(inp.benefits) parts.push([].concat(inp.benefits).join(' '));
+    if(inp.category) parts.push(inp.category);
+    if(inp.catLabel) parts.push(inp.catLabel);
+    if(inp.mall) parts.push(inp.mall);
+    if(inp.hintText) parts.push(inp.hintText);
+    return parts.join(' ');
+  }
+  function keywordHits(text, words){
+    var hits = [];
+    for(var i = 0; i < words.length; i++){
+      var w = words[i];
+      if(w && text.indexOf(w) !== -1 && hits.indexOf(w) === -1) hits.push(w);
+    }
+    return hits;
+  }
+  function singleWordHits(text, singles){
+    var hits = [];
+    var tokens = String(text || '').split(/[^0-9A-Za-z가-힣]+/);
+    for(var i = 0; i < tokens.length; i++){
+      if(singles.indexOf(tokens[i]) !== -1 && hits.indexOf(tokens[i]) === -1) hits.push(tokens[i]);
+    }
+    return hits;
+  }
+  function detectProductKindDetail(inp){
+    var isObj = (inp && typeof inp === 'object');
+    var nameText = isObj ? [inp.name || '', inp.spokenName || ''].join(' ') : String(inp || '');
+    var benText = isObj && inp.benefits ? [].concat(inp.benefits).join(' ') : '';
+    var catText = isObj ? [inp.category || '', inp.catLabel || '', inp.mall || ''].join(' ') : '';
+    var foodScore = 0, itemScore = 0, foodHits = [], itemHits = [];
+    function addHit(list, arr){ for(var i = 0; i < arr.length; i++){ if(list.indexOf(arr[i]) === -1) list.push(arr[i]); } }
+
+    var fName = keywordHits(nameText, FOOD_WORDS).concat(singleWordHits(nameText, FOOD_SINGLE));
+    var iName = keywordHits(nameText, ITEM_WORDS);
+    var fBen = keywordHits(benText, FOOD_WORDS).concat(singleWordHits(benText, FOOD_SINGLE));
+    var iBen = keywordHits(benText, ITEM_WORDS);
+    addHit(foodHits, fName); addHit(foodHits, fBen);
+    addHit(itemHits, iName); addHit(itemHits, iBen);
+    foodScore += fName.length * 4 + fBen.length * 1;
+    itemScore += iName.length * 4 + iBen.length * 1;
+    if(catText){
+      if(FOOD_CAT_RE.test(catText)){ foodScore += 6; addHit(foodHits, (catText.match(FOOD_CAT_RE) || [''])[0]); }
+      if(ITEM_CAT_RE.test(catText)){ itemScore += 6; addHit(itemHits, (catText.match(ITEM_CAT_RE) || [''])[0]); }
+      if(/컬리|마켓컬리/.test(catText) && !ITEM_CAT_RE.test(catText)){ foodScore += 2; }
+    }
+    var kind = foodScore > itemScore ? 'food' : 'item';
+    // 반려동물 사료·간식은 이름에 먹거리 낱말이 분명하면 먹는 음식 대사(먹거리)로 본다
+    if(/(사료|츄르|개껌|강아지간식|고양이간식|반려동물간식|펫푸드|트릿)/.test(nameText)){
+      kind = 'food';
+      addHit(foodHits, (nameText.match(/(사료|츄르|개껌|강아지간식|고양이간식|반려동물간식|펫푸드|트릿)/) || [''])[0]);
+    }
+    return { kind: kind, foodScore: foodScore, itemScore: itemScore, foodHits: foodHits.slice(0, 5), itemHits: itemHits.slice(0, 5) };
+  }
+  function detectProductKind(inp){ return detectProductKindDetail(inp).kind; }
+  function resolveProductKind(inp){
+    if(!inp) return 'item';
+    if(inp.kindMode === 'food' || inp.kindMode === 'item') return inp.kindMode;
+    return detectProductKind(inp);
+  }
+
   /* ========== 숫자·가격 도우미 ========== */
   function digitsOnly(v){
     return String(v == null ? '' : v).replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '').slice(0, 9);
@@ -1395,23 +1661,25 @@
     var p = priceInfo(inp);
     var hasA = !!(inp.audienceRaw && inp.audienceRaw.length);
     var style = inp.style;
+    var food = inp.kind === 'food';
     var hooks;
 
     if(style === 'honest'){
       hooks = [
-        { sub: hasA ? a + ' 솔직 후기' : '직접 써 본 솔직 후기',
-          line: (hasA ? aJ + ' 잠깐만요! ' : '잠깐만요! ') + '요즘 제일 많이 찾는 ' + n + ', 제가 직접 써 봤어요.' },
-        { sub: '사기 전 3초만 보세요',
-          line: n + ', 사기 전에 딱 3초만 보세요. 써 보고 알게 된 진짜 후기 알려드릴게요.' },
+        { sub: hasA ? a + (food ? ' 솔직 먹어 본 후기' : ' 솔직 후기') : (food ? '직접 먹어 본 솔직 후기' : '직접 써 본 솔직 후기'),
+          line: (hasA ? aJ + ' 잠깐만요! ' : '잠깐만요! ') + '요즘 제일 많이 찾는 ' + n + ', 제가 직접 ' + (food ? '먹어 봤어요.' : '써 봤어요.') },
+        { sub: food ? '먹기 전에 3초만 보세요' : '사기 전 3초만 보세요',
+          line: n + ', 사기 전에 딱 3초만 보세요. ' + (food ? '먹어 보고' : '써 보고') + ' 알게 된 진짜 후기 알려드릴게요.' },
         { sub: '광고 빼고 솔직하게',
-          line: '광고처럼 안 해 볼게요. ' + n + ', 직접 써 보고 느낀 점만 말씀드릴게요.' }
+          line: '광고처럼 안 해 볼게요. ' + n + ', 직접 ' + (food ? '먹어 보고' : '써 보고') + ' 느낀 점만 말씀드릴게요.' }
       ];
     } else if(style === 'tip'){
       hooks = [
         { sub: '아직 모르는 사람 많아요',
           line: (hasA ? aJ + ' ' : '') + '이거 아직 모르는 사람 많아요. ' + n + ', 꼭 알아 두세요.' },
         { sub: '이거 하나로 끝났어요',
-          line: '은근히 불편했던 일이 ' + n + ' 하나로 끝났어요. 꿀팁, 지금 알려드릴게요.' },
+          line: food ? ('은근히 고민했던 한 끼·간식이 ' + n + ' 하나로 끝났어요. 꿀팁, 지금 알려드릴게요.')
+                     : ('은근히 불편했던 일이 ' + n + ' 하나로 끝났어요. 꿀팁, 지금 알려드릴게요.') },
         { sub: hasA ? a + ' 꼭 보세요' : '꿀팁 하나 알려드릴게요',
           line: aJ + ' 꼭 알아야 할 ' + n + ' 꿀팁, 지금 알려드릴게요.' }
       ];
@@ -1419,8 +1687,8 @@
       hooks = [
         { sub: '비싼 것보다 나은 이유',
           line: n + ', 대체 뭐가 다를까요? 비싼 제품이랑 직접 비교해 봤어요.' },
-        { sub: '여러 개 써 본 결과',
-          line: '여러 개 써 본 제가 결국 고른 건 ' + nJ + '.' },
+        { sub: food ? '여러 개 먹어 본 결과' : '여러 개 써 본 결과',
+          line: (food ? '여러 개 먹어 본 제가' : '여러 개 써 본 제가') + ' 결국 고른 건 ' + nJ + '.' },
         { sub: hasA ? a + '에게는 이게 정답' : '이게 정답인 이유',
           line: (hasA ? aJ + ' ' : '') + nEul + ' 추천하는 이유, 지금부터 하나씩 보여 드릴게요.' }
       ];
@@ -1448,14 +1716,17 @@
     var nEul = josa(n, '을/를');
     var b = (inp.benefits || []).map(function(x){ return toSpokenText(x); }).filter(Boolean).slice(0, 3);
     var p = priceInfo(inp);
+    var food = inp.kind === 'food';
     var rawScenes = [];
 
     var TIP = {
       hookShort: '폰을 세로로 세워 촬영하고, 0.5초 안에 상품을 화면 가득 비춰 주세요. 자막은 가운데에 크게!',
       hook: '폰을 세로로 세워 촬영하고, 0.5초 안에 상품을 화면 가득 비춰 주세요. 화면 가운데에 큼직한 자막을 띄우면 시선이 머물러요.',
       pain: '공감 가는 표정과 몸짓을 크게 보여 주세요. 불편했던 상황을 짧게 재연하면 몰입이 잘 돼요.',
-      solve1: '실제로 쓰는 모습을 클로즈업으로 담아 주세요. 손이 움직이는 장면이 들어가면 더 생생해요.',
-      solve2: '장점이 잘 보이는 각도로 천천히 움직이며 찍어 보세요. 사용 전과 후를 나란히 보여 줘도 좋아요.',
+      solve1: food ? '실제로 먹는 모습을 클로즈업으로 담아 주세요. 젓가락으로 집거나 한 입 베어 무는 장면이 들어가면 더 생생해요.'
+                  : '실제로 쓰는 모습을 클로즈업으로 담아 주세요. 손이 움직이는 장면이 들어가면 더 생생해요.',
+      solve2: food ? '장점이 잘 보이는 각도로 천천히 움직이며 찍어 보세요. 먹기 전과 후를 나란히 보여 줘도 좋아요.'
+                  : '장점이 잘 보이는 각도로 천천히 움직이며 찍어 보세요. 사용 전과 후를 나란히 보여 줘도 좋아요.',
       solve3: '상품의 디테일을 가까이에서 보여 주세요. 한 장면에 욕심내지 말고 2~3컷으로 나눠 담으면 깔끔해요.',
       price: '가격 숫자를 큰 글씨 자막으로 강조해 주세요. 화면을 살짝 확대하면 눈에 더 잘 들어와요.',
       cta: '손가락으로 아래쪽을 가리키거나 상품을 흔들며 마무리해요. 마지막 자막은 2초 이상 유지해 주세요.'
@@ -1472,15 +1743,15 @@
     var painSub, painShort, painLong;
     if(style === 'honest'){
       painSub = '이런 적 있으세요?';
-      painShort = aJ + ' 한 번쯤 공감하실 거예요. 쓰던 게 왠지 아쉬웠잖아요.';
-      painLong = painShort + ' 그래서 ' + nEul + ' 직접 써 봤어요.';
+      painShort = aJ + ' 한 번쯤 공감하실 거예요. ' + (food ? '먹어 봤는데 왠지 아쉬웠잖아요.' : '쓰던 게 왠지 아쉬웠잖아요.');
+      painLong = painShort + ' 그래서 ' + nEul + ' 직접 ' + (food ? '먹어 봤어요.' : '써 봤어요.');
     } else if(style === 'tip'){
       painSub = '다들 이걸 넘기고 있어요';
       painShort = aJ + ' 꼭 알아 두세요. 의외로 다들 이걸 그냥 넘기고 있거든요.';
-      painLong = painShort + ' 알면 일상이 훨씬 편해져요.';
+      painLong = painShort + (food ? ' 알면 한 끼·간식 고르기가 훨씬 쉬워져요.' : ' 알면 일상이 훨씬 편해져요.');
     } else if(style === 'compare'){
       painSub = '비싼 게 다 좋을까요?';
-      painShort = '비싼 제품이 다 좋은 줄 알았는데, 막상 써 보면 꼭 그렇지도 않더라고요.';
+      painShort = '비싼 제품이 다 좋은 줄 알았는데, 막상 ' + (food ? '먹어 보면' : '써 보면') + ' 꼭 그렇지도 않더라고요.';
       painLong = painShort + ' 그래서 ' + a + '에게 딱 맞는 걸 직접 골라 봤어요.';
     } else {
       painSub = '왜 지금이어야 할까요?';
@@ -1493,7 +1764,7 @@
       var hasB = !!bn;
 
       if(which === 1){
-        if(style === 'honest') return { sub: bn, line: short ? ('첫 번째 장점은 ' + bn + '. 직접 써 보니 이게 제일 좋더라고요.') : ('첫 번째 장점은 ' + bn + '. 직접 써 보니 진짜 차이가 나요. 과장 하나도 없이 말씀드려요.') };
+        if(style === 'honest') return { sub: bn, line: short ? ('첫 번째 장점은 ' + bn + '. 직접 ' + (food ? '먹어 보니' : '써 보니') + ' 이게 제일 좋더라고요.') : ('첫 번째 장점은 ' + bn + '. 직접 ' + (food ? '먹어 보니' : '써 보니') + ' 진짜 차이가 나요. 과장 하나도 없이 말씀드려요.') };
         if(style === 'tip') return { sub: bn, line: short ? ('핵심은 ' + bn + '. ' + a + '에게 이 하나만으로도 충분해요.') : ('핵심은 바로 ' + bn + '. ' + a + '에게 왜 좋은지 직접 보여 드릴게요.') };
         if(style === 'compare') return { sub: bn, line: short ? (nEul + ' 고른 첫 번째 이유는 ' + josa(bn, '이에요/예요') + '.') : (nEul + ' 고른 첫 번째 이유, 바로 ' + bn + '. 다른 제품이랑 비교해도 밀리지 않아요.') };
         return { sub: bn, line: short ? ('게다가 ' + bn + '. 가격은 오히려 더 낮아요.') : ('게다가 ' + bn + '. 이 가격에 이것까지 챙겨 준다고요?') };
@@ -1501,26 +1772,26 @@
 
       if(which === 2){
         if(hasB){
-          if(style === 'honest') return { sub: bn, line: short ? ('두 번째는 ' + bn + '. 써 보면서 이게 제일 편하다고 느꼈어요.') : ('두 번째 장점은 ' + bn + '. 써 보면서 이 부분이 제일 편하다고 느꼈어요.') };
+          if(style === 'honest') return { sub: bn, line: short ? ('두 번째는 ' + bn + '. ' + (food ? '먹어 보면서 이게 제일 만족스럽다고 느꼈어요.' : '써 보면서 이게 제일 편하다고 느꼈어요.')) : ('두 번째 장점은 ' + bn + '. ' + (food ? '먹어 보면서 이 부분이 제일 만족스럽다고 느꼈어요.' : '써 보면서 이 부분이 제일 편하다고 느꼈어요.')) };
           if(style === 'tip') return { sub: bn, line: short ? ('또 하나는 ' + bn + '. 바쁜 ' + a + '에게 특히 좋아요.') : ('또 하나, ' + bn + '. 바쁜 ' + a + '에게 특히 잘 맞아요.') };
           if(style === 'compare') return { sub: bn, line: short ? ('두 번째 이유는 ' + bn + '. 이건 비싼 제품 부럽지 않아요.') : ('두 번째 이유는 ' + bn + '. 이 부분은 비싼 제품이랑 비교해도 부럽지 않아요.') };
           return { sub: bn, line: short ? ('게다가 ' + bn + '. 이것도 그냥 안 넘어가요.') : ('게다가 ' + bn + '. 이것까지 챙겨 주는데 가격은 더 낮아요.') };
         }
-        if(style === 'honest') return { sub: '직접 써 본 사용감', line: short ? '실제로 써 보니 손이 자연스럽게 가더라고요.' : ('실제로 매일 써 보니 손이 자연스럽게 가더라고요. ' + a + '에게 더 와닿을 거예요.') };
-        if(style === 'tip') return { sub: '매일 쓰기 좋은 이유', line: short ? ('매일 쓰는 물건이라 ' + a + '에게 딱 좋아요.') : ('매일 꺼내 쓰는 물건이라 ' + a + '에게 딱 좋아요. 써 볼수록 손이 가는 게 느껴져요.') };
-        if(style === 'compare') return { sub: '써 보고 느낀 점', line: short ? '막상 써 보면 손이 먼저 가는 게 제일 큰 장점이에요.' : ('여러 제품을 써 봤지만 결국 손이 먼저 가는 건 ' + josa(n, '이었어요/였어요') + '.') };
-        return { sub: '실제 사용감', line: short ? '이 가격인데 써 보면 만족도가 생각보다 높아요.' : '이 가격인데 써 보면 만족도가 생각보다 훨씬 높아요. 가격 때문에 망설였다면 한 번 써 보세요.' };
+        if(style === 'honest') return { sub: food ? '직접 먹어 본 후기' : '직접 써 본 사용감', line: short ? (food ? '실제로 먹어 보니 자꾸 손이 가더라고요.' : '실제로 써 보니 손이 자연스럽게 가더라고요.') : (food ? ('매일 챙겨 먹어 보니 자꾸 생각나더라고요. ' + a + '에게 더 와닿을 거예요.') : ('실제로 매일 써 보니 손이 자연스럽게 가더라고요. ' + a + '에게 더 와닿을 거예요.')) };
+        if(style === 'tip') return { sub: food ? '매일 챙겨 먹기 좋은 이유' : '매일 쓰기 좋은 이유', line: short ? (food ? ('매일 챙겨 먹기 좋은 먹거리라 ' + a + '에게 딱 좋아요.') : ('매일 쓰는 물건이라 ' + a + '에게 딱 좋아요.')) : (food ? ('매일 챙겨 먹을 수 있어 ' + a + '에게 딱 좋아요. 먹어 볼수록 자꾸 생각나요.') : ('매일 꺼내 쓰는 물건이라 ' + a + '에게 딱 좋아요. 써 볼수록 손이 가는 게 느껴져요.')) };
+        if(style === 'compare') return { sub: food ? '먹어 보고 느낀 점' : '써 보고 느낀 점', line: short ? (food ? '막상 먹어 보면 자꾸 생각나는 게 제일 큰 장점이에요.' : '막상 써 보면 손이 먼저 가는 게 제일 큰 장점이에요.') : ((food ? '여러 제품을 먹어 봤지만 결국 다시 찾게 되는 건 ' : '여러 제품을 써 봤지만 결국 손이 먼저 가는 건 ') + josa(n, '이었어요/였어요') + '.') };
+        return { sub: food ? '실제 먹어 본 느낌' : '실제 사용감', line: short ? (food ? '이 가격인데 먹어 보면 만족도가 생각보다 높아요.' : '이 가격인데 써 보면 만족도가 생각보다 높아요.') : (food ? '이 가격인데 먹어 보면 만족도가 생각보다 훨씬 높아요. 가격 때문에 망설였다면 한 번 먹어 보세요.' : '이 가격인데 써 보면 만족도가 생각보다 훨씬 높아요. 가격 때문에 망설였다면 한 번 써 보세요.') };
       }
 
       // which === 3
       if(hasB){
         if(style === 'honest') return { sub: bn, line: short ? ('마지막으로 ' + bn + '. 이것까지 되니까 정말 든든해요.') : ('마지막 장점은 ' + bn + '. 이것까지 챙겨 주니까 정말 든든하더라고요.') };
-        if(style === 'tip') return { sub: bn, line: short ? ('세 번째는 ' + bn + '. 알면 알수록 쓸모가 많아요.') : ('세 번째는 ' + bn + '. 하나씩 알아 갈수록 쓸모가 많은 제품이에요.') };
-        if(style === 'compare') return { sub: bn, line: short ? ('마지막 이유는 ' + bn + '. 이건 써 본 사람만 알아요.') : ('마지막 이유는 ' + bn + '. 이건 직접 써 본 사람만 아는 차이예요.') };
+        if(style === 'tip') return { sub: bn, line: short ? ('세 번째는 ' + bn + '. ' + (food ? '알면 알수록 챙길 이유가 많아요.' : '알면 알수록 쓸모가 많아요.')) : ('세 번째는 ' + bn + '. ' + (food ? '하나씩 알아 갈수록 챙길 이유가 많은 먹거리예요.' : '하나씩 알아 갈수록 쓸모가 많은 제품이에요.')) };
+        if(style === 'compare') return { sub: bn, line: short ? ('마지막 이유는 ' + bn + '. 이건 ' + (food ? '먹어 본' : '써 본') + ' 사람만 알아요.') : ('마지막 이유는 ' + bn + '. 이건 직접 ' + (food ? '먹어 본' : '써 본') + ' 사람만 아는 차이예요.') };
         return { sub: bn, line: short ? ('게다가 ' + bn + '. 이 가격이 더 이상해 보일 정도예요.') : ('게다가 ' + bn + '. 이 정도면 이 가격이 오히려 궁금할 정도예요.') };
       }
-      if(style === 'honest') return { sub: a + '에게 특히 추천', line: short ? (a + '에게 특히 추천해요. 선물로 챙겨 줘도 좋아요.') : (a + '에게 특히 추천하고 싶어요. 제가 직접 써 보고 확신이 들었거든요.') };
-      if(style === 'tip') return { sub: '이런 분께 추천해요', line: short ? (a + '에게 특히 추천해요. 하나만 있어도 매일 쓰게 돼요.') : (a + '에게 특히 추천해요. 저장해 두고 필요할 때 하나쯤 챙겨 보세요.') };
+      if(style === 'honest') return { sub: a + '에게 특히 추천', line: short ? (a + '에게 특히 추천해요. 선물로 챙겨 줘도 좋아요.') : (a + '에게 특히 추천하고 싶어요. 제가 직접 ' + (food ? '먹어 보고' : '써 보고') + ' 확신이 들었거든요.') };
+      if(style === 'tip') return { sub: '이런 분께 추천해요', line: short ? (a + '에게 특히 추천해요. 하나만 있어도 ' + (food ? '매일 찾게 돼요.' : '매일 쓰게 돼요.')) : (a + '에게 특히 추천해요. 저장해 두고 필요할 때 하나쯤 챙겨 보세요.') };
       if(style === 'compare') return { sub: a + '에게 딱 맞는 선택', line: short ? ('정리하면 ' + a + '에게 딱 맞는 선택이에요.') : ('정리하면 ' + a + '에게 ' + josa(n, '이/가') + ' 딱 맞는 선택이에요. 무리해서 비싼 걸 고를 필요 없어요.') };
       return { sub: '이 가격 마지막 안내', line: short ? '오늘 지나면 이 가격은 없어요. 고민될수록 먼저 챙기세요.' : '오늘 지나면 이 가격은 다시 없어요. 재고가 떨어지면 끝이니까 고민될수록 먼저 챙기세요.' };
     }
@@ -1541,8 +1812,8 @@
         return { sub: s + ' · 오늘까지', line: '지금 ' + s + '에 만나볼 수 있어요. 이 가격 오늘까지예요!' };
       }
       if(p.hasO){
-        if(style === 'honest') return { sub: '가격 ' + o, line: '가격은 ' + o + '이에요. 써 보고 납득할 만한 가격이었어요.' };
-        if(style === 'tip') return { sub: '가격 ' + o, line: '가격은 ' + o + '이에요. 한 번 써 볼 만한 구성이에요.' };
+        if(style === 'honest') return { sub: '가격 ' + o, line: '가격은 ' + o + '. ' + (food ? '먹어 보고 납득할 만한 가격이었어요.' : '써 보고 납득할 만한 가격이었어요.') };
+        if(style === 'tip') return { sub: '가격 ' + o, line: '가격은 ' + o + '. ' + (food ? '한 번 먹어 볼 만한 구성이에요.' : '한 번 써 볼 만한 구성이에요.') };
         if(style === 'compare') return { sub: '가격 ' + o, line: '가격은 ' + o + '이에요. 같은 가격대 다른 제품이랑 비교해 보세요.' };
         return { sub: '가격 ' + o, line: '가격은 ' + o + '. 할인 혜택은 아래 설명란에서 확인하세요!' };
       }
@@ -1554,12 +1825,12 @@
 
     function ctaScene(long){
       if(long){
-        if(style === 'honest') return { sub: '한 번 써 보세요', line: aJ + ' 고민되면 한 번 써 보세요. 저는 만족했어요. 아래에서 확인하세요!' };
+        if(style === 'honest') return { sub: food ? '한 번 먹어 보세요' : '한 번 써 보세요', line: aJ + ' 고민되면 한 번 ' + (food ? '먹어 보세요.' : '써 보세요.') + ' 저는 만족했어요. 아래에서 확인하세요!' };
         if(style === 'tip') return { sub: '저장해 두고 챙겨 보세요', line: aJ + ' 저장해 두고 하나쯤 챙겨 보세요. 자세한 정보는 아래 설명란에 정리해 뒀어요!' };
         if(style === 'compare') return { sub: '답은 정해져 있어요', line: '정리하면 ' + a + '에게는 ' + josa(n, '이/가') + ' 답이에요. 아래에서 직접 비교해 보세요!' };
         return { sub: '오늘 놓치면 끝이에요', line: '오늘 지나면 이 가격 없어요. 재고 떨어지면 끝나요. 지금 바로 아래에서 확인하세요!' };
       }
-      if(style === 'honest') return { sub: '고민되면 한 번 써 보세요', line: '고민되면 한 번 써 보세요. 후회 없을 거예요. 아래에서 확인하세요!' };
+      if(style === 'honest') return { sub: food ? '고민되면 한 번 먹어 보세요' : '고민되면 한 번 써 보세요', line: '고민되면 한 번 ' + (food ? '먹어 보세요.' : '써 보세요.') + ' 후회 없을 거예요. 아래에서 확인하세요!' };
       if(style === 'tip') return { sub: '설명란에 정리해 뒀어요', line: '자세한 정보는 아래 설명란에 정리해 뒀어요. 지금 확인해 보세요!' };
       if(style === 'compare') return { sub: '직접 비교해 보세요', line: '제 기준엔 ' + josa(n, '이/가') + ' 답이에요. 아래에서 직접 비교해 보세요!' };
       return { sub: '지금 바로 확인하세요', line: '재고 없어지면 끝나요. 아래에서 지금 바로 확인하세요!' };
@@ -1652,6 +1923,7 @@
   /* ========== 설명란 · 해시태그 ========== */
   function buildDescription(inp){
     var p = priceInfo(inp);
+    var foodDesc = inp.kind === 'food';
     var lines = [];
     lines.push(inp.audience + '에게 추천하는 ' + (spokenNameOf(inp) || inp.name));
     (inp.benefits || []).forEach(function(b){ lines.push('✔ ' + b); });
@@ -1663,8 +1935,8 @@
       lines.push('가격: ' + p.origText);
     }
     var styleLine = {
-      honest: '직접 써 보고 느낀 점만 솔직하게 담았어요.',
-      tip: '일상에 바로 써먹는 꿀팁으로 정리했어요.',
+      honest: foodDesc ? '직접 먹어 보고 느낀 점만 솔직하게 담았어요.' : '직접 써 보고 느낀 점만 솔직하게 담았어요.',
+      tip: foodDesc ? '한 끼·간식에 바로 써먹는 꿀팁으로 정리했어요.' : '일상에 바로 써먹는 꿀팁으로 정리했어요.',
       compare: '다른 제품과 비교해 고른 이유를 담았어요.',
       flash: '오늘까지 진행되는 특가 소식이에요.'
     }[inp.style];
@@ -1758,7 +2030,11 @@
       audience: rawAud || '이런 게 필요한 분',
       audienceRaw: rawAud,
       length: lenEl ? Number(lenEl.value) : 30,
-      style: styleEl ? styleEl.value : 'honest'
+      style: styleEl ? styleEl.value : 'honest',
+      kindMode: kindMode,
+      category: formHint.category || '',
+      catLabel: formHint.catLabel || '',
+      mall: formHint.mall || ''
     };
   }
 
@@ -1777,6 +2053,7 @@
     if(styleRadio) styleRadio.checked = true;
     updatePricePreview();
     syncChips();
+    updateKindHint();
     clearErrors();
   }
 
@@ -1823,6 +2100,43 @@
     syncChips();
   }
 
+  /* ========== 물건 종류 칩(자동 구분 · 쓰는 물건 · 먹는 음식) ========== */
+  function setKindMode(mode){
+    kindMode = (mode === 'food' || mode === 'item') ? mode : 'auto';
+    var chips = document.querySelectorAll('#kindChips .kind-chip');
+    for(var i = 0; i < chips.length; i++){
+      var on = chips[i].getAttribute('data-kind') === kindMode;
+      chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      chips[i].setAttribute('aria-checked', on ? 'true' : 'false');
+    }
+    updateKindHint();
+  }
+  function currentKindInput(){
+    var benefits = [el('benefit1').value.trim(), el('benefit2').value.trim(), el('benefit3').value.trim()].filter(function(v){ return v.length > 0; });
+    return { name: el('productName').value.trim(), benefits: benefits, category: formHint.category || '', catLabel: formHint.catLabel || '', mall: formHint.mall || '' };
+  }
+  function updateKindHint(){
+    var box = el('kindHint'); if(!box) return;
+    var cur = currentKindInput();
+    var det = detectProductKindDetail(cur);
+    var kindLabel = det.kind === 'food' ? '🍽️ 먹는 음식' : '🛍️ 쓰는 물건';
+    if(kindMode === 'food' || kindMode === 'item'){
+      var sel = kindMode === 'food' ? '먹는 음식' : '쓰는 물건';
+      box.className = 'price-preview active';
+      box.textContent = '직접 선택: ' + (kindMode === 'food' ? '🍽️ 먹는 음식' : '🛍️ 쓰는 물건') + ' 대사로 만들어요.';
+      return;
+    }
+    if(!cur.name && !cur.benefits.length){
+      box.className = 'price-preview muted';
+      box.textContent = '상품명과 장점을 보고 쓰는 물건인지 먹는 음식인지 자동으로 구분해 대사를 맞춰요.';
+      return;
+    }
+    var hits = det.kind === 'food' ? det.foodHits : det.itemHits;
+    var why = hits.length ? (' — ' + hits.slice(0, 3).join(', ') + ' 낱말 기준') : '';
+    box.className = 'price-preview active';
+    box.textContent = '자동 구분: ' + kindLabel + why + '. 틀리면 위 칩을 눌러 바꿀 수 있어요.';
+  }
+
   /* ========== 오류 표시 ========== */
   function clearErrors(){
     var box = el('formError');
@@ -1848,6 +2162,9 @@
 
   /* ========== 예시 채우기 ========== */
   function fillExample(){
+    formHint = { category: '', catLabel: '', mall: '' };
+    kindMode = 'auto';
+    setKindMode('auto');
     fillForm({
       name: EXAMPLE.name,
       orig: EXAMPLE.orig,
@@ -1873,6 +2190,8 @@
       return;
     }
     inp.spokenName = toSpokenText(toSpokenProductName(inp.name)) || inp.name;
+    inp.kindDetail = detectProductKindDetail(inp);
+    inp.kind = resolveProductKind(inp);
     state.input = inp;
     state.hooks = hookCandidates(inp);
     state.selectedHook = 0;
@@ -1915,7 +2234,7 @@
 
   function renderResult(){
     var inp = state.input;
-    el('resultBadge').textContent = inp.length + '초 · ' + STYLES[inp.style].label;
+    el('resultBadge').textContent = inp.length + '초 · ' + STYLES[inp.style].label + ' · ' + (inp.kind === 'food' ? '🍽️ 먹는 음식' : '🛍️ 쓰는 물건');
     var nm = spokenNameOf(inp) || inp.name;
     el('resultName').textContent = nm;
     el('resultName').title = inp.name;
@@ -2929,6 +3248,7 @@
 
   function genericBenefitFromName(name, category){
     var s = String(name || '') + ' ' + String(category || '');
+    if(detectProductKind(s) === 'food') return '간편하게 즐기기 좋은 맛있는 먹거리';
     if(/청소기|청소/.test(s)) return '일상 청소를 간편하게 도와주는 제품';
     if(/가습기|공기청정/.test(s)) return '쾌적한 공기를 위한 생활 가전';
     if(/건조대|빨래/.test(s)) return '빨래를 넉넉하게 말리는 구조';
@@ -3081,6 +3401,12 @@
     var cur = readForm();
     var pObj = priceInfo({ orig: info.orig ? String(info.orig) : '', sale: info.price ? String(info.price) : '' });
     var benefits = (info.benefits && info.benefits.length) ? info.benefits.slice(0, 3) : [genericBenefitFromName(info.name, info.category)];
+    // 상품 찾기·링크에서 읽은 분류(쇼핑몰·카테고리)를 물건 종류 자동 구분에 반영한다
+    formHint = {
+      category: info.category || '',
+      catLabel: info.catLabel || '',
+      mall: info.mallLabel || ''
+    };
     fillForm({
       name: info.name,
       orig: info.orig ? String(info.orig) : '',
@@ -3539,10 +3865,10 @@
     var cat = cats[ci] || cats[0];
     var mallLabel = FINDER_MALL_LABEL[mall] || mall;
     if(!forceCategory && kw && info.searchUrl){
-      return { mall: mall, url: info.searchUrl(kw), parse: info.searchParse, label: mallLabel + ' · 키워드 ‘' + kw + '’ 검색', kw: kw };
+      return { mall: mall, url: info.searchUrl(kw), parse: info.searchParse, label: mallLabel + ' · 키워드 ‘' + kw + '’ 검색', kw: kw, mallLabel: mallLabel, catLabel: '' };
     }
     if(!cat) return null;
-    return { mall: mall, url: cat.url, parse: cat.parse, label: mallLabel + ' · ' + cat.label, kw: '' };
+    return { mall: mall, url: cat.url, parse: cat.parse, label: mallLabel + ' · ' + cat.label, kw: '', mallLabel: mallLabel, catLabel: cat.label };
   }
 
   /* ----- 목록 페이지 읽기 ----- */
@@ -4446,7 +4772,9 @@
       benefits: (info.benefits && info.benefits.length) ? info.benefits.slice() : [],
       audience: info.audience || '',
       category: info.category || '',
-      images: (info.images && info.images.length) ? info.images.slice() : (s.images ? s.images.slice() : [])
+      images: (info.images && info.images.length) ? info.images.slice() : (s.images ? s.images.slice() : []),
+      catLabel: info.catLabel || s.catLabel || '',
+      mallLabel: info.mallLabel || s.mallLabel || ''
     };
     if(s.price && (!info.price || info.price !== s.price)){
       out.price = s.price;
@@ -4463,7 +4791,7 @@
   /* 목록에서 이미 읽은 상품명·가격으로 대본 만들기(상세 페이지를 못 읽었을 때의 안전장치) */
   function finderSeedInfo(item){
     var name = clampText(cleanTitle(item.title), 40);
-    var info = { name: name, price: item.price || 0, orig: item.orig || 0, benefits: [], audience: '', category: '', images: item.image ? [item.image] : [] };
+    var info = { name: name, price: item.price || 0, orig: item.orig || 0, benefits: [], audience: '', category: item.category || '', catLabel: item.catLabel || '', mallLabel: item.mallLabel || '', images: item.image ? [item.image] : [] };
     if(info.orig && info.price && info.orig <= info.price) info.orig = 0;
     var pObj = priceInfo({ orig: info.orig ? String(info.orig) : '', sale: info.price ? String(info.price) : '' });
     info.benefits = deriveBenefits(name, name, name, pObj);
@@ -4536,6 +4864,10 @@
             finderState.ctrl = null;
             finderSetBusy(false);
             finderState.items = r.items;
+            for(var ii = 0; ii < r.items.length; ii++){
+              r.items[ii].mallLabel = req.mallLabel || '';
+              r.items[ii].catLabel = req.catLabel || '';
+            }
             finderState.shown = Math.min(FINDER_PAGE_SIZE, r.items.length);
             finderState.meta = req.label;
             finderState.ranked = !req.kw;
@@ -4583,7 +4915,8 @@
 
   var studio = {
     pos: 'bottom', theme: 'dark', badge: true, bgm: 'none', recMode: 'full',
-    audioBuffer: null, audioName: ''
+    audioBuffer: null, audioName: '',
+    voiceBuffer: null, voiceName: '', voiceSource: ''
   };
   var media = { items: [], sceneAssign: {}, nextId: 1 };
   var preview = { playing: false, t: 0, raf: 0, last: 0 };
@@ -4594,8 +4927,8 @@
   var ttsVoice = null;
 
   var audio = {
-    ctx: null, master: null, synthGain: null, fileGain: null, dest: null, monitor: null,
-    noiseBuf: null, timer: null, active: false, t0: 0, offset: 0, slot: 0, step: 0.125, nextSlotTime: 0, kind: 'upbeat', src: null
+    ctx: null, master: null, synthGain: null, fileGain: null, voiceGain: null, dest: null, monitor: null,
+    noiseBuf: null, timer: null, active: false, t0: 0, offset: 0, slot: 0, step: 0.125, nextSlotTime: 0, kind: 'upbeat', src: null, voiceSrc: null
   };
 
   function font(weight, size){ return String(weight) + ' ' + Math.round(size) + 'px ' + FONT_STACK; }
@@ -4928,8 +5261,10 @@
       audio.master = ctx.createGain(); audio.master.gain.value = 0.9;
       audio.synthGain = ctx.createGain(); audio.synthGain.gain.value = 0.5;
       audio.fileGain = ctx.createGain(); audio.fileGain.gain.value = 0.9;
+      audio.voiceGain = ctx.createGain(); audio.voiceGain.gain.value = 1.25;
       audio.synthGain.connect(audio.master);
       audio.fileGain.connect(audio.master);
+      audio.voiceGain.connect(audio.master);
       if(ctx.createMediaStreamDestination){
         audio.dest = ctx.createMediaStreamDestination();
         audio.master.connect(audio.dest);
@@ -5076,7 +5411,32 @@
   function stopBgmPlayback(){
     if(audio.timer){ clearInterval(audio.timer); audio.timer = null; }
     if(audio.src){ try{ audio.src.stop(); }catch(e){} audio.src = null; }
+    stopVoiceBuffer();
     audio.active = false;
+  }
+  // 내 목소리 녹음·음성 파일을 배경음악과 같은 줄에 태운다 (미리보기·녹화 영상 파일에 함께 나감)
+  function startVoiceBuffer(offsetSec, rate){
+    stopVoiceBuffer();
+    if(!studio.voiceBuffer) return false;
+    var ctx = ensureAudio(); if(!ctx) return false;
+    try{
+      if(ctx.state === 'suspended') ctx.resume();
+      var src = ctx.createBufferSource();
+      src.buffer = studio.voiceBuffer;
+      src.loop = false;
+      if(src.playbackRate){ try{ src.playbackRate.value = studioClamp(Number(rate) || 1, 0.5, 3); }catch(e){} }
+      src.connect(audio.voiceGain);
+      var off = Math.max(0, Number(offsetSec) || 0);
+      if(off < studio.voiceBuffer.duration - 0.02){
+        src.start(ctx.currentTime + 0.04, off);
+        audio.voiceSrc = src;
+        return true;
+      }
+    }catch(e){ audio.voiceSrc = null; }
+    return false;
+  }
+  function stopVoiceBuffer(){
+    if(audio.voiceSrc){ try{ audio.voiceSrc.stop(); }catch(e){} audio.voiceSrc = null; }
   }
   function handleAudioFile(file){
     if(!file) return;
@@ -5141,7 +5501,7 @@
   }
   // 토스한 문장을 쉼표·마침표 단위로 나눠 호흡을 준다
   function splitSpeechChunks(text){
-    var s = toSpokenText(text);
+    var s = toSpeechText(text);
     if(!s) return [];
     var out = [];
     var sentences = s.match(/[^.!?]+[.!?]*/g) || [s];
@@ -5206,6 +5566,182 @@
     speakNext();
   }
 
+  /* ----- 재생과 함께 읽어 주는 장면 음성 (speechSynthesis) ----- */
+  var speechBusy = false;
+  var lastSpeechInfo = { text: '', scene: -1, mode: '' };
+  var previewVoice = { on: true, idx: -1, mode: '' };
+  var videoVoice = { on: true, idx: -1, inFile: false };
+
+  function speechSupported(){
+    return ('speechSynthesis' in window) && typeof SpeechSynthesisUtterance !== 'undefined';
+  }
+  function cancelSpeech(){
+    speechBusy = false;
+    try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
+  }
+  // 대사 한 줄을 한국어 음성으로 읽는다 (금액·할인율은 toSpeechText로 한국어 읽기 변환)
+  function speakAloud(text, rate, meta){
+    if(!speechSupported()) return false;
+    var clean = toSpeechText(text);
+    if(!clean) return false;
+    try{ window.speechSynthesis.cancel(); }catch(e){}
+    try{
+      if(ttsVoice == null) ttsVoice = pickKoreanVoice();
+      var u = new SpeechSynthesisUtterance(clean);
+      u.lang = 'ko-KR';
+      u.rate = studioClamp(Number(rate) || 1.04, 0.8, 2.0);
+      u.pitch = 1;
+      if(ttsVoice){ try{ u.voice = ttsVoice; }catch(e){} }
+      u.onend = function(){ speechBusy = false; };
+      u.onerror = function(){ speechBusy = false; };
+      speechBusy = true;
+      lastSpeechInfo = { text: clean, scene: meta && meta.scene != null ? meta.scene : -1, mode: meta && meta.mode ? meta.mode : '' };
+      window.speechSynthesis.speak(u);
+      return true;
+    }catch(e){ speechBusy = false; return false; }
+  }
+  // 장면 길이에 맞춰 말하는 속도를 조금 조절한다 (너무 길면 빨리, 짧으면 천천히)
+  function speechRateForScene(idx, factor){
+    var sc = state.scenes && state.scenes[idx];
+    if(!sc) return 1.04;
+    var dur = Math.max(1, (sc.end - sc.start) / (factor || 1));
+    var text = toSpeechText(sc.line || sc.sub || '');
+    // 한국어 말하기 평균을 초당 약 5.2자로 어림잡는다
+    var need = (text.length / 5.2) / dur;
+    return studioClamp(need, 0.92, 1.75);
+  }
+  function speakScene(idx, mode, factor){
+    if(!state.scenes || !state.scenes[idx]) return false;
+    var sc = state.scenes[idx];
+    return speakAloud(sc.line || sc.sub || '', speechRateForScene(idx, factor), { scene: idx, mode: mode || '' });
+  }
+  function updateVoiceToggleUI(){
+    var b = el('voiceToggle');
+    if(b){
+      b.setAttribute('aria-pressed', previewVoice.on ? 'true' : 'false');
+      b.textContent = previewVoice.on ? '🗣️ 장면 대사 음성 켜짐' : '🔇 장면 대사 음성 꺼짐';
+    }
+    var vb = el('videoVoiceToggle');
+    if(vb){
+      var on = !videoVoice.inFile && videoVoice.on;
+      vb.setAttribute('aria-pressed', on ? 'true' : 'false');
+      vb.textContent = videoVoice.inFile ? '🎙️ 영상에 목소리가 파일 안에 들어 있어요' : (videoVoice.on ? '🔊 결과 영상 재생할 때 대사 음성 읽기 (켜짐)' : '🔇 결과 영상 재생할 때 대사 음성 끄기');
+      vb.disabled = false;
+    }
+  }
+
+  /* ----- 내 목소리 녹음 · 음성 파일 (영상 파일에 배경음악과 함께 합치기) ----- */
+  var voiceRec = { active: false, recorder: null, stream: null, chunks: [], timer: 0, t0: 0, max: 0, mime: '' };
+
+  function updateVoiceUI(){
+    var box = el('voiceStatus'); if(!box) return;
+    var has = !!studio.voiceBuffer;
+    var dur = has ? Math.round(studio.voiceBuffer.duration * 10) / 10 : 0;
+    if(has){
+      var who = studio.voiceSource === 'mic' ? '🎙️ 내 목소리 녹음' : ('🗣️ 음성 파일: ' + (studio.voiceName || '내 목소리'));
+      box.textContent = '영상에 들어갈 목소리: ' + who + ' (' + dur + '초) — 「영상 만들기」를 누르면 배경음악과 함께 영상 파일 안에 합쳐져요.';
+      box.className = 'link-status ok';
+    } else {
+      box.textContent = '영상에 들어갈 목소리: 없음 — 재생할 때만 브라우저 음성으로 읽고, 영상 파일에는 배경음악만 들어가요.';
+      box.className = 'link-status info';
+    }
+    var stopBtn = el('voiceRecStopBtn'); if(stopBtn) stopBtn.classList.toggle('hidden', !voiceRec.active);
+    var clearBtn = el('voiceClearBtn'); if(clearBtn) clearBtn.classList.toggle('hidden', !has);
+    var recBtn = el('voiceRecBtn');
+    if(recBtn){ recBtn.disabled = voiceRec.active; recBtn.textContent = voiceRec.active ? '🎙️ 녹음 중…' : '🎙️ 내 목소리 녹음하기 (대사 읽기)'; }
+    var badge = el('voiceInFileBadge');
+    if(badge) badge.textContent = has ? '영상 파일에 합쳐짐 ✓' : '영상 파일 합치기';
+  }
+  function decodeVoiceArrayBuffer(buf, name, source){
+    var ctx = ensureAudio();
+    if(!ctx){ toast('이 브라우저는 음성 합성을 지원하지 않아요'); return; }
+    try{ if(ctx.state === 'suspended') ctx.resume(); }catch(e){}
+    var settled = false;
+    function ok(decoded){
+      if(settled) return; settled = true;
+      studio.voiceBuffer = decoded;
+      studio.voiceName = name || '';
+      studio.voiceSource = source || 'file';
+      updateVoiceUI();
+      toast(source === 'mic' ? '내 목소리를 녹음했어요. 영상 만들기를 누르면 영상 파일에 함께 들어가요' : '음성 파일을 넣었어요. 영상 만들기를 누르면 배경음악과 함께 들어가요');
+    }
+    function err(){ if(settled) return; settled = true; toast('이 음성은 읽지 못했어요. 다른 파일(.mp3/.m4a/.wav)을 골라 주세요'); }
+    try{ ctx.decodeAudioData(buf.slice(0), ok, err); }catch(e){ err(); }
+  }
+  function startVoiceRecording(){
+    if(voiceRec.active) return;
+    if(!state.generated || !state.scenes.length){ toast('먼저 대본을 만들어 주세요'); return; }
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined'){
+      toast('이 브라우저는 마이크 녹음을 지원하지 않아요. 대신 「음성 파일 넣기」를 이용해 주세요'); return;
+    }
+    stopPreviewInternal(); stopTts(); cancelSpeech(); stopVoiceBuffer();
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
+      var mime = '';
+      try{
+        if(MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) mime = 'audio/webm;codecs=opus';
+        else if(MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/mp4')) mime = 'audio/mp4';
+      }catch(e){ mime = ''; }
+      var mr = null;
+      try{ mr = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); }catch(e){ try{ mr = new MediaRecorder(stream); }catch(e2){ mr = null; } }
+      if(!mr){ try{ stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e3){} toast('마이크 녹음을 시작하지 못했어요'); return; }
+      voiceRec.active = true; voiceRec.stream = stream; voiceRec.recorder = mr; voiceRec.chunks = []; voiceRec.mime = mime;
+      voiceRec.t0 = performance.now(); voiceRec.max = Math.max(5, Math.min(90, totalDuration()));
+      mr.ondataavailable = function(e){ if(e.data && e.data.size) voiceRec.chunks.push(e.data); };
+      mr.onerror = function(){ stopVoiceRecording(true); };
+      mr.onstop = function(){
+        var recMime = mr.mimeType || mime || 'audio/webm';
+        var chunks = voiceRec.chunks.slice();
+        voiceRec.chunks = [];
+        if(voiceRec.cancelFlag){ voiceRec.cancelFlag = false; toast('목소리 녹음을 취소했어요'); return; }
+        var blob = null;
+        try{ blob = new Blob(chunks, { type: recMime.split(';')[0] || 'audio/webm' }); }catch(e){ blob = null; }
+        if(!blob || !blob.size){ toast('녹음된 소리가 없어요. 다시 녹음해 주세요'); return; }
+        var reader = new FileReader();
+        reader.onload = function(){ decodeVoiceArrayBuffer(reader.result, '내 목소리 녹음', 'mic'); };
+        reader.onerror = function(){ toast('녹음한 소리를 읽지 못했어요'); };
+        reader.readAsArrayBuffer(blob);
+      };
+      try{ mr.start(200); }catch(e){ voiceRec.active = false; toast('마이크 녹음을 시작하지 못했어요'); return; }
+      updateVoiceUI();
+      voiceRec.timer = setInterval(function(){
+        if(!voiceRec.active) return;
+        var el2 = (performance.now() - voiceRec.t0) / 1000;
+        var box = el('voiceStatus');
+        if(box) box.textContent = '🎙️ 내 목소리 녹음 중… ' + el2.toFixed(1) + '초 / ' + Math.round(voiceRec.max) + '초 — 화면의 장면 대사를 또박또박 읽어 주세요.';
+        if(el2 >= voiceRec.max) stopVoiceRecording(false);
+      }, 200);
+    }, function(){
+      toast('마이크 권한을 허락해야 내 목소리를 녹음할 수 있어요. 또는 「음성 파일 넣기」를 이용해 주세요');
+    });
+  }
+  function stopVoiceRecording(cancel){
+    if(!voiceRec.active && !voiceRec.recorder) return;
+    if(voiceRec.timer){ try{ clearInterval(voiceRec.timer); }catch(e){} voiceRec.timer = 0; }
+    voiceRec.active = false;
+    voiceRec.cancelFlag = !!cancel;
+    var mr = voiceRec.recorder; voiceRec.recorder = null;
+    var stream = voiceRec.stream; voiceRec.stream = null;
+    try{ if(mr && mr.state !== 'inactive') mr.stop(); }catch(e){}
+    try{ if(stream) stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
+    updateVoiceUI();
+  }
+  function handleVoiceFile(file){
+    if(!file) return;
+    var ctx = ensureAudio();
+    if(!ctx){ toast('이 브라우저는 음성 합성을 지원하지 않아요'); return; }
+    try{ if(ctx.state === 'suspended') ctx.resume(); }catch(e){}
+    var reader = new FileReader();
+    reader.onload = function(){ decodeVoiceArrayBuffer(reader.result, String(file.name || '음성 파일').slice(0, 40), 'file'); };
+    reader.onerror = function(){ toast('음성 파일을 읽지 못했어요'); };
+    try{ reader.readAsArrayBuffer(file); }catch(e){ toast('음성 파일을 읽지 못했어요'); }
+  }
+  function clearVoiceBuffer(){
+    stopVoiceBuffer();
+    studio.voiceBuffer = null; studio.voiceName = ''; studio.voiceSource = '';
+    updateVoiceUI();
+    toast('넣은 목소리를 뺐어요');
+  }
+
   /* ----- 미리보기 ----- */
   function totalDuration(){
     if(!state.scenes || !state.scenes.length) return 0;
@@ -5248,6 +5784,8 @@
   function clearVideoResult(){
     var res = el('videoResult'); if(res) res.classList.add('hidden');
     var ve = el('resultVideo');
+    cancelSpeech();
+    videoVoice.idx = -1;
     if(ve){ try{ ve.pause(); ve.removeAttribute('src'); ve.load(); }catch(e){} }
     if(rec.resultUrl){ try{ URL.revokeObjectURL(rec.resultUrl); }catch(e){} rec.resultUrl = ''; }
     rec.resultBlob = null;
@@ -5261,6 +5799,8 @@
     var sb = el('studioBadge'); if(sb) sb.textContent = state.scenes.length + '장면 · 9:16';
     updateBadgeUI();
     updateAudioUI();
+    updateVoiceUI();
+    updateVoiceToggleUI();
     renderPreviewControls();
     renderMediaList();
     renderSceneAssign();
@@ -5310,8 +5850,27 @@
   function stopPreviewInternal(){
     preview.playing = false;
     if(preview.raf){ try{ cancelAnimationFrame(preview.raf); }catch(e){} preview.raf = 0; }
+    cancelSpeech();
+    previewVoice.idx = -1;
+    previewVoice.mode = '';
     stopBgmPlayback();
     pauseAllVideos();
+  }
+  function restartPreviewVoice(){
+    previewVoice.idx = -1;
+    if(!preview.playing) return;
+    if(!previewVoice.on){ cancelSpeech(); stopVoiceBuffer(); previewVoice.mode = ''; return; }
+    if(studio.voiceBuffer){ previewVoice.mode = 'buffer'; startVoiceBuffer(preview.t, 1); return; }
+    previewVoice.mode = 'tts';
+    syncPreviewVoice();
+  }
+  function syncPreviewVoice(){
+    if(!preview.playing || !previewVoice.on) return;
+    if(previewVoice.mode === 'buffer') return;
+    var idx = sceneIndexAt(preview.t);
+    if(idx === previewVoice.idx) return;
+    previewVoice.idx = idx;
+    speakScene(idx, 'preview', 1);
   }
   function previewTick(now){
     if(!preview.playing) return;
@@ -5323,13 +5882,16 @@
     if(preview.t >= total){
       preview.t = total;
       preview.playing = false; preview.raf = 0;
+      cancelSpeech();
       stopBgmPlayback(); pauseAllVideos();
+      previewVoice.idx = -1; previewVoice.mode = '';
       drawFrame(total - 0.001, false);
       updatePreviewUI();
       return;
     }
     drawFrame(preview.t, true);
     updatePreviewUI();
+    syncPreviewVoice();
     preview.raf = requestAnimationFrame(previewTick);
   }
   function previewPlay(){
@@ -5340,6 +5902,7 @@
     preview.playing = true;
     preview.last = performance.now();
     startBgmPlayback(preview.t);
+    restartPreviewVoice();
     updatePreviewUI();
     preview.raf = requestAnimationFrame(previewTick);
   }
@@ -5590,6 +6153,8 @@
     var scale = total / dur;
     rec.chunks = []; rec.finalized = false; rec.cancelled = false;
     rec.duration = dur; rec.scale = scale; rec.quick = quick; rec.requestedMime = mime;
+    rec.voiceInFile = !!studio.voiceBuffer;
+    rec.voiceLabel = studio.voiceBuffer ? (studio.voiceSource === 'mic' ? '내 목소리 녹음' : ('음성 파일 ' + (studio.voiceName || '내 목소리'))) : '';
     drawFrame(0, false);
     var stream = null;
     try{ stream = studioCanvas.captureStream(30); }catch(e){ stream = null; }
@@ -5636,6 +6201,8 @@
       return;
     }
     startBgmPlayback(0);
+    // 내 목소리 녹음·음성 파일이 있으면 배경음악과 함께 녹화 스트림에 섞는다 (빠른 확인은 같은 비율로 빠르게)
+    if(rec.voiceInFile && studio.voiceBuffer) startVoiceBuffer(0, quick ? Math.min(2.5, scale) : 1);
     function tick(){
       if(!rec.active) return;
       var elReal = (performance.now() - rec.t0) / 1000;
@@ -5722,11 +6289,59 @@
     if(meta){
       var mb = blob.size / 1048576;
       var sizeTxt = mb >= 1 ? mb.toFixed(1) + 'MB' : Math.max(1, Math.round(blob.size / 1024)) + 'KB';
-      meta.textContent = '형식 ' + rec.resultExt.toUpperCase() + ' · 파일 크기 ' + sizeTxt + ' · 화면 720×1280 (9:16) · 30프레임 · 파일 이름 ' + fname + ' — 「쇼츠 영상 저장하기」를 누르면 폰 다운로드 폴더에 저장돼요.';
+      var voiceTxt = rec.voiceInFile
+        ? (' · 🎙️ 파일 안 목소리: 포함됨 (' + (rec.voiceLabel || '내 목소리') + ' + 배경음악)')
+        : (' · 🔇 파일 안 목소리: 없음 (배경음악만 저장 — 화면 재생할 때만 브라우저 음성으로 대사를 읽어요)');
+      meta.textContent = '형식 ' + rec.resultExt.toUpperCase() + ' · 파일 크기 ' + sizeTxt + ' · 화면 720×1280 (9:16) · 30프레임 · 파일 이름 ' + fname + voiceTxt + ' — 「쇼츠 영상 저장하기」를 누르면 폰 다운로드 폴더에 저장돼요.';
+    }
+    videoVoice.inFile = !!rec.voiceInFile;
+    videoVoice.idx = -1;
+    updateVoiceToggleUI();
+    var vnote = el('videoVoiceNote');
+    if(vnote){
+      vnote.textContent = rec.voiceInFile
+        ? ('🗣️ 이 영상 파일에는 목소리가 들어 있어요 — ' + (rec.voiceLabel || '내 목소리') + '가 배경음악과 함께 저장됐어요. 재생하면 파일 안의 목소리가 그대로 나와요.')
+        : '🗣️ 이 영상 파일에는 목소리가 들어 있지 않아요 — 배경음악만 저장됐어요. 아래에서 재생하면 화면이 대사를 한국어 음성으로 함께 읽어 줘요. (파일에 목소리를 넣으려면 「내 목소리 녹음하기」 또는 「음성 파일 넣기」를 켜고 다시 만들어 주세요)'; 
     }
     if(statusBox) statusBox.classList.add('hidden');
     var res = el('videoResult'); if(res) res.classList.remove('hidden');
     toast('쇼츠 영상이 완성됐어요! 결과 영상을 재생해 보세요');
+  }
+
+  /* ----- 완성된 <video> 재생과 대사 음성 맞춤 ----- */
+  function resultVideoFactor(){
+    var total = totalDuration();
+    var vd = 0;
+    var v = el('resultVideo');
+    if(v && isFinite(v.duration) && v.duration > 0) vd = v.duration;
+    if(!vd) vd = rec.duration || total;
+    return (total > 0 && vd > 0 && Math.abs(vd - total) > 0.25) ? (total / vd) : 1;
+  }
+  function syncVideoVoice(force){
+    var v = el('resultVideo'); if(!v) return;
+    if(!state.generated || !state.scenes.length) return;
+    if(videoVoice.inFile || !videoVoice.on) return;
+    if(v.paused || v.ended) return;
+    var factor = resultVideoFactor();
+    var srcT = (Number(v.currentTime) || 0) * factor;
+    var idx = sceneIndexAt(srcT);
+    if(!force && idx === videoVoice.idx) return;
+    videoVoice.idx = idx;
+    speakScene(idx, 'video', factor);
+  }
+  function stopVideoVoice(){
+    videoVoice.idx = -1;
+    cancelSpeech();
+  }
+  function bindResultVideoVoice(){
+    var v = el('resultVideo'); if(!v) return;
+    // play·playing·seeked가 잇달아 올 수 있어서 장면 번호가 바뀔 때만 한 번 읽는다
+    v.addEventListener('play', function(){ videoVoice.idx = -1; syncVideoVoice(false); });
+    v.addEventListener('timeupdate', function(){ syncVideoVoice(false); });
+    v.addEventListener('seeking', function(){ videoVoice.idx = -1; });
+    v.addEventListener('seeked', function(){ if(!v.paused && !v.ended) syncVideoVoice(false); });
+    v.addEventListener('pause', stopVideoVoice);
+    v.addEventListener('ended', stopVideoVoice);
   }
 
   /* ========== 처음 시작 ========== */
@@ -5858,6 +6473,17 @@
       toggleChip(btn.getAttribute('data-value'));
     });
 
+    // 물건 종류 칩(자동 구분 / 쓰는 물건 / 먹는 음식)
+    el('kindChips').addEventListener('click', function(e){
+      var btn = e.target && e.target.closest ? e.target.closest('button.kind-chip') : null;
+      if(!btn) return;
+      setKindMode(btn.getAttribute('data-kind'));
+    });
+    ['productName', 'benefit1', 'benefit2', 'benefit3'].forEach(function(id){
+      var f = el(id);
+      if(f) f.addEventListener('input', updateKindHint);
+    });
+
     // 후킹 후보
     el('hookList').addEventListener('click', function(e){
       var btn = e.target && e.target.closest ? e.target.closest('button.hook-card') : null;
@@ -5976,6 +6602,30 @@
       try{ e.target.value = ''; }catch(err){}
     });
     el('ttsBtn').addEventListener('click', toggleTts);
+    el('voiceToggle').addEventListener('click', function(){
+      previewVoice.on = !previewVoice.on;
+      updateVoiceToggleUI();
+      restartPreviewVoice();
+      toast(previewVoice.on ? '장면 대사 음성을 켰어요' : '장면 대사 음성을 껐어요');
+    });
+    el('voiceRecBtn').addEventListener('click', startVoiceRecording);
+    el('voiceRecStopBtn').addEventListener('click', function(){ stopVoiceRecording(false); });
+    el('voiceFileBtn').addEventListener('click', function(){ try{ el('voiceFileInput').click(); }catch(e){} });
+    el('voiceFileInput').addEventListener('change', function(e){
+      var f = e.target && e.target.files && e.target.files[0];
+      if(f) handleVoiceFile(f);
+      try{ e.target.value = ''; }catch(err){}
+    });
+    el('voiceClearBtn').addEventListener('click', clearVoiceBuffer);
+    el('videoVoiceToggle').addEventListener('click', function(){
+      if(videoVoice.inFile) return;
+      videoVoice.on = !videoVoice.on;
+      if(!videoVoice.on) stopVideoVoice();
+      else syncVideoVoice(true);
+      updateVoiceToggleUI();
+      toast(videoVoice.on ? '결과 영상 대사 음성을 켰어요' : '결과 영상 대사 음성을 껐어요');
+    });
+    bindResultVideoVoice();
     el('previewPlayBtn').addEventListener('click', function(){ if(preview.playing) previewPause(); else previewPlay(); });
     el('previewResetBtn').addEventListener('click', previewReset);
     el('sceneJump').addEventListener('click', function(e){
@@ -5983,7 +6633,10 @@
       if(!btn) return;
       stopTts();
       jumpToScene(Number(btn.getAttribute('data-idx')));
-      if(preview.playing) startBgmPlayback(preview.t);
+      if(preview.playing){
+        startBgmPlayback(preview.t);
+        restartPreviewVoice();
+      }
     });
     Array.prototype.slice.call(document.querySelectorAll('input[name="recMode"]')).forEach(function(r){
       r.addEventListener('change', function(){ if(r.checked) studio.recMode = r.value; });
@@ -5997,6 +6650,9 @@
 
     updatePricePreview();
     syncChips();
+    updateKindHint();
+    updateVoiceUI();
+    updateVoiceToggleUI();
     renderSaved();
   }
 
