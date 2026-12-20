@@ -7143,7 +7143,8 @@
   function computeLip(t, allowPlay, idx){
     var nowSec = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
     var res = computeLipRaw(t, allowPlay, idx);
-    if(lipClock.wall > 0 && res && res.speaking){
+    // 말하는 소리(모음이 열린 음절)가 나는 동안에만 입·손동작 시계가 흐른다 — 쉼표·마침표·무음·정지에서는 멈춤
+    if(lipClock.wall > 0 && res && res.speaking && !res.punc && (res.open || 0) > 0.01){
       var dt = nowSec - lipClock.wall;
       if(dt > 0) lipClock.t += Math.min(0.08, dt);
     }
@@ -7368,7 +7369,8 @@
     var level = speaking ? studioClamp(0.42 + 0.58 * open, 0, 1) : 0;
     var breath = Math.sin(nowSec * 1.9) * 0.85; // 잔잔한 호흡
     var nod = 0, sway = 0;
-    if(speaking){
+    // 쉼표·마침표·무음·멈춤 구간에서는 고개 끄덕·상체 흔들림도 멈춘다
+    if(speaking && !lip.punc && open > 0.02){
       var frac = typeof lip.frac === 'number' ? lip.frac : 0.5;
       var syl = lip.syllable || 0;
       var emph = (syl % 5 === 0) ? 1 : 0.35; // 강조 음절에서 고개 끄덕임이 조금 커진다
