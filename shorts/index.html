@@ -784,6 +784,10 @@
   .ai-order-panel .phone-media-note{color:#3b4463;}
   .ai-order-panel .phone-media-note strong{color:#2a3a9e;}
   .ai-order-all-btn{min-height:44px;padding:8px 14px;border-radius:12px;border:1.5px solid #8fa5ff;background:#fff;font-size:13px;font-weight:900;color:#2a3a9e;white-space:nowrap;}
+  .ai-order-all-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;flex:1 1 auto;min-width:0;max-width:100%;}
+  .ai-order-all-actions .ai-order-all-btn{flex:0 1 auto;min-width:0;max-width:100%;padding:8px 11px;font-size:12.6px;}
+  .ai-order-all-btn.ai-order-share-btn,.ai-order-copy.ai-order-share-btn{background:#3d50c9;border-color:#3d50c9;color:#fff;}
+  .ai-order-all-btn.ai-order-share-btn:active,.ai-order-copy.ai-order-share-btn:active{transform:translateY(1px);}
   .ai-site-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px;}
   .ai-site-card{border:1.5px solid #d5dcff;border-radius:14px;background:#fff;padding:10px 11px;min-width:0;}
   .ai-site-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
@@ -801,6 +805,8 @@
   .ai-order-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;}
   .ai-order-item{border:1.5px solid #d9def7;border-radius:14px;background:#fff;padding:9px 10px;min-width:0;}
   .ai-order-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .ai-order-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1 1 auto;min-width:0;}
+  .ai-order-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;margin-left:auto;max-width:100%;min-width:0;}
   .ai-order-no{font-size:13px;font-weight:900;color:#24307e;}
   .ai-order-time{font-size:11.6px;font-weight:700;color:#6a7394;margin-right:auto;}
   .ai-order-copy{min-height:40px;padding:6px 12px;border-radius:11px;border:1.5px solid #b9c9ff;background:#eef3ff;font-size:12.6px;font-weight:900;color:#24307e;white-space:nowrap;}
@@ -826,7 +832,7 @@
       </div>
     </div>
     <div class="header-badges">
-      <span class="badge-pill version-badge" id="appVersionBadge">버전 12.21 · 모델 성별 목소리</span>
+      <span class="badge-pill version-badge" id="appVersionBadge">버전 12.21 · 폰 앱 공유 추가</span>
       <span class="badge-pill">📴 인터넷 없이도 대본·영상 작동</span>
       <span class="badge-pill">🎬 세로 9:16 영상 저장</span>
       <span class="badge-pill">🔗 링크 완성은 인터넷 필요</span>
@@ -1105,7 +1111,10 @@
     <div class="ai-order-panel" id="aiOrderPanel">
       <div class="phone-media-head">
         <h3>🎬 외부 AI 영상 주문서 <span class="studio-count" id="aiOrderCount">0장면</span></h3>
-        <button type="button" class="ai-order-all-btn" id="aiOrderCopyAllBtn">📋 전체 복사</button>
+        <div class="ai-order-all-actions">
+          <button type="button" class="ai-order-all-btn" id="aiOrderCopyAllBtn">📋 전체 복사</button>
+          <button type="button" class="ai-order-all-btn ai-order-share-btn" id="aiOrderShareAllBtn">📲 전체 폰 앱으로 보내기</button>
+        </div>
       </div>
       <p class="phone-media-note">무료 크레딧을 주는 <strong>외부 AI 영상 사이트</strong>에서 <strong>세로 9:16</strong>을 고르고, 아래 <strong>장면별 문구를 복사해 그대로 붙여넣으면</strong> 한국어 대사와 행동까지 만들어져요. 만든 영상은 내려받아 아래 <strong>「외부 AI 영상 클립 · 상품 사진 넣기」</strong>에 장면 순서대로 넣으면 자막·엔딩 타이틀·배경음악이 자동으로 입혀져요.</p>
       <div class="ai-site-grid" id="aiSiteGrid" role="list" aria-label="무료 크레딧을 주는 외부 AI 영상 사이트"></div>
@@ -3275,12 +3284,19 @@
     data.forEach(function(d, idx){
       var li = document.createElement('li'); li.className = 'ai-order-item';
       var top = document.createElement('div'); top.className = 'ai-order-top';
+      var meta = document.createElement('div'); meta.className = 'ai-order-meta';
       var no = document.createElement('span'); no.className = 'ai-order-no'; no.textContent = '🎬 장면 ' + d.g.no;
       var tm = document.createElement('span'); tm.className = 'ai-order-time'; tm.textContent = d.g.start + '~' + d.g.end + '초 · 약 ' + d.g.dur + '초 · 9:16';
+      meta.appendChild(no); meta.appendChild(tm);
+      var acts = document.createElement('div'); acts.className = 'ai-order-actions';
       var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'ai-order-copy';
       btn.setAttribute('data-order-copy', String(idx)); btn.textContent = '📋 복사';
       btn.setAttribute('aria-label', '장면 ' + d.g.no + ' 제작 문구 복사');
-      top.appendChild(no); top.appendChild(tm); top.appendChild(btn);
+      var sbtn = document.createElement('button'); sbtn.type = 'button'; sbtn.className = 'ai-order-copy ai-order-share-btn';
+      sbtn.setAttribute('data-order-share', String(idx)); sbtn.textContent = '📲 폰 앱으로 보내기';
+      sbtn.setAttribute('aria-label', '장면 ' + d.g.no + ' 주문서를 폰 앱으로 보내기');
+      acts.appendChild(btn); acts.appendChild(sbtn);
+      top.appendChild(meta); top.appendChild(acts);
       li.appendChild(top);
       var pre = document.createElement('div'); pre.className = 'ai-order-text'; pre.id = 'aiOrderText' + idx; pre.textContent = d.text;
       li.appendChild(pre);
@@ -3295,6 +3311,53 @@
   function copyAiOrderAll(){
     if(!state.generated){ toast('먼저 대본을 만들어 주세요'); return; }
     handleCopy(buildAiOrderAll(), '외부 AI 영상 주문서 전체를 복사했어요');
+  }
+  function aiOrderShareTitle(g){
+    var inp = state.input || {};
+    var name = spokenNameOf(inp) || inp.name || '';
+    var title = '쇼츠 영상 주문서';
+    if(name) title += ' · ' + name;
+    if(g) title += ' · 장면 ' + g.no;
+    return title;
+  }
+  function shareAiOrderText(text, title){
+    if(!text){ toast('보낼 주문서가 없어요'); return; }
+    function copyFallback(){
+      copyText(text).then(function(ok){
+        if(ok) toast('공유 창을 열 수 없어 주문서를 복사했어요. 원하시는 AI 앱에 붙여넣으세요!');
+        else toast('공유 창도 복사도 안 돼요. 주문서를 길게 눌러 직접 복사해 주세요');
+      });
+    }
+    if(navigator.share && typeof navigator.share === 'function'){
+      var p;
+      try{ p = navigator.share({ title: title, text: text }); }
+      catch(err){
+        if(err && err.name === 'AbortError') return;
+        copyFallback(); return;
+      }
+      if(p && typeof p.then === 'function'){
+        p.then(function(){
+          toast('공유 창을 열었어요. 원하시는 AI 앱을 골라 보내세요');
+        }, function(err){
+          if(err && err.name === 'AbortError'){ toast('공유를 취소했어요'); return; }
+          copyFallback();
+        });
+        return;
+      }
+      return;
+    }
+    copyFallback();
+  }
+  function shareAiOrderGroup(idx){
+    var data = aiOrderGroupsData();
+    if(!data[idx]){ toast('보낼 장면 문구가 없어요'); return; }
+    shareAiOrderText(data[idx].text, aiOrderShareTitle(data[idx].g));
+  }
+  function shareAiOrderAll(){
+    if(!state.generated){ toast('먼저 대본을 만들어 주세요'); return; }
+    var text = buildAiOrderAll();
+    if(!text){ toast('보낼 주문서가 없어요'); return; }
+    shareAiOrderText(text, aiOrderShareTitle(null));
   }
 
   // 대사 길이가 장면 시간에 맞는지 한눈에 보여 준다
@@ -12320,11 +12383,14 @@
       });
     });
     if(el('aiOrderList')) el('aiOrderList').addEventListener('click', function(e){
+      var sbtn = e.target && e.target.closest ? e.target.closest('button[data-order-share]') : null;
+      if(sbtn){ shareAiOrderGroup(Number(sbtn.getAttribute('data-order-share'))); return; }
       var btn = e.target && e.target.closest ? e.target.closest('button[data-order-copy]') : null;
       if(!btn) return;
       copyAiOrderGroup(Number(btn.getAttribute('data-order-copy')));
     });
     if(el('aiOrderCopyAllBtn')) el('aiOrderCopyAllBtn').addEventListener('click', copyAiOrderAll);
+    if(el('aiOrderShareAllBtn')) el('aiOrderShareAllBtn').addEventListener('click', shareAiOrderAll);
     if(el('aiSiteGrid')) el('aiSiteGrid').addEventListener('click', onAiSiteGridClick);
     renderAiSites();
     if(el('eventChips')) el('eventChips').addEventListener('click', function(e){
