@@ -826,7 +826,7 @@
       </div>
     </div>
     <div class="header-badges">
-      <span class="badge-pill version-badge" id="appVersionBadge">버전 12.21 · 모델·외부영상 겸용</span>
+      <span class="badge-pill version-badge" id="appVersionBadge">버전 12.21 · 모델 성별 목소리</span>
       <span class="badge-pill">📴 인터넷 없이도 대본·영상 작동</span>
       <span class="badge-pill">🎬 세로 9:16 영상 저장</span>
       <span class="badge-pill">🔗 링크 완성은 인터넷 필요</span>
@@ -6325,8 +6325,9 @@
     if(isVideoActor(rec.actor)) loadActorVideo(rec.actor);
     updateModelUI();
     updateActorAutoNote(rec, inp);
+    var vinfo = syncVoiceToActorGender(false);
     refreshStudioPreviewSoon();
-    if(!silent) toast('상품에 어울리는 모델로 ' + rec.actor.name + ' 님을 골랐어요');
+    if(!silent) toast('상품에 어울리는 모델로 ' + rec.actor.name + ' 님을 골랐어요' + (vinfo.gender ? ' · ' + actorVoiceNote(vinfo) : ''));
     return rec;
   }
 
@@ -6381,17 +6382,19 @@
     loadActorImage(a);
     if(isVideoActor(a)) loadActorVideo(a);
     updateModelUI();
+    var vinfo = syncVoiceToActorGender(false);
     if(state.input){ lastActorRec = null; updateActorAutoNote(null, state.input); }
     refreshStudioPreviewSoon();
-    toast('출연 배우를 ' + a.name + '(' + a.outfit + ') 님으로 바꿨어요');
+    toast('출연 배우를 ' + a.name + '(' + a.outfit + ') 님으로 바꿨어요' + (vinfo.gender ? ' · ' + actorVoiceNote(vinfo) : ''));
   }
   function setIllus(who){
     studio.model = 'illus';
     studio.illusWho = (who === 'minjun') ? 'minjun' : 'yuna';
     updateModelUI();
+    var vinfo = syncVoiceToActorGender(false);
     updateActorAutoNote(null, state.input);
     refreshStudioPreviewSoon();
-    toast('일러스트 캐릭터 ' + (studio.illusWho === 'minjun' ? '민준' : '유나') + (studio.illusWho === 'minjun' ? '으로' : '로') + ' 바꿨어요');
+    toast('일러스트 캐릭터 ' + (studio.illusWho === 'minjun' ? '민준' : '유나') + (studio.illusWho === 'minjun' ? '으로' : '로') + ' 바꿨어요' + (vinfo.gender ? ' · ' + actorVoiceNote(vinfo) : ''));
   }
   function setModel(mode){
     if(mode === 'custom'){
@@ -7279,16 +7282,40 @@
     natural: { label: '자연스럽게', rate: 1.04 },
     bright:  { label: '경쾌하게',   rate: 1.20 }
   };
-  // 배우 성별에 맞춘 목소리 톤: 여성 배우(유나·수진·지연·서연·하영·채영)는 살짝 밝게, 남성 배우(민준·동현·영호·태현·준호)는 자연스럽게 낮게
+  // 배우 성별에 맞춘 목소리: 여성 배우(유나·수진·지연·서연·하영·채영, 일러스트 유나) / 남성 배우(민준·동현·영호·태현·준호, 일러스트 민준)
   var VOICE_FEMALE_ACTORS = { yuna:1, soojin:1, jiyeon:1, seoyeon:1, hayoung:1, chaeyoung:1 };
   var VOICE_MALE_ACTORS = { minjun:1, donghyun:1, youngho:1, taehyun:1, junho:1 };
-  function actorVoicePitch(){
-    var id = '';
-    if(studio.model === 'actor') id = studio.actorId;
-    else if(studio.model === 'illus') id = studio.illusWho;
-    if(VOICE_MALE_ACTORS[id]) return 0.96;
-    if(VOICE_FEMALE_ACTORS[id]) return 1.04;
-    return 1.0;
+  function genderWord(g){ return g === 'male' ? '남성' : g === 'female' ? '여성' : ''; }
+  // 지금 출연 중인 모델(배우·일러스트)의 성별: 'female' | 'male' | ''(내 사진·영상/끄기)
+  // 배우 id나 {id:'...'}를 넘겨도 그 배우의 성별을 돌려준다
+  function getActorGender(actorIdOrObj){
+    try{
+      var id = '';
+      if(actorIdOrObj && typeof actorIdOrObj === 'object'){
+        id = String(actorIdOrObj.id || actorIdOrObj.who || '');
+        if(!id){ if(actorIdOrObj.gender === 'male' || actorIdOrObj.gender === 'female') return actorIdOrObj.gender; }
+      } else if(typeof actorIdOrObj === 'string'){
+        id = actorIdOrObj;
+      } else {
+        if(studio.model === 'actor') id = studio.actorId;
+        else if(studio.model === 'illus') id = studio.illusWho; // 일러스트 유나=여성, 민준=남성
+      }
+      if(VOICE_FEMALE_ACTORS[id]) return 'female';
+      if(VOICE_MALE_ACTORS[id]) return 'male';
+    }catch(e){}
+    return '';
+  }
+  // 배우 성별 + 실제로 고른 목소리의 성별이 맞으면 자연스러운 톤(남 0.94 · 여 1.04),
+  // 기기에 성별 전용 음성이 없어 중립/기본 음성으로 읽을 때는 톤을 더 확실히 낮추거나 올린다(남 0.78 · 여 1.12)
+  function actorVoicePitch(voice, gender){
+    var g = (gender === 'male' || gender === 'female') ? gender : getActorGender();
+    if(g !== 'male' && g !== 'female') return 1.0;
+    var v;
+    if(voice !== undefined) v = voice;
+    else v = (ttsVoice != null) ? ttsVoice : resolveTtsVoice();
+    var matched = !!(v && voiceGenderOf(v) === g);
+    if(g === 'male') return matched ? 0.94 : 0.78;
+    return matched ? 1.04 : 1.12;
   }
   var TTS_PREF_KEY = 'shoppingShortsMaker.ttsPrefs.v1';
   var ttsSpeed = 'natural';
@@ -7342,11 +7369,37 @@
       return String(a.name || '').localeCompare(String(b.name || ''));
     });
   }
-  function pickKoreanVoice(){
+  // 음성 이름·voiceURI에서 성별 단서를 읽는다: 'female' | 'male' | ''(중립·구분 불가)
+  // 여성: female·woman·girl·여성·여자·yuna·sora·heami·sunhi·jihye, Google/Samsung 여성 코드(koc·kof)
+  // 남성: male·man·boy·남성·남자·injoon·hyunsu·bongjin·gookmin, Google/Samsung 남성 코드(kod·ism)
+  function voiceGenderOf(v){
+    if(!v) return '';
+    var raw = (String(v.name || '') + ' ' + String(v.voiceURI || '')).toLowerCase();
+    if(!raw.trim()) return '';
+    if(/여성|여자/.test(raw)) return 'female';
+    if(/남성|남자/.test(raw)) return 'male';
+    // female 안의 male, woman 안의 man 이 걸리지 않도록 낱말 경계로 먼저 여성부터 본다
+    var s = ' ' + raw.replace(/[_\-./:]+/g, ' ').replace(/\s+/g, ' ') + ' ';
+    if(/\b(female|woman|girl)\b/.test(s)) return 'female';
+    if(/\b(yuna|sora|heami|sunhi|jihye)\b/.test(s)) return 'female';
+    if(/\bko\s*kr\s*x\s*(koc|kof)\b/.test(s)) return 'female';
+    if(/\b(male|man|boy)\b/.test(s)) return 'male';
+    if(/\b(injoon|hyunsu|bongjin|gookmin)\b/.test(s)) return 'male';
+    if(/\bko\s*kr\s*x\s*(kod|ism)\b/.test(s)) return 'male';
+    return '';
+  }
+  // 기기 한국어 음성 중 요청한 성별을 우선 고른다:
+  // (1) 성별이 일치하는 음성 → (2) 성별 표시가 없는 중립/기본 음성 → (3) 그 밖의 최고점 음성
+  function pickKoreanVoice(gender){
     var list = sortedKoreanVoices();
+    if(!list.length) return null;
+    if(gender === 'female' || gender === 'male'){
+      for(var i = 0; i < list.length; i++){ if(voiceGenderOf(list[i]) === gender) return list[i]; }
+      for(var j = 0; j < list.length; j++){ if(!voiceGenderOf(list[j])) return list[j]; }
+    }
     return list[0] || null;
   }
-  // 사용자가 고른 목소리가 있으면 그 목소리, 없으면 자동 추천
+  // 사용자가 직접 고른 목소리가 있으면 그 목소리(수동 우선), 없으면 지금 모델 성별에 맞는 자동 추천
   function resolveTtsVoice(){
     var all = koreanVoices();
     if(ttsPrefs.voiceName){
@@ -7354,10 +7407,13 @@
         if(String(all[i].name || '') === ttsPrefs.voiceName) return all[i];
       }
     }
-    return pickKoreanVoice();
+    return pickKoreanVoice(getActorGender());
   }
   function voiceLabelOf(v){
     var tag = [];
+    var vg = voiceGenderOf(v);
+    if(vg === 'female') tag.push('여성');
+    else if(vg === 'male') tag.push('남성');
     if(/google/i.test(v.name || '')) tag.push('Google');
     else if(/samsung|삼성/i.test(v.name || '')) tag.push('Samsung');
     if(v.localService) tag.push('오프라인');
@@ -7367,11 +7423,13 @@
     var sel = el('ttsVoiceSelect');
     if(!sel) return;
     var list = sortedKoreanVoices();
-    var autoVoice = list[0] || null;
+    var gender = getActorGender();
+    var gw = genderWord(gender);
+    var autoVoice = pickKoreanVoice(gender) || list[0] || null;
     sel.innerHTML = '';
     var auto = document.createElement('option');
     auto.value = '';
-    auto.textContent = autoVoice ? ('자동 추천 — ' + voiceLabelOf(autoVoice)) : '기기에 한국어 음성이 없어요';
+    auto.textContent = autoVoice ? ('자동 추천' + (gw ? '(' + gw + ')' : '') + ' — ' + voiceLabelOf(autoVoice)) : '기기에 한국어 음성이 없어요';
     sel.appendChild(auto);
     list.forEach(function(v){
       var o = document.createElement('option');
@@ -7379,21 +7437,60 @@
       o.textContent = voiceLabelOf(v);
       sel.appendChild(o);
     });
-    var cur = ttsVoice ? String(ttsVoice.name || '') : '';
+    var manual = ttsPrefs.voiceName || '';
     var found = false;
-    for(var i = 0; i < sel.options.length; i++){ if(sel.options[i].value === cur){ found = true; break; } }
-    sel.value = found ? cur : '';
+    for(var i = 0; i < sel.options.length; i++){ if(sel.options[i].value === manual && manual !== ''){ found = true; break; } }
+    sel.value = found ? manual : '';
     sel.disabled = list.length === 0;
     var hint = el('ttsVoiceHint');
     if(hint){
       if(list.length){
         hint.className = 'hint';
-        hint.textContent = '기기에 설치된 한국어 목소리 ' + list.length + '개를 찾았어요. 마음에 드는 목소리를 고르면 미리듣기와 재생에 바로 적용돼요.';
+        var vg = autoVoice ? voiceGenderOf(autoVoice) : '';
+        var genderNote = '';
+        if(gw){
+          if(vg === gender) genderNote = '지금 출연 모델(' + gw + ')에 맞춰 ' + gw + ' 목소리를 골랐어요. ';
+          else genderNote = '기기에 ' + gw + ' 전용 목소리가 없어 기본 음성 톤을 ' + (gender === 'male' ? '더 낮게(0.78)' : '더 높게(1.12)') + ' 조정해 읽어요. ';
+        }
+        if(found) genderNote += '직접 고른 목소리를 쓰는 중이에요(자동 추천을 고르면 모델 성별에 맞춰요). ';
+        hint.textContent = genderNote + '기기에 설치된 한국어 목소리 ' + list.length + '개를 찾았어요. 마음에 드는 목소리를 고르면 미리듣기와 재생에 바로 적용돼요.';
       } else {
         hint.className = 'hint';
         hint.textContent = '기기에 한국어 음성이 아직 안 보여요. 크롬은 잠시 뒤 자동으로 나타나고, 계속 안 보이면 폰 설정(언어 및 입력 → 텍스트 음성 변환)에서 한국어 음성을 받아 주세요.';
       }
     }
+  }
+  // 출연 모델(배우·일러스트)이 바뀌면 목소리 선택을 그 성별의 추천 목소리로 자동 전환한다.
+  // 사용자가 직접 고른 목소리가 새 모델 성별과 같으면 그대로 두고(수동 우선),
+  // 반대 성별이면 성별 추천으로 다시 맞춘다.
+  function syncVoiceToActorGender(announce){
+    var g = getActorGender();
+    var reset = false;
+    if(g === 'female' || g === 'male'){
+      var manual = null;
+      if(ttsPrefs.voiceName){
+        var all = koreanVoices();
+        for(var i = 0; i < all.length; i++){ if(String(all[i].name || '') === ttsPrefs.voiceName){ manual = all[i]; break; } }
+      }
+      var mg = manual ? voiceGenderOf(manual) : '';
+      if(manual && mg && mg !== g){
+        ttsPrefs.voiceName = '';
+        saveTtsPrefs();
+        reset = true;
+        if(announce) toast('모델 성별에 맞춰 목소리를 ' + genderWord(g) + ' 추천으로 다시 맞췄어요');
+      }
+    }
+    ttsVoice = resolveTtsVoice();
+    populateVoiceSelect();
+    return {
+      gender: g, voice: ttsVoice, voiceGender: ttsVoice ? voiceGenderOf(ttsVoice) : '',
+      matched: !!(ttsVoice && g && voiceGenderOf(ttsVoice) === g),
+      pitch: actorVoicePitch(ttsVoice, g), manual: !!ttsPrefs.voiceName, reset: reset
+    };
+  }
+  function actorVoiceNote(info){
+    if(!info || !info.gender) return '';
+    return '목소리도 ' + genderWord(info.gender) + ' 추천으로 자동 전환했어요';
   }
   function syncSpeedChips(){
     var chips = document.querySelectorAll('#ttsSpeedChips .speed-chip');
@@ -7419,17 +7516,20 @@
     var sel = el('ttsVoiceSelect');
     if(!sel) return;
     var name = sel.value;
-    ttsPrefs.voiceName = name;
-    if(!name) ttsVoice = pickKoreanVoice();
+    var g = getActorGender();
+    ttsPrefs.voiceName = name; // ''면 자동 추천(지금 모델 성별에 맞춤)
+    if(!name) ttsVoice = pickKoreanVoice(g);
     else {
       var all = koreanVoices();
       ttsVoice = null;
       for(var i = 0; i < all.length; i++){ if(String(all[i].name || '') === name){ ttsVoice = all[i]; break; } }
-      if(!ttsVoice) ttsVoice = pickKoreanVoice();
+      if(!ttsVoice) ttsVoice = pickKoreanVoice(g);
     }
     saveTtsPrefs();
+    populateVoiceSelect();
     stopTts();
-    toast('목소리를 바꿨어요: ' + (ttsVoice ? String(ttsVoice.name || '') : '자동 추천'));
+    if(!name) toast('목소리를 자동 추천' + (genderWord(g) ? '(' + genderWord(g) + ')' : '') + '으로 되돌렸어요: ' + (ttsVoice ? String(ttsVoice.name || '') : ''));
+    else toast('목소리를 바꿨어요: ' + (ttsVoice ? String(ttsVoice.name || '') : '자동 추천') + (g && voiceGenderOf(ttsVoice) && voiceGenderOf(ttsVoice) !== g ? ' · 지금 모델(' + genderWord(g) + ')과 반대 성별이라 톤을 ' + (g === 'male' ? '낮춰서' : '높여서') + ' 읽어요' : ''));
     speakVoiceSample();
   }
   // 토스한 문장을 문장 단위로 나눈다 (쉼표마다 끊지 않고 한 문장을 매끄럽게 이어 읽는다)
@@ -12021,8 +12121,8 @@
     try{ if(isRestrictedViewer() && el('viewerNotice')) el('viewerNotice').classList.remove('hidden'); }catch(e){}
     // 목소리 고르기 · 말하기 속도 (기기에 저장해 둔 취향 불러오기)
     loadTtsPrefs();
-    ttsVoice = resolveTtsVoice();
-    populateVoiceSelect();
+    // 저장된 수동 목소리가 지금 모델 성별과 반대면 성별 추천으로 다시 맞춘다
+    syncVoiceToActorGender(false);
     syncSpeedChips();
     if(el('ttsVoiceSelect')) el('ttsVoiceSelect').addEventListener('change', onVoiceSelectChange);
     if(el('ttsSpeedChips')) el('ttsSpeedChips').addEventListener('click', function(e){
@@ -12329,7 +12429,7 @@
         var autoN = 0, okN = 0;
         for(var mi = 0; mi < media.items.length; mi++){ if(media.items[mi].auto) autoN++; if(media.items[mi].status === 'ok') okN++; }
         var ms = (typeof window !== 'undefined' ? window.__shortsModelState : null) || null;
-        return { theme: studio.theme, model: studio.model, pos: studio.pos, themeFilm: !!(THEMES[studio.theme] && THEMES[studio.theme].film), themeDrama: isDramaTheme(), transDur: CINE_TRANS, layouts: CINE_LAYOUT_LABEL, actorMotion: studio.actorMotion, actorId: aSel ? aSel.id : '', actorName: aSel ? aSel.name : '', actorIsVideo: aSel ? isVideoActor(aSel) : false, kind: (function(){ try{ return productIsFood() ? 'food' : 'item'; }catch(e){ return ''; } })(), mediaCount: media.items.length, mediaOk: okN, autoImages: autoN, externalVideo: hasUsableVideoMedia(), builtinActorActive: isBuiltinActorActive(), audioMode: studio.audioMode, originalAudio: isOriginalAudioMode(), autoHadVideo: !!studio.autoHadVideo, matchedClip: mA ? { id: mA.id, label: mA.label } : null, mouthState: ms ? (ms.mouthState || 'none') : 'none', previewT: Math.round(preview.t * 100) / 100, lipClockT: Math.round(lipClock.t * 1000) / 1000, ttsSpeaking: ttsSpeaking, ttsStartMs: Math.round(ttsStartMs * 100) / 100, ttsBoundaryChar: ttsBoundaryChar, ttsRate: (SPEED_PRESETS[ttsSpeed] || SPEED_PRESETS.natural).rate, actorPitch: actorVoicePitch() }; },
+        return { theme: studio.theme, model: studio.model, pos: studio.pos, themeFilm: !!(THEMES[studio.theme] && THEMES[studio.theme].film), themeDrama: isDramaTheme(), transDur: CINE_TRANS, layouts: CINE_LAYOUT_LABEL, actorMotion: studio.actorMotion, actorId: aSel ? aSel.id : '', actorName: aSel ? aSel.name : '', actorIsVideo: aSel ? isVideoActor(aSel) : false, kind: (function(){ try{ return productIsFood() ? 'food' : 'item'; }catch(e){ return ''; } })(), mediaCount: media.items.length, mediaOk: okN, autoImages: autoN, externalVideo: hasUsableVideoMedia(), builtinActorActive: isBuiltinActorActive(), audioMode: studio.audioMode, originalAudio: isOriginalAudioMode(), autoHadVideo: !!studio.autoHadVideo, matchedClip: mA ? { id: mA.id, label: mA.label } : null, mouthState: ms ? (ms.mouthState || 'none') : 'none', previewT: Math.round(preview.t * 100) / 100, lipClockT: Math.round(lipClock.t * 1000) / 1000, ttsSpeaking: ttsSpeaking, ttsStartMs: Math.round(ttsStartMs * 100) / 100, ttsBoundaryChar: ttsBoundaryChar, ttsRate: (SPEED_PRESETS[ttsSpeed] || SPEED_PRESETS.natural).rate, actorGender: getActorGender(), voiceName: (ttsVoice ? String(ttsVoice.name || '') : ''), voiceGender: (ttsVoice ? voiceGenderOf(ttsVoice) : ''), voiceManual: !!ttsPrefs.voiceName, actorPitch: actorVoicePitch() }; },
       drama: function(){
         var o = {};
         for(var k in DEMO_VID){ var r = DEMO_VID[k]; o[k] = { state: r.state, readyState: r.el.readyState, paused: r.el.paused, currentTime: Math.round((r.el.currentTime || 0) * 100) / 100, w: r.el.videoWidth, h: r.el.videoHeight, url: r.url }; }
@@ -12373,6 +12473,25 @@
         var v = r.el;
         return { state: r.state, url: r.url, readyState: v.readyState, paused: v.paused, currentTime: Math.round((v.currentTime || 0) * 100) / 100, w: v.videoWidth, h: v.videoHeight, muted: v.muted, loop: v.loop, playsInline: v.playsInline, preload: v.preload, crossOrigin: v.crossOrigin, ended: v.ended };
       }
+    };
+    window.__shortsVoiceAPI = {
+      voices: function(){ return koreanVoices().map(function(v){ return { name: String(v.name || ''), lang: v.lang || '', uri: v.voiceURI || '', local: !!v.localService, gender: voiceGenderOf(v), score: voiceScore(v) }; }); },
+      info: function(){
+        var g = getActorGender();
+        var v = (ttsVoice != null) ? ttsVoice : resolveTtsVoice();
+        var autoV = pickKoreanVoice(g);
+        var sel = el('ttsVoiceSelect');
+        return {
+          actorGender: g, voice: v ? String(v.name || '') : '', voiceGender: v ? voiceGenderOf(v) : '',
+          matched: !!(v && g && voiceGenderOf(v) === g), pitch: actorVoicePitch(v, g), auto: !ttsPrefs.voiceName,
+          autoVoice: autoV ? String(autoV.name || '') : '', autoVoiceGender: autoV ? voiceGenderOf(autoV) : '',
+          dropdown: sel ? sel.value : '', dropdownText: (sel && sel.selectedOptions && sel.selectedOptions[0]) ? sel.selectedOptions[0].textContent : '',
+          hint: el('ttsVoiceHint') ? el('ttsVoiceHint').textContent : '', count: koreanVoices().length
+        };
+      },
+      pick: function(gender){ var v = pickKoreanVoice(gender); return v ? String(v.name || '') : ''; },
+      genderOf: function(name){ var all = koreanVoices(); for(var i = 0; i < all.length; i++){ if(String(all[i].name || '') === String(name)) return voiceGenderOf(all[i]); } return ''; },
+      genderOfActor: function(id){ return getActorGender(id); }
     };
     window.__shortsLipAPI = {
       buffers: function(){ return {}; },
