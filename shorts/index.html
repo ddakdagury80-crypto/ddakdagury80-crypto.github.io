@@ -5358,7 +5358,8 @@
       else finish(false);
     };
     im.onerror = function(){ if(stage < 2) tryStage(stage + 1); else finish(false); };
-    tryStage(0);
+    // file:// 로 연 단일 HTML 파일은 옆에 actors 폴더가 없으니 곧바로 같은 출처(깃허브 페이지) 절대 주소에서 불러온다
+    tryStage(isFile ? 1 : 0);
     return rec;
   }
 
@@ -5510,12 +5511,15 @@
   }
   function renderActorGrid(){
     var grid = el('actorGrid'); if(!grid) return;
+    var singleFile = false;
+    try{ singleFile = (typeof location !== 'undefined' && location.protocol === 'file:'); }catch(e){}
     var parts = [];
     for(var i = 0; i < ACTORS.length; i++){
       var a = ACTORS[i];
+      var thumbSrc = singleFile ? (ACTOR_CDN_BASE + a.id + '.webp') : actorImagePath(a);
       parts.push(
         '<button type="button" class="actor-card" data-actor="' + a.id + '" role="radio" aria-checked="false" aria-pressed="false" aria-label="' + a.name + ', ' + a.age + ', ' + a.role + ', ' + a.outfit + '">'
-        + '<span class="actor-thumb"><img src="' + actorImagePath(a) + '" alt="' + a.name + ' 배우" data-actor-img="' + a.id + '" decoding="async"><span class="actor-pick" aria-hidden="true">✓</span></span>'
+        + '<span class="actor-thumb"><img src="' + thumbSrc + '" alt="' + a.name + ' 배우" data-actor-img="' + a.id + '" decoding="async"><span class="actor-pick" aria-hidden="true">✓</span></span>'
         + '<span class="actor-body"><span class="actor-name">' + a.name + '</span><span class="actor-role">' + a.emoji + ' ' + a.role + '</span><span class="actor-outfit">' + a.outfit + '</span></span>'
         + '</button>'
       );
