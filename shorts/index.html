@@ -698,6 +698,7 @@
   .actor-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;display:block;}
   .actor-badge{position:absolute;top:4px;left:4px;z-index:2;max-width:calc(100% - 34px);padding:2px 5px;border-radius:8px;font-size:8.6px;font-weight:900;line-height:1.3;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:0 2px 5px rgba(0,0,0,.22);}
   .actor-badge.is-video{background:linear-gradient(135deg,#ff3b5c,#ff7a45);color:#fff;}
+  .actor-badge.is-sync{background:linear-gradient(135deg,#6d4dff,#e08a3c);color:#fff;}
   .actor-badge.is-photo{background:rgba(255,255,255,.93);color:#5c4a8e;border:1px solid #e3d9ff;}
   .actor-pick{position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font-size:13px;font-weight:900;line-height:22px;text-align:center;display:none;box-shadow:0 2px 6px rgba(0,0,0,.28);}
   .actor-card[aria-pressed="true"] .actor-pick{display:block;}
@@ -1051,10 +1052,10 @@
       <h3>출연 배우 고르기</h3>
       <span class="studio-count" id="modelBadge">유나</span>
     </div>
-    <p class="sub-note">실사 한국인 배우 11명(살아 움직이는 🎬 영상 배우 6명 + 🖼️ 사진 배우 5명) 중 상품에 어울리는 배우를 고르세요. 🎬 영상 배우는 눈을 깜빡이고 손짓하며 말하는 실제 영상이 화면에 나오고, 말하는 동안 호흡과 음파 링이 함께 살아 움직여요.</p>
+    <p class="sub-note">실사 한국인 배우 11명 — 반복 재생 영상이 아니라 상품 사진(모델)에 준비된 대본의 발음·장면을 맞춰 입모양과 손동작이 실시간으로 움직여요. 말하는 글자(모음)에 따라 입이 벌어지고 오므라지며, 쉬는 구간·대사가 멈추면 입과 손동작도 멈춰요.</p>
     <button type="button" class="btn btn-soft actor-auto-btn" id="actorAutoBtn">✨ 상품에 맞는 배우 자동 추천</button>
     <p class="actor-auto-note" id="actorAutoNote">상품명을 넣고 대본을 만들면 상품에 가장 어울리는 실사 배우를 자동으로 골라 드려요.</p>
-    <div class="actor-grid" id="actorGrid" role="radiogroup" aria-label="실사 배우 11명(영상 배우 6명·사진 배우 5명) 중 고르기"></div>
+    <div class="actor-grid" id="actorGrid" role="radiogroup" aria-label="실사 배우 11명(대본 발음 동기화 모델) 중 고르기"></div>
     <div class="chips model-chips" id="modelChips" role="radiogroup" aria-label="다른 출연 모델 선택">
       <button type="button" class="chip model-chip" data-model="custom" role="radio" aria-checked="false" aria-pressed="false">📸 내 사진·영상 넣기</button>
       <button type="button" class="chip model-chip" data-model="illus" role="radio" aria-checked="false" aria-pressed="false">🎨 일러스트 캐릭터(유나·민준)</button>
@@ -1065,7 +1066,7 @@
       <button type="button" class="chip illus-chip" data-illus="minjun" role="radio" aria-checked="false" aria-pressed="false">🧑 민준</button>
     </div>
     <input type="file" id="modelFileInput" class="sr-only" accept="image/*,video/*" aria-label="내 사진 또는 영상 모델 넣기">
-    <p class="hint" id="modelHint">기본은 상품에 어울리는 실사 배우가 자동으로 골라져요. 내 사진·영상을 넣으면 그 사진·영상이 배우 자리에 나와 말하는 느낌을 살려 줘요.</p>
+    <p class="hint" id="modelHint">기본은 상품에 어울리는 실사 배우가 자동으로 골라져요. 배우 사진 위에 대본 발음 그대로 입모양과 손동작을 그려 말하는 연기를 보여 줘요.</p>
 
     <!-- 화면 옵션 -->
     <div class="sub-head">
@@ -5281,46 +5282,60 @@
     pos: 'bottom', theme: 'cinema', badge: true, bgm: 'none', recMode: 'full',
     audioBuffer: null, audioName: '',
     voiceBuffer: null, voiceName: '', voiceSource: '',
-    model: 'actor', actorId: 'yuna', illusWho: 'yuna', actorManual: false, actorManualName: '', customModel: null
+    model: 'actor', actorId: 'yuna', illusWho: 'yuna', actorManual: false, actorManualName: '', customModel: null,
+    actorMotion: 'script' // 'script' = 대본 발음·장면 동기화 실사 모델(기본) / 'video' = 4초 루프 mp4 보조(비활성)
   };
   var MODEL_LABEL = { actor: '실사 배우', illus: '일러스트 캐릭터', custom: '내 사진·영상 모델', off: '배우 끄기' };
 
-  /* ===== 실사 한국인 배우 11명 (사진 actors/<id>.webp · 540×720 / 영상 배우 6명 actors/<id>.mp4 · 540×960 · 4초 루프) ===== */
-  /* 🎬 video:true = 살아 움직이는 영상 배우(soojin·jiyeon·yuna·donghyun·minjun·youngho), 나머지 5명은 사진 배우 */
+  /* ===== 실사 한국인 배우 11명 (사진 actors/<id>.webp · 540×720) — 대본 발음 동기화 실사 모델이 기본 ===== */
+  /* mouth: 사진 속 입술 중앙·크기를 540×720 기준 픽셀에서 정밀 측정(OpenCV YuNet 입꼬리 랜드마크 + LAB 밝기·적색도 행 프로파일)해 0~1 정규화한 값 {cx, cy, w, h} — cy·h 는 720 기준, cx·w 는 540 기준 */
+  /* tone: 입 주변 피부·윗입술·아랫입술·입안 어두운 색·치아 색을 사진 픽셀에서 직접 샘플링한 값 */
+  /* video:true 는 보조용 4초 루프 mp4 가 있는 배우 표시(기본 동작은 대본 발음 동기화 모델이라 mp4 를 반복 재생하지 않는다) */
   var ACTOR_CDN_BASE = 'https://ddakdagury80-crypto.github.io/shorts/actors/';
   var ACTORS = [
     { id:'soojin', name:'수진', age:'30대', emoji:'🍳', role:'주방·식품', outfit:'린넨 앞치마', short:'앞치마', tone:'#e08a3c', video:true,
       hint:'감귤·스팸·반찬·식재료·주방용품',
+      mouth:{cx:0.51296, cy:0.30486, w:0.1, h:0.04722}, tone:{skin:'#a47b60', lipUp:'#834e34', lipLow:'#8d493b', dark:'#502d19', teeth:'#e6bfa9'},
       keys:['감귤','한라봉','천혜향','오렌지','과일','사과','포도','딸기','복숭아','바나나','수박','참외','키위','망고','체리','블루베리','자두','석류','레몬','토마토','샤인머스켓','스팸','햄','반찬','김치','식재료','채소','야채','정육','수산','생선','새우','오징어','쌀','잡곡','견과','아몬드','호두','주방','조리','프라이팬','냄비','도마','밀폐','용기','그릇','식기','커피','음료','주스','생수','탄산','라면','즉석','통조림','참치','계란','달걀','우유','소시지','도시락','양념','소스','간장','된장','고추장','식용유','꿀','잼','시리얼','젓갈','어묵','만두','카레','스프','양파','마늘','감자','고구마','버섯','나물','두부','콩나물','식품','먹거리','신선','가공식품','제철','산지','농산','축산','해산','에어프라이어','믹서','블렌더','밥솥','전자레인지','주전자','녹차','홍차','보리차','옥수수차','유자차','대추차','생강차','떡','빵','고춧가루','참기름','들기름','후추','소금','설탕','시럽','토핑','드레싱','마요네즈','케첩','머스터드','치즈','버터','요거트','요구르트','두유','순두부','맛김','미역','다시마','멸치','건어물','한끼','식탁','반찬거리','식단'] },
     { id:'jiyeon', name:'지연', age:'40대', emoji:'🧺', role:'살림·리빙', outfit:'베이지 가디건', short:'가디건', tone:'#7a8f5a', video:true,
       hint:'이불·세탁·수납·생활용품',
+      mouth:{cx:0.54815, cy:0.37222, w:0.13333, h:0.05556}, tone:{skin:'#ae795b', lipUp:'#88563c', lipLow:'#8f443a', dark:'#662c1e', teeth:'#e5c3ae'},
       keys:['이불','차렵','침구','패브릭','베개','시트','커튼','블라인드','카페트','러그','매트','수건','타월','세탁','빨래','섬유유연제','세제','표백','얼룩','수납','정리','정리함','바구니','옷걸이','행거','청소포','걸레','밀대','빗자루','먼지','탈취','제습','방향제','디퓨저','생활용품','생필품','살림','리빙','홈데코','방수','매트리스','토퍼','쿠션','방석','담요','무릎담요','전기요','온수매트','수면','숙면','호텔수건','극세사','양털','이불커버','기능성패드','건조대','빨래건조대','다리미','스팀다리미','옷정리','압축팩','제습제','방습','신발정리','신발장','정리대'] },
     { id:'yuna', name:'유나', age:'20대 후반', emoji:'🛍️', role:'데일리·인기템', outfit:'크림 니트', short:'크림 니트', tone:'#d98a8a', video:true,
       hint:'범용 기본 추천',
+      mouth:{cx:0.45926, cy:0.38819, w:0.15, h:0.07222}, tone:{skin:'#af7d62', lipUp:'#80503e', lipLow:'#aa5850', dark:'#572a1e', teeth:'#dfc4b5'},
       keys:['데일리','인기','베스트','스테디','기본템','필수템','꿀템','만능','올인원','입문','무난','실속','특가','신상','신제품','리뉴얼','컬러','인테리어','홈','가정','1위','국민템','화제','핫템','아이템'] },
     { id:'seoyeon', name:'서연', age:'30대', emoji:'💄', role:'뷰티·패션·오피스', outfit:'화이트 블라우스', short:'블라우스', tone:'#c96f8f',
       hint:'화장품·의류·직장템',
+      mouth:{cx:0.53333, cy:0.35972, w:0.11667, h:0.05694}, tone:{skin:'#b27f63', lipUp:'#86523c', lipLow:'#9c433b', dark:'#65231b', teeth:'#e8ccba'},
       keys:['화장품','스킨','로션','세럼','에센스','앰플','토너','클렌징','마스크팩','립스틱','틴트','파운데이션','쿠션','아이섀도','섀도','브로우','선크림','자외선','샴푸','컨디셔너','트리트먼트','헤어에센스','바디워시','핸드크림','네일','향수','뷰티','미용','코스메틱','원피스','블라우스','셔츠','티셔츠','니트','자켓','재킷','코트','패딩','가디건','바지','청바지','데님','스커트','치마','신발','운동화','스니커즈','구두','샌들','슬리퍼','가방','핸드백','백팩','크로스백','지갑','벨트','시계','손목시계','안경','선글라스','주얼리','목걸이','귀걸이','반지','팔찌','액세서리','오피스','출근','직장','사무','레이어드','코디','패션','의류','상의','하의','아우터','남방','와이셔츠','조끼','가운','잠옷','파자마','속옷','양말','스타킹','타이','넥타이','크림'] },
     { id:'hayoung', name:'하영', age:'20대 초반', emoji:'✨', role:'간식·MZ·소품', outfit:'파스텔 니트', short:'파스텔 니트', tone:'#e29ac2',
       hint:'디저트·문구·소형템',
+      mouth:{cx:0.49444, cy:0.38264, w:0.12037, h:0.06389}, tone:{skin:'#ab775e', lipUp:'#82533b', lipLow:'#a9534b', dark:'#4f2717', teeth:'#e8ccb8'},
       keys:['간식','디저트','케이크','마카롱','쿠키','젤리','사탕','아이스크림','빙수','푸딩','도넛','와플','브라우니','휘낭시에','약과','한과','양갱','캐러멜','카라멜','스낵','팝콘','육포','문구','다이어리','노트','형광펜','볼펜','필통','스티커','마스킹테이프','포토카드','키링','인형','봉제','토이','피규어','장난감','폰케이스','케이스','그립톡','스마트톡','헤어핀','머리끈','헤어밴드','집게핀','저금통','보틀','무드등','무드','트렌디','MZ','소품','퍼즐','보드게임','리본','파우치','포토북','스티커북','컬러링','캘리그라피','수첩','메모지','포스트잇','자석','키홀더','뱃지','아크릴'] },
     { id:'donghyun', name:'동현', age:'20대 후반', emoji:'💪', role:'헬스·다이어트·스포츠', outfit:'운동복 집업', short:'운동복', tone:'#4a8fd6', video:true,
       hint:'프로틴·운동기구·건강기능식품',
+      mouth:{cx:0.5, cy:0.41528, w:0.12222, h:0.03889}, tone:{skin:'#9a6e5a', lipUp:'#5c3021', lipLow:'#8e5246', dark:'#3e1d10', teeth:'#dfc9be'},
       keys:['프로틴','단백질','웨이','보충제','헬스','운동','홈트','요가','필라테스','스트레칭','폼롤러','마사지건','덤벨','아령','케틀벨','바벨','푸시업','턱걸이','철봉','저항밴드','줄넘기','러닝','조깅','마라톤','사이클','실내자전거','수영','수영복','스쿼트','다이어트','체중','체지방','칼로리','근육','근력','유산소','크로스핏','복근','복부','허벅지','종아리','팔굽혀펴기','배드민턴','테니스','골프','축구','농구','야구','볼링','탁구','배구','스포츠','운동기구','운동복','드라이핏','압박','보호대','무릎보호대','손목보호대','헬스장','홈짐','짐볼','요가매트','헬스용품','스포츠용품'] },
     { id:'minjun', name:'민준', age:'30대 초반', emoji:'🔌', role:'가전·테크', outfit:'네이비 셔츠', short:'네이비 셔츠', tone:'#3b4d8f', video:true,
       hint:'청소기·전자기기·스마트템',
+      mouth:{cx:0.52778, cy:0.34792, w:0.12407, h:0.05833}, tone:{skin:'#b2886c', lipUp:'#532c1c', lipLow:'#844841', dark:'#461e13', teeth:'#e7b79f'},
       keys:['청소기','핸디청소기','로봇청소기','가전','전자','디지털','테크','스마트','스마트워치','워치','충전기','충전','보조배터리','배터리','케이블','usb','C타입','이어폰','블루투스','헤드폰','스피커','사운드바','모니터','키보드','마우스','노트북','태블릿','컴퓨터','메모리','라우터','공유기','와이파이','공기청정기','제습기','가습기','선풍기','서큘레이터','히터','온풍기','드라이기','헤어드라이어','고데기','면도기','전동칫솔','세탁기','건조기','냉장고','인덕션','커피머신','청소','진공','흡입','먼지통','스팀청소기','물걸레','led','캠코더','카메라','삼각대','셀카봉','프로젝터','빔프로젝터','리모컨','멀티탭','콘센트','플러그','어댑터','무선','블랙박스','내비게이션','액션캠','전동','모터','공기','스마트홈','스마트폰','휴대폰','핸드폰','충전식','전자기기','가전제품','디지털기기','주방가전','생활가전'] },
     { id:'taehyun', name:'태현', age:'20대 중반', emoji:'🎧', role:'패션·취미·자취', outfit:'후드 스트리트', short:'후드', tone:'#4b4652',
       hint:'자취템·패션·음향',
+      mouth:{cx:0.50185, cy:0.375, w:0.14815, h:0.07222}, tone:{skin:'#b9886d', lipUp:'#603828', lipLow:'#9b524b', dark:'#411e13', teeth:'#e3ccb8'},
       keys:['후드','후드티','후드집업','맨투맨','스웨트','스트리트','스트릿','캐주얼','빈티지','워크웨어','야구모자','볼캡','버킷햇','모자','자취','자취템','1인가구','원룸','자취방','게이밍','게임','게임패드','컨트롤러','헤드셋','턴테이블','레코드','LP','악기','기타','우쿨렐레','드론','RC카','스케이트','롱보드','킥보드','전동킥보드','바이크','오토바이','굿즈','포스터','액자','데스크테리어','음향','앰프','우퍼','남자옷','남성의류'] },
     { id:'chaeyoung', name:'채영', age:'20대 후반', emoji:'⛺', role:'여행·캠핑·외출', outfit:'바람막이', short:'바람막이', tone:'#3f8f7a',
       hint:'캠핑·야외·텀블러·차량용품',
+      mouth:{cx:0.5, cy:0.38681, w:0.12037, h:0.05972}, tone:{skin:'#aa7b61', lipUp:'#905f44', lipLow:'#a1534a', dark:'#482416', teeth:'#c7a993'},
       keys:['캠핑','야외','아웃도어','등산','트레킹','백패킹','차박','텐트','타프','캠핑의자','폴딩','접이식','돗자리','침낭','랜턴','캠핑랜턴','버너','코펠','캠핑테이블','아이스박스','쿨러','보냉','보온병','텀블러','물병','우산','양산','우비','장우산','접이식우산','여행','트래블','캐리어','여권','여권케이스','넥쿨러','넥워머','목쿨러','핫팩','손난로','방한','귀마개','장갑','목도리','머플러','털모자','바람막이','경량패딩','등산복','등산스틱','등산화','차량','차량용','자동차','시트커버','핸들커버','거치대','휴대용','휴대','미니선풍기','모기','벌레','방충','비상','응급','구급','안전','손전등','헤드랜턴','나침반','밧줄','로프','카라비너','피크닉','소풍','나들이','레저','워터파크','물놀이','래시가드','비치','비치타올','수영장','온천','세면','세면도구','기내','기내용'] },
     { id:'junho', name:'준호', age:'40대 중반', emoji:'🏠', role:'가구·공구·실용템', outfit:'차콜 니트', short:'차콜 니트', tone:'#5c5c66',
       hint:'실용·가성비·생활가전',
+      mouth:{cx:0.48519, cy:0.35556, w:0.14074, h:0.04444}, tone:{skin:'#956d57', lipUp:'#572a23', lipLow:'#83543f', dark:'#441f16', teeth:'#e4b9a1'},
       keys:['가구','의자','책상','테이블','식탁','선반','서랍','장식장','옷장','침대','소파','스툴','협탁','공구','드라이버','전동드라이버','렌치','망치','펜치','톱','사포','글루건','접착제','순간접착','실리콘','페인트','도배','벽지','시트지','수리','보수','나사','피스','볼트','너트','체인','자물쇠','경첩','손잡이','호스','수도','배관','밸브','전기','공구세트','공구함','작업대','사다리','안전화','실용','가성비','대용량','업소용','가정용','방충망','창문','베란다','정원','원예','화분','텃밭','삽','전지가위','카트','손수레','대차','벽선반','거실','조명','스탠드','형광등','전등','전구','수납장','책꽂이','책장','거실장','화장대','드레서','벤치','파라솔','그늘막','생활가전'] },
     { id:'youngho', name:'영호', age:'50대 초반', emoji:'🎁', role:'건강·효도·선물', outfit:'안경·재킷', short:'안경 재킷', tone:'#a05a3c', video:true,
       hint:'홍삼·영양제·명절선물',
+      mouth:{cx:0.50185, cy:0.41736, w:0.17407, h:0.03889}, tone:{skin:'#a7795f', lipUp:'#6b362c', lipLow:'#854f3d', dark:'#441e13', teeth:'#e1b5a3'},
       keys:['홍삼','홍삼정','영양제','비타민','유산균','프로바이오틱스','오메가','루테인','마그네슘','아연','철분','칼슘','관절','연골','콘드로이친','글루코사민','면역','건강기능식품','건강식품','보양','녹용','산삼','인삼','보약','한방','효도','명절','추석','설날','어버이','부모님','시부모','장인','장모','답례','상견례','건강','혈압','혈당','금연','금주','지팡이','보행기','안마','안마기','전동안마','어깨','허리','온열','찜질','족욕','발마사지','내복','발열','기모','보양식','굴비','한우','갈비','영양','홍삼스틱','홍삼진액','침향','공진단','경옥고','쌍화차','도라지','더덕','숙취','간건강','밀크씨슬','코엔자임','엽산','비오틴','아르기닌','멜라토닌','철분제','칼슘제','눈건강','노안','기력','선물세트','명절선물','효도선물','답례품'] }
   ];
   function actorById(id){
@@ -5328,7 +5343,9 @@
     return null;
   }
   function actorImagePath(a){ return 'actors/' + a.id + '.webp'; }
-  function isVideoActor(a){ return !!(a && a.video); }
+  function hasVideoFile(a){ return !!(a && a.video); }
+  // 기본(actorMotion:'script')은 반복 재생 mp4 를 쓰지 않고, 사진 + 대본 발음 동기화 입모양·손동작으로 움직인다
+  function isVideoActor(a){ return !!(a && a.video) && studio.actorMotion === 'video'; }
   function actorVideoPath(a){ return 'actors/' + a.id + '.mp4'; }
 
   /* ----- 실사 배우 이미지 로더 (상대경로 → CDN 절대경로 → CORS 없이 순서로 안전 폴백) ----- */
@@ -5507,24 +5524,11 @@
       }
       rawScores.push(score); rawHits.push(hits);
     }
-    // 사진 배우가 받은 점수를 가장 어울리는 영상 배우에게도 넘긴다
-    for(var p = 0; p < ACTORS.length; p++){
-      if(isVideoActor(ACTORS[p]) || !rawScores[p]) continue;
-      var mapV = PHOTO_TO_VIDEO[ACTORS[p].id];
-      if(!mapV || !mapV.length) continue;
-      for(var m = 0; m < mapV.length; m++){
-        var vi = actorIndexById(mapV[m]);
-        if(vi < 0 || vi === p) continue;
-        rawScores[vi] += rawScores[p];
-        for(var h = 0; h < rawHits[p].length; h++){
-          if(rawHits[vi].indexOf(rawHits[p][h]) === -1) rawHits[vi].push(rawHits[p][h]);
-        }
-      }
-    }
+    // 11명 모두 대본 발음 동기화 실사 배우라 동일한 기준으로 점수를 매긴다
     var best = null, bestScore = 0, bestHits = [];
     for(var j = 0; j < ACTORS.length; j++){
       var actj = ACTORS[j];
-      var finalScore = rawScores[j] * (isVideoActor(actj) ? 1.15 : 0.7); // 6명 영상 배우 우선 가중치
+      var finalScore = rawScores[j];
       if(finalScore > bestScore){ bestScore = finalScore; best = actj; bestHits = rawHits[j]; }
     }
     var matched = bestScore > 0;
@@ -5609,7 +5613,7 @@
       else if(studio.model === 'illus') h.textContent = '일러스트 캐릭터 ' + (studio.illusWho === 'minjun' ? '민준' : '유나') + '이(가) 화면에 나와 장면마다 표정·손짓을 바꿔요.';
       else {
         var a = actorById(studio.actorId) || actorById('yuna');
-        h.textContent = (isVideoActor(a) ? '🎬 영상 배우 ' : '🖼️ 사진 배우 ') + a.name + '(' + a.age + ' · ' + a.outfit + ')가 화면에 나와 장면마다 표정과 말하는 연기를 보여 줘요. 다른 배우를 누르면 바로 바뀌어요.';
+        h.textContent = '🎬 대본 동기화 배우 ' + a.name + '(' + a.age + ' · ' + a.outfit + ') — 준비된 배우 사진 위에 대본 발음을 따라 입모양·손동작이 실시간으로 움직여요. 다른 배우를 누르면 바로 바뀌어요.';
       }
     }
   }
@@ -5659,10 +5663,10 @@
       var a = ACTORS[i];
       var thumbSrc = singleFile ? (ACTOR_CDN_BASE + a.id + '.webp') : actorImagePath(a);
       var isVid = isVideoActor(a);
-      var badgeCls = isVid ? 'actor-badge is-video' : 'actor-badge is-photo';
-      var badgeTxt = isVid ? '🎬 영상 배우' : '🖼️ 사진 배우';
+      var badgeCls = isVid ? 'actor-badge is-video' : 'actor-badge is-sync';
+      var badgeTxt = isVid ? '🎬 영상 배우' : '🎬 대본 동기화';
       parts.push(
-        '<button type="button" class="actor-card" data-actor="' + a.id + '" data-actor-kind="' + (isVid ? 'video' : 'photo') + '" role="radio" aria-checked="false" aria-pressed="false" aria-label="' + a.name + ', ' + a.age + ', ' + a.role + ', ' + a.outfit + ', ' + (isVid ? '영상 배우' : '사진 배우') + '">'
+        '<button type="button" class="actor-card" data-actor="' + a.id + '" data-actor-kind="' + (isVid ? 'video' : 'sync') + '" role="radio" aria-checked="false" aria-pressed="false" aria-label="' + a.name + ', ' + a.age + ', ' + a.role + ', ' + a.outfit + ', 대본 발음 동기화 배우">'
         + '<span class="actor-thumb"><span class="' + badgeCls + '" aria-hidden="true">' + badgeTxt + '</span><img src="' + thumbSrc + '" alt="' + a.name + ' 배우" data-actor-img="' + a.id + '" decoding="async"><span class="actor-pick" aria-hidden="true">✓</span></span>'
         + '<span class="actor-body"><span class="actor-name">' + a.name + '</span><span class="actor-role">' + a.emoji + ' ' + a.role + '</span><span class="actor-outfit">' + a.outfit + '</span></span>'
         + '</button>'
@@ -7020,24 +7024,47 @@
     return sc.phase === 'demo1' || sc.phase === 'demo2' || sc.phase === 'solve' || !!sc.demoStep;
   }
 
-  /* ----- 모델 입모양 립싱크 (음절 리듬 · 대사 진행과 동기화) ----- */
+  /* ----- 대본 발음(한글 음절·모음) 기반 입모양 립싱크 (대사 진행과 동기화) ----- */
+  // 중성(모음) 21개: 0ㅏ 1ㅐ 2ㅑ 3ㅒ 4ㅓ 5ㅔ 6ㅕ 7ㅖ 8ㅗ 9ㅘ 10ㅙ 11ㅚ 12ㅛ 13ㅜ 14ㅝ 15ㅞ 16ㅟ 17ㅠ 18ㅡ 19ㅢ 20ㅣ
+  var VOWEL_CLASS = ['open','open','open','open','mid','mid','mid','mid','round','open','open','round','round','round','round','round','round','round','flat','flat','flat'];
   function vowelOpenTable(v){
-    // 한글 중성(모음) 21개: 입이 크게 벌어지는 모음일수록 1에 가깝다
-    var table = [1.0, 0.82, 0.95, 0.82, 0.55, 0.66, 0.5, 0.58, 0.9, 0.86, 0.86, 0.56, 0.86, 0.88, 0.8, 0.8, 0.6, 0.86, 0.34, 0.4, 0.42];
+    // 모음별 입 벌림 크기(0~1): ㅏ/ㅑ 크게, ㅗ/ㅛ/ㅜ/ㅠ 동그랗게, ㅓ/ㅔ 중간, ㅣ/ㅡ 얇게
+    var table = [1.0, 0.9, 0.95, 0.86, 0.62, 0.68, 0.58, 0.64, 0.74, 0.88, 0.84, 0.6, 0.74, 0.72, 0.74, 0.72, 0.56, 0.74, 0.36, 0.42, 0.44];
     return table[v] || 0.6;
   }
   function vowelOpenOf(code){
-    if(code >= 0xAC00 && code <= 0xD7A3) return vowelOpenTable((code - 0xAC00) % 28);
+    if(code >= 0xAC00 && code <= 0xD7A3) return vowelOpenTable(Math.floor(((code - 0xAC00) % 588) / 28));
     if(code >= 48 && code <= 57) return 0.62;
     if((code >= 65 && code <= 90) || (code >= 97 && code <= 122)) return 0.55;
     return 0.5;
+  }
+  // 한글 음절 자모 분해: (code - 0xAC00) = 초성×588 + 중성×28 + 종성
+  function hangulParts(code){
+    if(code < 0xAC00 || code > 0xD7A3) return null;
+    var n = code - 0xAC00;
+    return { cho: Math.floor(n / 588), jung: Math.floor((n % 588) / 28), jong: n % 28 };
+  }
+  var BILABIAL_CHO = { 6: 1, 7: 1, 8: 1, 17: 1 }; // ㅁ·ㅂ·ㅃ·ㅍ 초성은 입을 다물었다가
+  var BILABIAL_JONG = { 16: 1, 17: 1, 26: 1 };    // 받침 ㅁ·ㅂ·ㅍ 는 끝에서 입을 다물며
+  function syllableShape(code, frac){
+    var h = hangulParts(code);
+    var f = studioClamp(frac, 0, 1);
+    if(!h) return { cls: 'mid', vowel: -1, bilabial: false };
+    var cls = VOWEL_CLASS[h.jung] || 'mid';
+    var bil = false;
+    if(BILABIAL_CHO[h.cho] && f < 0.42) bil = true;
+    if(BILABIAL_JONG[h.jong] && f > 0.58) bil = true;
+    return { cls: cls, vowel: h.jung, bilabial: bil };
   }
   // 글자 하나(음절)를 읽는 동안의 입 벌림: 시작·끝은 거의 다문 듯, 중간에 활짝
   function mouthEnvelope(syllIdx, charCode, frac){
     var base = vowelOpenOf(charCode);
     var env = 0.4 + 0.6 * Math.sin(Math.PI * studioClamp(frac, 0, 1));
     var accent = (syllIdx % 5 === 0) ? 0.94 : 1.0;
-    return studioClamp(base * env * accent, 0, 1);
+    var open = studioClamp(base * env * accent, 0, 1);
+    var sh = syllableShape(charCode, frac);
+    if(sh.bilabial) open *= 0.08; // ㅁ·ㅂ·ㅍ 는 잠깐 입을 다문다
+    return { open: open, cls: (sh.bilabial ? 'closed' : sh.cls), vowel: sh.vowel, bilabial: sh.bilabial };
   }
   // 글자 흐름을 시간표처럼 따라가며 지금 어느 음절을 말하는지 계산
   function mouthFromCharStream(text, elapsedSec, rate){
@@ -7055,12 +7082,13 @@
       else d = 0.15 / r;
       if(d <= 0) continue;
       if(elapsedSec < tcur + d){
-        if(isPunc) return { open: 0, speaking: true, syllable: sylIdx, punc: true };
+        if(isPunc) return { open: 0, speaking: true, syllable: sylIdx, punc: true, cls: '', frac: 0 };
         if(!/\s/.test(ch) && d >= 0.14 / r){
-          var frac = (elapsedSec - tcur) / d;
-          return { open: mouthEnvelope(sylIdx, code, frac), speaking: true, syllable: sylIdx };
+          var frac = studioClamp((elapsedSec - tcur) / d, 0, 1);
+          var me = mouthEnvelope(sylIdx, code, frac);
+          return { open: me.open, speaking: true, syllable: sylIdx, cls: me.cls, vowel: me.vowel, bilabial: me.bilabial, frac: frac };
         }
-        return { open: 0, speaking: true, syllable: sylIdx, punc: true };
+        return { open: 0, speaking: true, syllable: sylIdx, punc: true, cls: '', frac: 0 };
       }
       tcur += d;
       if(!/\s/.test(ch) && !isPunc) sylIdx++;
@@ -7080,9 +7108,11 @@
     var local = t - sc.start;
     if(local < 0 || local >= speechDur) return { open: 0, speaking: false, src: 'timeline' };
     var m = mouthFromCharStream(text, local, rate);
-    return { open: m.open, speaking: !!m.speaking, src: 'timeline' };
+    return { open: m.open, speaking: !!m.speaking, src: 'timeline', cls: m.cls || '', vowel: m.vowel, bilabial: !!m.bilabial, frac: m.frac || 0, syllable: m.syllable, punc: !!m.punc };
   }
-  function computeLip(t, allowPlay, idx){
+  // 입·손동작 시계: 말하는 동안에만 흐르고, 쉬거나 멈추면 그 자리에서 멈춘다(반복 루프 아님)
+  var lipClock = { t: 0, wall: 0 };
+  function computeLipRaw(t, allowPlay, idx){
     var now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
     var cur = speechQ.current;
     // 1) 브라우저 음성(TTS)이 실제로 말하는 중이면 그 진행에 맞춰 입을 움직인다
@@ -7093,7 +7123,7 @@
       }
       var elapsed = Math.max(0, (now - (cur.t0 || now)) / 1000);
       var m = mouthFromCharStream(cur.text, elapsed, cur.rate || 1);
-      if(m.speaking) return { open: m.open, speaking: true, src: 'tts' };
+      if(m.speaking) return { open: m.open, speaking: true, src: 'tts', cls: m.cls || '', vowel: m.vowel, bilabial: !!m.bilabial, frac: m.frac || 0, syllable: m.syllable, punc: !!m.punc };
       return { open: 0, speaking: false, src: 'tts-gap' };
     }
     // 2) 내 목소리(녹음·음성 파일)가 재생 중일 때
@@ -7105,10 +7135,247 @@
     // 4) 음성 없이 화면만 재생 중일 때(음성 끔·TTS 없는 기기)
     if(allowPlay && preview.playing){
       var mt = mouthFromTimeline(t);
-      if(mt.speaking) return { open: mt.open, speaking: true, src: 'timeline' };
+      if(mt.speaking) return { open: mt.open, speaking: true, src: 'timeline', cls: mt.cls || '', vowel: mt.vowel, bilabial: !!mt.bilabial, frac: mt.frac || 0, syllable: mt.syllable, punc: !!mt.punc };
       return { open: 0, speaking: false, src: 'timeline' };
     }
     return { open: 0, speaking: false, src: 'idle' };
+  }
+  function computeLip(t, allowPlay, idx){
+    var nowSec = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
+    var res = computeLipRaw(t, allowPlay, idx);
+    if(lipClock.wall > 0 && res && res.speaking){
+      var dt = nowSec - lipClock.wall;
+      if(dt > 0) lipClock.t += Math.min(0.08, dt);
+    }
+    lipClock.wall = nowSec;
+    return res;
+  }
+
+  /* ----- 실사 배우 입모양 그리기: 측정한 입 좌표·피부/입술 톤에 맞춰 자연스럽게 합성 ----- */
+  function hexRgb(hex){
+    var s = String(hex || '').trim();
+    var m = s.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/i);
+    if(m) return [Math.round(Number(m[1])), Math.round(Number(m[2])), Math.round(Number(m[3]))];
+    var h = s.replace('#', '');
+    if(h.length === 3) h = h.charAt(0) + h.charAt(0) + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2);
+    var n = parseInt(h, 16);
+    if(isNaN(n)) return null;
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function rgbaOf(hex, a){
+    var c = hexRgb(hex); if(!c) return 'rgba(0,0,0,' + a + ')';
+    return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')';
+  }
+  function mixHex(hex, targetHex, amt){
+    var a = hexRgb(hex), b = hexRgb(targetHex);
+    if(!a || !b) return hex || '#000000';
+    var r = Math.round(a[0] + (b[0] - a[0]) * amt), g = Math.round(a[1] + (b[1] - a[1]) * amt), bl = Math.round(a[2] + (b[2] - a[2]) * amt);
+    return 'rgb(' + r + ',' + g + ',' + bl + ')';
+  }
+  // 모음 분류별 입 모양 비율: rx = 입 너비 반지름, ry = 입 높이 반지름 (둘 다 측정한 입 박스 대비)
+  var MOUTH_SHAPES = {
+    open:   { rx: 0.40, ry: 0.28, teeth: 0.44, round: 0.0 },  // ㅏ·ㅑ·ㅐ·ㅒ: 크게 벌림
+    round:  { rx: 0.22, ry: 0.27, teeth: 0.30, round: 1.0 },  // ㅗ·ㅛ·ㅜ·ㅠ: 동그랗게 오므림
+    mid:    { rx: 0.30, ry: 0.20, teeth: 0.36, round: 0.25 }, // ㅓ·ㅕ·ㅔ·ㅖ: 중간 타원
+    flat:   { rx: 0.38, ry: 0.09, teeth: 0.16, round: 0.0 },  // ㅣ·ㅡ: 가로로 얇게
+    closed: { rx: 0.36, ry: 0.035, teeth: 0.0, round: 0.0 }  // ㅁ·ㅂ·ㅍ: 잠깐 입 다뭄
+  };
+  // 입 모양(렌즈형) 경로: 입꼬리에서 윗입술 아치·아랫입술 아치가 만나는 자연스러운 입 형태
+  function mouthLensPath(ctx, rx, ry, cornerK){
+    var cy = (cornerK == null ? -0.10 : cornerK) * ry;
+    ctx.beginPath();
+    ctx.moveTo(-rx, cy);
+    ctx.bezierCurveTo(-rx * 0.72, -ry * 1.30 + cy * 0.15, rx * 0.72, -ry * 1.30 + cy * 0.15, rx, cy);
+    ctx.bezierCurveTo(rx * 0.72, ry * 1.30 + cy * 0.15, -rx * 0.72, ry * 1.30 + cy * 0.15, -rx, cy);
+    ctx.closePath();
+  }
+  // geo: 사진이 캔버스에 그려진 위치 {dx, dy, dw, dh} / lip: computeLip 결과
+  function drawRealActorMouth(ctx, actor, geo, lip, opts){
+    if(!actor || !actor.mouth || !geo) return { drawn: false, open: 0 };
+    var speaking = !!(lip && lip.speaking);
+    var open = speaking ? studioClamp(lip.open || 0, 0, 1) : 0;
+    var cls = (lip && lip.cls) || '';
+    if(!speaking) return { drawn: false, open: 0 };
+    if(open < 0.03 && cls !== 'closed') return { drawn: false, open: 0 };
+    var m = actor.mouth, tone = actor.tone || {};
+    var mx = geo.dx + m.cx * geo.dw, my = geo.dy + m.cy * geo.dh;
+    var mw = m.w * geo.dw, mh = m.h * geo.dh;
+    if(!(mw > 6) || !(mh > 3)) return { drawn: false, open: open };
+    var sh = MOUTH_SHAPES[cls] || MOUTH_SHAPES.mid;
+    var op = studioClamp(open, 0, 1);
+    var wantClosed = (cls === 'closed');
+    var rx = mw * sh.rx * (0.78 + 0.22 * op);
+    var ry = mh * sh.ry * (0.34 + 0.66 * Math.pow(op, 0.85));
+    if(wantClosed) ry = mh * sh.ry;
+    var nowMs = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    var tremor = speaking ? Math.sin(nowMs * 0.021) * mh * 0.018 * op : 0; // 아주 미세한 입술 떨림
+    var lipUp = tone.lipUp || '#8a5642', lipLow = tone.lipLow || '#a0554d', dark = tone.dark || '#3d1a12', teeth = tone.teeth || '#ead7c8', skin = tone.skin || '#b07d62';
+    var lipT = mh * 0.17; // 입술 두께
+    var outRx = Math.min(mw * 0.49, rx + lipT * 0.95);
+    var outRy = Math.min(mh * 0.50, Math.max(ry + lipT, wantClosed ? mh * 0.42 : 0));
+    var outInfo = { drawn: true, open: op, cls: cls || 'mid', x: mx, y: my, w: outRx * 2, h: outRy * 2, rx: rx * 2, ry: ry * 2, mw: mw, mh: mh };
+    ctx.save();
+    ctx.translate(mx, my + tremor);
+    // 1) 입술 실루엣 — 원본 사진의 입을 자연스럽게 덮고, 가장자리는 부드러운 그림자로 페더링
+    ctx.save();
+    var outCy = -0.10 * outRy;
+    var lipG = ctx.createLinearGradient(0, outCy - outRy * 1.02, 0, outCy + outRy * 1.02);
+    lipG.addColorStop(0, rgbaOf(mixHex(lipUp, lipLow, 0.28), 0.95));
+    lipG.addColorStop(0.40, rgbaOf(mixHex(lipUp, lipLow, 0.18), 0.97));
+    lipG.addColorStop(0.52, rgbaOf(lipLow, 0.97));
+    lipG.addColorStop(0.86, rgbaOf(mixHex(lipLow, '#ffffff', 0.10), 0.95));
+    lipG.addColorStop(1, rgbaOf(mixHex(lipLow, skin, 0.26), 0.90));
+    ctx.shadowColor = rgbaOf(mixHex(lipLow, skin, 0.45), 0.75);
+    ctx.shadowBlur = Math.max(1.5, mh * 0.11);
+    ctx.fillStyle = lipG;
+    mouthLensPath(ctx, outRx, outRy, -0.10); ctx.fill();
+    ctx.restore();
+    // 2) 입안 어두운 그림자 (모음 모양에 맞춘 렌즈형 입)
+    ctx.save();
+    var cavCy = -0.10 * ry;
+    var cg = ctx.createLinearGradient(0, cavCy - ry * 1.3, 0, cavCy + ry * 1.3);
+    cg.addColorStop(0, rgbaOf(mixHex(dark, '#140604', 0.38), 0.97));
+    cg.addColorStop(0.5, rgbaOf(mixHex(dark, '#140604', 0.14), 0.96));
+    cg.addColorStop(1, rgbaOf(mixHex(dark, lipLow, 0.46), 0.95));
+    ctx.fillStyle = cg;
+    mouthLensPath(ctx, rx, ry, -0.10); ctx.fill();
+    // 3) 치아 하이라이트 · 혀 그림자 (입안으로 클립)
+    ctx.save();
+    mouthLensPath(ctx, rx, ry, -0.10); ctx.clip();
+    if(!wantClosed){
+      var th = Math.max(0, sh.teeth * Math.min(1, op * 1.35));
+      if(th > 0.05){
+        var teethH = th * 1.5 * ry;
+        var tg = ctx.createLinearGradient(0, cavCy - ry * 1.05, 0, cavCy - ry * 1.05 + teethH);
+        tg.addColorStop(0, rgbaOf(mixHex(teeth, '#ffffff', 0.85), 0.97));
+        tg.addColorStop(0.55, rgbaOf(mixHex(teeth, '#ffffff', 0.58), 0.95));
+        tg.addColorStop(1, rgbaOf(mixHex(teeth, '#ffffff', 0.22), 0.82));
+        ctx.fillStyle = tg;
+        var tw = rx * (sh.round > 0.5 ? 1.55 : 1.66);
+        roundRect(ctx, -tw / 2, cavCy - ry * 1.06, tw, teethH, Math.min(ry * 0.32, teethH * 0.5)); ctx.fill();
+        ctx.strokeStyle = rgbaOf(dark, 0.10); ctx.lineWidth = Math.max(0.8, ry * 0.035);
+        for(var ti = -2; ti <= 2; ti++){
+          if(!ti) continue;
+          ctx.beginPath(); ctx.moveTo(ti * tw * 0.16, cavCy - ry * 1.0); ctx.lineTo(ti * tw * 0.16, cavCy - ry * 1.04 + teethH * 0.94); ctx.stroke();
+        }
+      }
+      if(op > 0.45){
+        var bh = sh.teeth * 0.42 * ry;
+        ctx.fillStyle = rgbaOf(mixHex(teeth, '#ffffff', 0.38), 0.40);
+        roundRect(ctx, -rx * 0.44, cavCy + ry * 1.05 - bh, rx * 0.88, bh, bh * 0.45); ctx.fill();
+        ctx.fillStyle = rgbaOf(mixHex(lipLow, dark, 0.30), 0.42);
+        ctx.beginPath(); ctx.ellipse(0, cavCy + ry * 0.70, rx * 0.52, ry * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.restore();
+    // 4) 아랫입술 윤기 하이라이트와 입꼬리 미소 그림자
+    ctx.save();
+    ctx.strokeStyle = rgbaOf(mixHex(lipLow, '#ffffff', 0.55), 0.26 + 0.16 * op);
+    ctx.lineWidth = Math.max(1, mh * 0.045);
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.ellipse(0, outCy + outRy * 0.46, outRx * 0.56, Math.max(outRy * 0.40, mh * 0.05), 0, Math.PI * 0.16, Math.PI * 0.84); ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    ctx.fillStyle = rgbaOf(dark, 0.26);
+    ctx.beginPath(); ctx.arc(-outRx * 0.95, outCy, Math.max(1, mh * 0.05), 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(outRx * 0.95, outCy, Math.max(1, mh * 0.05), 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.restore();
+    return outInfo;
+  }
+
+  /* ----- 대본·장면에 맞춘 손동작 오버레이 (말하는 동안에만 움직이고, 멈추면 그대로 멈춘다) ----- */
+  function actorHandPalette(actor){
+    var sk = (actor && actor.tone && actor.tone.skin) || '#b07d62';
+    return {
+      skin1: mixHex(sk, '#ffffff', 0.28), skin2: mixHex(sk, '#8a5c45', 0.18),
+      skinLine: rgbaOf(mixHex(sk, '#3a2318', 0.55), 0.85)
+    };
+  }
+  function gestureKindForPhase(ph){
+    if(ph === 'hook') return 'wave';
+    if(ph === 'pain') return 'palm';
+    if(ph === 'demo1' || ph === 'demo2' || ph === 'solve') return 'point';
+    if(ph === 'benefit') return 'thumb';
+    if(ph === 'cta') return 'pointDown';
+    return 'palm';
+  }
+  // 장면별 손동작 이모지: 훅 반갑게 손 인사 / 공감 차분한 손 / 혜택 엄지 척 / 마무리 아래 링크 가리키기 (시연은 상품 포인터 손)
+  function gestureGlyphForKind(kind){
+    if(kind === 'wave') return '👋';
+    if(kind === 'palm') return '🤚';
+    if(kind === 'point') return '👆';
+    if(kind === 'pointDown') return '👇';
+    if(kind === 'thumb') return '👍';
+    return '🤚';
+  }
+  function drawActorGesture(ctx, theme, actor, ph, lip, gestT, ax, ay, opts){
+    opts = opts || {};
+    var speaking = !!(lip && lip.speaking);
+    var open = speaking ? studioClamp(lip.open || 0, 0, 1) : 0;
+    var level = speaking ? studioClamp(0.42 + 0.58 * open, 0, 1) : 0;
+    var kind = opts.kind || gestureKindForPhase(ph);
+    var glyph = gestureGlyphForKind(kind);
+    var r = opts.r || 34;
+    var g = gestT || 0;
+    var syl = (lip && lip.syllable) || 0;
+    var bounce = speaking ? Math.abs(Math.sin(g * 6.2 + syl * 0.35)) * 4 * level : 0;
+    var y = ay - bounce;
+    ctx.save();
+    ctx.translate(ax, y);
+    // 스티커 배경: 어두운 원 + 강조 테두리(말할 때 밝게)
+    var gr = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.2, 0, 0, r * 1.15);
+    gr.addColorStop(0, theme.key === 'white' ? 'rgba(255,255,255,0.96)' : 'rgba(46,32,54,0.94)');
+    gr.addColorStop(1, theme.key === 'white' ? 'rgba(246,238,255,0.94)' : 'rgba(14,9,22,0.94)');
+    ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 5;
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.lineWidth = 3; ctx.strokeStyle = hexToRgba(theme.accent, 0.62 + 0.38 * level);
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+    // 손동작 글리프 — 말하는 동안에만 흔들·끄덕이고, 멈추면 그 자리에 멈춘다
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = Math.round(r * 1.18) + 'px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+    if(kind === 'wave'){
+      var wv = speaking ? Math.sin(g * 9.5) * 0.34 : 0.10;
+      ctx.translate(0, r * 0.05); ctx.rotate(wv);
+      if(speaking){
+        ctx.strokeStyle = hexToRgba(theme.accent, 0.7); ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+        for(var wi = 0; wi < 2; wi++){
+          ctx.beginPath(); ctx.arc(0, 0, r * (0.70 + wi * 0.11), -1.15 + Math.sin(g * 9.5) * 0.12, -0.55 + Math.sin(g * 9.5) * 0.12); ctx.stroke();
+        }
+      }
+      ctx.fillText(glyph, 0, 1);
+    } else if(kind === 'pointDown'){
+      var dip = speaking ? Math.abs(Math.sin(g * 6.4)) * r * 0.10 * level : 0;
+      ctx.translate(0, dip); ctx.fillText(glyph, 0, 1);
+    } else if(kind === 'thumb'){
+      var tp = speaking ? 1 + Math.sin(g * 7.2 + syl * 0.4) * 0.08 * level : 1;
+      ctx.scale(tp, tp); ctx.fillText(glyph, 0, 1);
+    } else if(kind === 'point'){
+      ctx.fillText(glyph, 0, 1);
+    } else {
+      var pb = speaking ? Math.sin(g * 3.4) * 0.07 : 0;
+      ctx.rotate(0.22 + pb); ctx.fillText(glyph, 0, 1);
+    }
+    ctx.restore();
+    ctx.restore();
+    return { kind: kind, glyph: glyph, x: ax, y: y, r: r, speaking: speaking };
+  }
+  function actorMotion(lip, nowSec, sc, p){
+    var speaking = !!(lip && lip.speaking);
+    var open = speaking ? studioClamp(lip.open || 0, 0, 1) : 0;
+    var level = speaking ? studioClamp(0.42 + 0.58 * open, 0, 1) : 0;
+    var breath = Math.sin(nowSec * 1.9) * 0.85; // 잔잔한 호흡
+    var nod = 0, sway = 0;
+    if(speaking){
+      var frac = typeof lip.frac === 'number' ? lip.frac : 0.5;
+      var syl = lip.syllable || 0;
+      var emph = (syl % 5 === 0) ? 1 : 0.35; // 강조 음절에서 고개 끄덕임이 조금 커진다
+      nod = -Math.sin(Math.PI * studioClamp(frac, 0, 1)) * (1.1 + 2.6 * emph) * (0.45 + 0.55 * level);
+      sway = Math.sin(nowSec * 3.1) * 1.0 * level;
+    }
+    return { dy: breath + nod, dx: sway, speaking: speaking, level: level };
   }
   function blinkAt(nowSec, seed){
     // 3초 안팎마다 0.16초 동안 자연스럽게 깜빡임
@@ -7250,12 +7517,14 @@
     ctx.beginPath(); ctx.arc(cx, cy, r + 12, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
   }
-  function drawDemoOverlay(ctx, theme, sc, idx, p, t, layoutT){
+  function drawDemoOverlay(ctx, theme, sc, idx, p, t, layoutT, lip){
     if(!isDemoScene(sc)) return;
     var W = S_W;
     var L = demoLayout(layoutT);
     var steps = demoStepsOf(sc);
     var active = demoActiveStep(sc, p);
+    var cineMode = isCinemaActor();
+    var gt = cineMode ? lipClock.t : t; // 시네마 배우 모드: 말하는 동안에만 포인터가 움직이고 멈추면 멈춘다
     // ----- STEP 카드 3장 -----
     var padX = 28, gapX = 14;
     var cw = (W - padX * 2 - gapX * 2) / 3;
@@ -7306,8 +7575,8 @@
     ctx.fillText(btxt, W / 2 + 8, by + bh / 2 + 1);
     // ----- 움직이는 포인터 · 화살표 (스포트라이트를 향해) -----
     var cx = L.spotCx, cy = L.spotCy, r = L.spotR;
-    var ang = (isCinemaActor() ? 2.42 : -0.72) + Math.sin(t * 3.2) * 0.08;
-    var pr = r + 26 + Math.sin(t * 5.2) * 8;
+    var ang = (cineMode ? 2.42 : -0.72) + Math.sin(gt * 3.2) * 0.08;
+    var pr = r + 26 + Math.sin(gt * 5.2) * 8;
     var px = cx + Math.cos(ang) * pr, py = cy + Math.sin(ang) * pr;
     var pAng = Math.atan2(cy - py, cx - px);
     ctx.save();
@@ -7317,8 +7586,19 @@
     ctx.fillStyle = theme.accent;
     ctx.beginPath(); ctx.arc(0, 0, 30, 0, Math.PI * 2); ctx.fill();
     ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-    ctx.fillStyle = theme.key === 'white' ? '#1d1724' : '#241708';
-    ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(4, -13); ctx.lineTo(4, -5); ctx.lineTo(-10, -5); ctx.lineTo(-10, 5); ctx.lineTo(4, 5); ctx.lineTo(4, 13); ctx.closePath(); ctx.fill();
+    if(cineMode){
+      // 대본 동기화 배우: 화살표 대신 상품 스포트라이트를 가리키는 손 포인터(👉 방향으로 회전한 👆)
+      ctx.save();
+      ctx.rotate(Math.PI / 2);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '32px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+      ctx.fillText('👆', 0, 1);
+      ctx.restore();
+      lastGestureInfo = { kind: 'point', glyph: '👆', x: px, y: py, r: 30, speaking: !!(lip && lip.speaking) };
+    } else {
+      ctx.fillStyle = theme.key === 'white' ? '#1d1724' : '#241708';
+      ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(4, -13); ctx.lineTo(4, -5); ctx.lineTo(-10, -5); ctx.lineTo(-10, 5); ctx.lineTo(4, 5); ctx.lineTo(4, 13); ctx.closePath(); ctx.fill();
+    }
     ctx.restore();
     var tipTxt = (sc.phase === 'demo2') ? '이렇게 마무리!' : '여기 보세요!';
     ctx.font = font(900, 24);
@@ -7858,6 +8138,7 @@
     roundRect(ctx, L.x, L.y, L.w, L.h, rad); ctx.clip();
     if(rec.state === 'ok' && rec.img){
       var iw = rec.img.naturalWidth || rec.img.width || 0, ih = rec.img.naturalHeight || rec.img.height || 0;
+      var frameGeo = null;
       if(iw > 0 && ih > 0){
         var imgZoom = 1.04 + 0.045 * e + (speaking ? 0.012 * Math.sin(nowSec * 3.6) * level : 0);
         var panY = (0.5 - e) * 0.018 + (sc.phase === 'pain' ? 0.01 : 0);
@@ -7865,12 +8146,14 @@
         var dw = iw * cs, dh = ih * cs;
         var ddx = L.x + (L.w - dw) / 2, ddy = L.y + (L.h - dh) / 2 + panY * L.h;
         try{ ctx.drawImage(rec.img, ddx, ddy, dw, dh); }catch(err){}
+        frameGeo = { dx: ddx, dy: ddy, dw: dw, dh: dh, video: false };
       }
       var hl = ctx.createLinearGradient(L.x, L.y, L.x, L.y + L.h);
       hl.addColorStop(0, 'rgba(255,255,255,' + (0.03 + 0.07 * level).toFixed(3) + ')');
       hl.addColorStop(0.45, 'rgba(255,255,255,0)');
       hl.addColorStop(1, 'rgba(0,0,0,0.18)');
       ctx.fillStyle = hl; ctx.fillRect(L.x, L.y, L.w, L.h);
+      paintActorMouth(ctx, actor, frameGeo, lip); // 액자 속 배우 입모양도 대본 발음에 맞춰 움직인다
     } else {
       // 사진을 불러오는 중이거나 막혔을 때의 안전한 기본 액자
       var g = ctx.createLinearGradient(L.x, L.y, L.x + L.w, L.y + L.h);
@@ -8035,15 +8318,29 @@
     var dy = y + (h - dh) * (fy == null ? 0.5 : fy) + (panY || 0);
     try{ ctx.drawImage(img, dx, dy, dw, dh); return true; }catch(e){ return false; }
   }
-  function cineDrawActorPhoto(ctx, actor, rec, x, y, w, h, zoom, fx, fy, panX, panY){
-    // 🎬 영상 배우: 준비된 영상이 있으면 지금 재생 중인 실제 영상 프레임을 그린다 (로드 전에는 포스터 .webp 가 즉시 대신 그려짐)
+  // 배우 사진(또는 보조 영상)이 캔버스에 놓인 위치를 계산한다: 입모양 오버레이를 같은 좌표에 맞춰 그리기 위해
+  function cineActorPhotoGeo(actor, rec, x, y, w, h, zoom, fx, fy, panX, panY){
+    var img = null, isVid = false;
     if(isVideoActor(actor)){
       var vrec = loadActorVideo(actor);
-      if(vrec && vrec.state === 'ok' && vrec.el && vrec.el.readyState >= 2 && vrec.el.videoWidth > 0){
-        if(cineDrawPhoto(ctx, vrec.el, x, y, w, h, zoom, fx, fy, panX, panY)) return true;
-      }
+      if(vrec && vrec.state === 'ok' && vrec.el && vrec.el.readyState >= 2 && vrec.el.videoWidth > 0){ img = vrec.el; isVid = true; }
     }
-    if(rec && rec.state === 'ok' && rec.img && cineDrawPhoto(ctx, rec.img, x, y, w, h, zoom, fx, fy, panX, panY)) return true;
+    if(!img && rec && rec.state === 'ok' && rec.img) img = rec.img;
+    if(!img) return null;
+    var iw = img.videoWidth || img.naturalWidth || img.width || 0, ih = img.videoHeight || img.naturalHeight || img.height || 0;
+    if(!iw || !ih) return null;
+    var cs = Math.max(w / iw, h / ih) * (zoom || 1);
+    var dw = iw * cs, dh = ih * cs;
+    var dx = x + (w - dw) * (fx == null ? 0.5 : fx) + (panX || 0);
+    var dy = y + (h - dh) * (fy == null ? 0.5 : fy) + (panY || 0);
+    return { img: img, video: isVid, dx: dx, dy: dy, dw: dw, dh: dh, iw: iw, ih: ih };
+  }
+  function cineDrawActorPhoto(ctx, actor, rec, x, y, w, h, zoom, fx, fy, panX, panY){
+    // 기본(actorMotion:'script')은 반복 재생 영상 대신 준비된 배우 사진을 그리고, 대본 발음에 맞춘 입모양을 그 위에 그린다
+    var geo = cineActorPhotoGeo(actor, rec, x, y, w, h, zoom, fx, fy, panX, panY);
+    if(geo){
+      try{ ctx.drawImage(geo.img, geo.dx, geo.dy, geo.dw, geo.dh); return geo; }catch(e){}
+    }
     // 사진을 불러오는 중이거나 막혔을 때의 안전한 기본 화면
     var g = ctx.createLinearGradient(x, y, x + w, y + h);
     g.addColorStop(0, '#3b2a45'); g.addColorStop(1, '#1d1528');
@@ -8059,8 +8356,17 @@
     }
     ctx.restore();
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    return false;
+    return null;
   }
+  // 사진 위에 대본 발음 입모양을 그린다(보조 영상 프레임 위에는 그리지 않는다)
+  function paintActorMouth(ctx, actor, geo, lip){
+    if(!geo || geo.video || !lip) return null;
+    var r = drawRealActorMouth(ctx, actor, geo, lip);
+    lastMouthInfo = r || null;
+    return r;
+  }
+  var lastMouthInfo = null;
+  var lastGestureInfo = null;
   function cineMediaDraw(ctx, item, x, y, w, h, zoom, fx, fy, panX, panY){
     if(!item || !item.el) return false;
     if(item.kind === 'video' && item.el.readyState < 2) return false;
@@ -8326,7 +8632,8 @@
   function drawCineDemoSpotlight(ctx, theme, sc, idx, p, t, DL, item){
     var W = S_W, H = S_H;
     var cx = DL.spotCx, cy = DL.spotCy, r = DL.spotR;
-    var pulse = 1 + Math.sin(t * 4.2) * 0.03;
+    var gt = lipClock.t; // 말하는 동안에만 링·점선이 움직인다
+    var pulse = 1 + Math.sin(gt * 4.2) * 0.03;
     var rr = r * pulse;
     ctx.save();
     ctx.fillStyle = 'rgba(5,5,12,0.56)';
@@ -8355,7 +8662,7 @@
     ctx.lineWidth = 8; ctx.strokeStyle = hexToRgba(theme.accent, 0.32);
     ctx.beginPath(); ctx.arc(cx, cy, rr + 10, 0, Math.PI * 2); ctx.stroke();
     ctx.lineWidth = 6; ctx.strokeStyle = theme.accent;
-    ctx.setLineDash([22, 14]); ctx.lineDashOffset = -t * 44;
+    ctx.setLineDash([22, 14]); ctx.lineDashOffset = -gt * 44;
     ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.stroke();
     ctx.setLineDash([]);
     ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255,255,255,0.62)';
@@ -8394,12 +8701,13 @@
       ctx.save();
       roundRect(ctx, ix, iy, insetW, insetH, 22); ctx.clip();
       var iz = 1.04 + 0.03 * e + (speaking ? 0.015 * Math.sin(nowSec * 3.6) * level : 0);
-      cineDrawActorPhoto(ctx, actor, rec, ix, iy, insetW, insetH, iz, 0.5, 0.33, 0, -2);
+      var inGeo = cineDrawActorPhoto(ctx, actor, rec, ix, iy, insetW, insetH, iz, 0.5, 0.33, 0, -2);
       var ig = ctx.createLinearGradient(ix, iy, ix, iy + insetH);
       ig.addColorStop(0, 'rgba(255,255,255,' + (0.05 + 0.06 * level).toFixed(3) + ')');
       ig.addColorStop(0.5, 'rgba(0,0,0,0)');
       ig.addColorStop(1, 'rgba(0,0,0,0.44)');
       ctx.fillStyle = ig; ctx.fillRect(ix, iy, insetW, insetH);
+      paintActorMouth(ctx, actor, inGeo, lip); // 인셋 배우 얼굴의 입모양도 대본 발음에 맞춰 움직인다
       ctx.restore();
       // 깔끔한 시네마 프레임(금빛 + 얇은 흰 줄)
       ctx.lineWidth = 3; ctx.strokeStyle = hexToRgba(theme.accent, 0.72 + 0.28 * (speaking ? level : 0));
@@ -8461,6 +8769,10 @@
     };
     var frame = { x: 0, y: 0, w: W, h: H, s: 1 };
     var zoomState = 1;
+    var mot = actorMotion(lip, nowSec, sc, p); // 말할 때 고개 끄덕·호흡·상체 흔들림(멈추면 고요히)
+    var gestureInfo = null;
+    lastMouthInfo = null;
+    lastGestureInfo = null;
 
     if(ph === 'hook'){
       // ===== 1장면(훅) — 배우 풀스크린 클로즈업 + 느린 돌리인 줌 =====
@@ -8469,7 +8781,8 @@
       ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
       var z = 1.06 + 0.16 * cineEaseOut(p);
       var drift = (p - 0.5) * 22;
-      cineDrawActorPhoto(ctx, actor, rec, 0, 0, W, H, z, 0.5, 0.36, -drift, 0);
+      var hookGeo = cineDrawActorPhoto(ctx, actor, rec, 0, 0, W, H, z, 0.5, 0.36, -drift + mot.dx, mot.dy);
+      paintActorMouth(ctx, actor, hookGeo, lip);
       // 얼굴 쪽 따뜻한 림라이트(말할 때 밝아짐)
       ctx.save();
       try{ ctx.globalCompositeOperation = 'lighter'; }catch(err){}
@@ -8487,6 +8800,8 @@
       var lyH = cineLowerThirdY(layoutT);
       drawCineActingChip(ctx, theme, sc, ph, 30, lyH - 46, 420, 'left');
       cineLowerThird(ctx, theme, actor, layoutT, level, speaking, nowSec, { xLeft: 30 });
+      // 훅 장면: 반갑게 손 인사 — 말하는 동안만 흔들리고 멈추면 멈춘다
+      gestureInfo = drawActorGesture(ctx, theme, actor, ph, lip, lipClock.t, W - 80, H * 0.40, { kind: 'wave', r: 40 });
       cs.actorRect = { x: 0, y: 0, w: W, h: H };
       cs.actorCoverage = 1;
       cs.zoom = Math.round(z * 1000) / 1000;
@@ -8504,10 +8819,11 @@
       ctx.save();
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(topX, 0); ctx.lineTo(botX, H); ctx.lineTo(0, H); ctx.closePath(); ctx.clip();
       var az = 1.06 + 0.10 * e;
-      cineDrawActorPhoto(ctx, actor, rec, 0, 0, 484, H, az, 0.56, 0.36, -pan * 0.5, 0);
+      var painGeo = cineDrawActorPhoto(ctx, actor, rec, 0, 0, 484, H, az, 0.56, 0.36, -pan * 0.5 + mot.dx, mot.dy);
       var ag = ctx.createLinearGradient(0, 0, 470, H);
       ag.addColorStop(0, 'rgba(255,214,150,0.12)'); ag.addColorStop(1, 'rgba(20,14,30,0.32)');
       ctx.fillStyle = ag; ctx.fillRect(0, 0, 500, H);
+      paintActorMouth(ctx, actor, painGeo, lip);
       ctx.restore();
       // 오른쪽: 상품 무드 컷
       var drewP = false;
@@ -8552,6 +8868,8 @@
       var lyH2 = cineLowerThirdY(layoutT);
       drawCineActingChip(ctx, theme, sc, ph, 30, lyH2 - 46, 400, 'left');
       cineLowerThird(ctx, theme, actor, layoutT, level, speaking, nowSec, { xLeft: 30 });
+      // 공감 장면: 가슴에 손을 얹은 듯 차분한 손동작
+      gestureInfo = drawActorGesture(ctx, theme, actor, ph, lip, lipClock.t, 400, 336, { kind: 'palm', r: 34 });
       cs.actorRect = { x: 0, y: 0, w: Math.round(topX), h: H };
       cs.actorCoverage = Math.round((topX * H) / (W * H) * 1000) / 1000;
       cs.productMedia = drewP;
@@ -8577,8 +8895,9 @@
       cineBottomFade(ctx, theme, 0.68, 0.9);
       // 배우 리액션 교차 컷
       var ins = drawCineReactionInset(ctx, theme, actor, rec, sc, idx, p, t, lip, nowSec, DL, layoutT);
-      // STEP 카드 · 배지 · 포인터
-      drawDemoOverlay(ctx, theme, sc, idx, p, t, layoutT);
+      // STEP 카드 · 배지 · 포인터(손가락 포인터)
+      drawDemoOverlay(ctx, theme, sc, idx, p, t, layoutT, lip);
+      gestureInfo = lastGestureInfo;
       cs.productMedia = drewBg || spotDrew;
       cs.spot = { cx: DL.spotCx, cy: Math.round(DL.spotCy), r: Math.round(DL.spotR) };
       cs.actorRect = ins.insetRect; cs.actorCoverage = Math.round((ins.insetRect.w * ins.insetRect.h) / (W * H) * 1000) / 1000;
@@ -8613,10 +8932,11 @@
       ctx.save();
       ctx.beginPath(); ctx.moveTo(hTopX, 0); ctx.lineTo(W, 0); ctx.lineTo(W, H); ctx.lineTo(hBotX, H); ctx.closePath(); ctx.clip();
       var haz = 1.05 + 0.06 * e + (ph === 'cta' ? 0.05 * cineEaseOut(p) : 0);
-      cineDrawActorPhoto(ctx, actor, rec, hTopX - 60, 0, W - hTopX + 90, H, haz, 0.5, 0.36, panH * 0.4, 0);
+      var heroGeo = cineDrawActorPhoto(ctx, actor, rec, hTopX - 60, 0, W - hTopX + 90, H, haz, 0.5, 0.36, panH * 0.4 + mot.dx, mot.dy);
       var hag = ctx.createLinearGradient(hTopX, 0, W, H);
       hag.addColorStop(0, 'rgba(255,190,90,0.24)'); hag.addColorStop(0.55, 'rgba(255,170,60,0.04)'); hag.addColorStop(1, 'rgba(30,12,0,0.40)');
       ctx.fillStyle = hag; ctx.fillRect(hTopX - 70, -40, W - hTopX + 140, H + 80);
+      paintActorMouth(ctx, actor, heroGeo, lip);
       ctx.restore();
       // 금빛 대각선
       ctx.save();
@@ -8633,6 +8953,10 @@
       var lyH3 = cineLowerThirdY(layoutT);
       drawCineActingChip(ctx, theme, sc, ph, 404, lyH3 - 46, 292, 'left');
       cineLowerThird(ctx, theme, actor, layoutT, level, speaking, nowSec, { xLeft: 404, noEq: true });
+      // 혜택: 엄지 척 강조 / 마무리: 아래 링크를 가리키는 손가락
+      gestureInfo = (ph === 'cta')
+        ? drawActorGesture(ctx, theme, actor, ph, lip, lipClock.t, W - 76, H * 0.52, { kind: 'pointDown', r: 36 })
+        : drawActorGesture(ctx, theme, actor, ph, lip, lipClock.t, W - 76, H * 0.47, { kind: 'thumb', r: 36 });
       cs.actorRect = { x: Math.round(hTopX), y: 0, w: Math.round(W - hTopX), h: H };
       cs.actorCoverage = Math.round(((W - hTopX) * H) / (W * H) * 1000) / 1000;
       cs.productMedia = drewH;
@@ -8649,6 +8973,8 @@
       cx: frame.x + frame.w / 2, cy: frame.y + frame.h / 2, sc: 1, frame: frame,
       sceneZoom: zoomState, speakingLevel: level, actingNote: sc.actingNote || '',
       layout: layout, actorCoverage: cs.actorCoverage, insetAlpha: cs.insetAlpha,
+      mouth: lastMouthInfo, gesture: gestureInfo, gestT: Math.round(lipClock.t * 1000) / 1000,
+      motion: { dx: Math.round(mot.dx * 100) / 100, dy: Math.round(mot.dy * 100) / 100 },
       demoStep: isDemoScene(sc) ? demoBadgeText(sc) : '',
       demoActive: isDemoScene(sc) ? demoActiveStep(sc, p) : -1,
       demoSteps: isDemoScene(sc) ? demoStepsOf(sc) : []
@@ -9824,12 +10150,12 @@
         return { t: preview.t, total: total, model: window.__shortsModelState || null, cinema: window.__shortsCinemaState || null };
       },
       scenes: function(){ return (state.scenes || []).map(function(s){ return { phase: s.phase, start: s.start, end: s.end, sub: s.sub, line: s.line, actingNote: s.actingNote || '', demoStep: s.demoStep || '' }; }); },
-      state: function(){ return { theme: studio.theme, model: studio.model, pos: studio.pos, themeFilm: !!(THEMES[studio.theme] && THEMES[studio.theme].film), transDur: CINE_TRANS, layouts: CINE_LAYOUT_LABEL }; },
+      state: function(){ return { theme: studio.theme, model: studio.model, pos: studio.pos, themeFilm: !!(THEMES[studio.theme] && THEMES[studio.theme].film), transDur: CINE_TRANS, layouts: CINE_LAYOUT_LABEL, actorMotion: studio.actorMotion, lipClockT: Math.round(lipClock.t * 1000) / 1000 }; },
       setTheme: function(k){ if(THEMES[k]){ studio.theme = k; refreshStudioPreviewSoon(); } return studio.theme; },
       preview: function(){ return { playing: preview.playing, t: preview.t, recActive: rec.active }; }
     };
     window.__shortsActorAPI = {
-      list: function(){ return ACTORS.map(function(a){ return { id: a.id, name: a.name, age: a.age, role: a.role, outfit: a.outfit, hint: a.hint, img: actorImagePath(a), video: isVideoActor(a), videoPath: isVideoActor(a) ? actorVideoPath(a) : '' }; }); },
+      list: function(){ return ACTORS.map(function(a){ return { id: a.id, name: a.name, age: a.age, role: a.role, outfit: a.outfit, hint: a.hint, img: actorImagePath(a), video: isVideoActor(a), hasVideoFile: hasVideoFile(a), videoPath: hasVideoFile(a) ? actorVideoPath(a) : '', mouth: a.mouth, tone: a.tone }; }); },
       recommend: function(inp){ var r = recommendActor(inp || state.input || readForm()); return { id: r.actor.id, name: r.actor.name, score: r.score, hits: r.hits, matched: r.matched, video: isVideoActor(r.actor) }; },
       selected: function(){ return { model: studio.model, actorId: studio.actorId, illusWho: studio.illusWho, label: modelBadgeText(), autoNote: (el('actorAutoNote') ? el('actorAutoNote').textContent : '') }; },
       imageState: function(id){ var r = ACTOR_IMG[id]; return r ? r.state : 'none'; },
@@ -9839,6 +10165,18 @@
         var v = r.el;
         return { state: r.state, url: r.url, readyState: v.readyState, paused: v.paused, currentTime: Math.round((v.currentTime || 0) * 100) / 100, w: v.videoWidth, h: v.videoHeight, muted: v.muted, loop: v.loop, playsInline: v.playsInline, preload: v.preload, crossOrigin: v.crossOrigin, ended: v.ended };
       }
+    };
+    window.__shortsLipAPI = {
+      // 대본 발음 문자열의 시간별 입모양 계산값(모음 분류·열림 크기) — 검증·디버그용
+      probe: function(text, sec, rate){ return mouthFromCharStream(String(text || ''), Number(sec) || 0, Number(rate) || 1); },
+      // 브라우저 음성 대신 테스트용으로 지금 읽는 문장과 경과 시간을 지정한다(미리보기·영상 모드)
+      setPreviewLip: function(text, sec, rate, mode){
+        if(text == null){ speechQ.current = null; return null; }
+        var nowMs = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+        speechQ.current = { text: String(text), scene: 0, mode: mode || 'preview', rate: Number(rate) || 1, t0: nowMs - (Number(sec) || 0) * 1000 };
+        return { text: speechQ.current.text, sec: Number(sec) || 0 };
+      },
+      clock: function(){ return { t: Math.round(lipClock.t * 1000) / 1000, wall: lipClock.wall }; }
     };
   }
   init();
