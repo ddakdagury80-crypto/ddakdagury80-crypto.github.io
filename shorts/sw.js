@@ -1,5 +1,5 @@
 /* 쇼핑쇼츠 메이커 — 홈 화면에 앱처럼 설치했을 때 오프라인에서도 열리도록 돕는 서비스 워커 */
-var CACHE_NAME = 'shopping-shorts-maker-v11';
+var CACHE_NAME = 'shopping-shorts-maker-v12';
 var CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function(event){

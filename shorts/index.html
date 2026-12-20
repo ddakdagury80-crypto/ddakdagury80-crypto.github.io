@@ -826,7 +826,7 @@
       </div>
     </div>
     <div class="header-badges">
-      <span class="badge-pill version-badge" id="appVersionBadge">버전 12.21 · AI 영상 편집기</span>
+      <span class="badge-pill version-badge" id="appVersionBadge">버전 12.21 · 모델·외부영상 겸용</span>
       <span class="badge-pill">📴 인터넷 없이도 대본·영상 작동</span>
       <span class="badge-pill">🎬 세로 9:16 영상 저장</span>
       <span class="badge-pill">🔗 링크 완성은 인터넷 필요</span>
@@ -1130,19 +1130,40 @@
     <!-- 🔊 소리 방식 -->
     <div class="sub-head">
       <h3>🔊 소리 방식</h3>
-      <span class="studio-count" id="audioModeBadge">원본 목소리</span>
+      <span class="studio-count" id="audioModeBadge">기기 목소리</span>
     </div>
     <div class="audio-mode-grid" role="radiogroup" aria-label="소리 방식 선택">
       <label class="style-option wide">
-        <input class="sr-radio" type="radio" name="audioMode" value="original" checked>
-        <span class="style-box"><strong>🎬 넣은 영상의 원본 목소리 그대로 쓰기 (기본 추천)</strong><span>외부 AI 영상에 들어 있는 배우 목소리·입모양을 그대로 살리고, 은은한 배경음악만 살짝 섞어요. 브라우저 읽기는 꺼져요.</span></span>
+        <input class="sr-radio" type="radio" name="audioMode" value="original">
+        <span class="style-box"><strong>🎬 넣은 영상의 원본 목소리 그대로 쓰기 (외부 AI 영상용)</strong><span>외부 AI 영상에 들어 있는 배우 목소리·입모양을 그대로 살리고, 은은한 배경음악만 살짝 섞어요. 브라우저 읽기는 꺼져요. 영상 클립을 넣으면 자동으로 이 방식으로 바뀌어요.</span></span>
       </label>
       <label class="style-option wide">
-        <input class="sr-radio" type="radio" name="audioMode" value="tts">
-        <span class="style-box"><strong>🗣️ 기기 목소리로 읽어주기 (사진·무음 영상용)</strong><span>사진이나 소리 없는 영상에 대본 대사를 기기 음성으로 읽어 줘요. 브라우저 읽기 음성은 미리보기 소리로만 나오고 영상 파일에는 들어가지 않아요.</span></span>
+        <input class="sr-radio" type="radio" name="audioMode" value="tts" checked>
+        <span class="style-box"><strong>🗣️ 기기 목소리로 읽어주기 (내장 모델·사진 기본)</strong><span>내장 모델이나 사진·소리 없는 영상에 대본 대사를 기기 음성으로 읽어 줘요. 브라우저 읽기 음성은 미리보기 소리로만 나오고 영상 파일에는 들어가지 않아요.</span></span>
       </label>
     </div>
-    <p class="hint" id="audioModeHint">넣은 영상의 원본 목소리를 살려 녹화해요. 배경음악은 원본 목소리가 잘 들리도록 은은하게만 섞여요.</p>
+    <p class="hint" id="audioModeHint">🎬 넣은 외부 AI 영상 클립이 없어서 내장 모델과 기기 목소리로 바로 미리보기·녹화할 수 있어요. 외부 AI 영상 클립을 넣으면 원본 목소리 방식으로 자동 전환돼요.</p>
+
+    <!-- 출연 모델 고르기 -->
+    <div class="sub-head">
+      <h3>출연 모델 고르기</h3>
+      <span class="studio-count" id="modelBadge">유나</span>
+    </div>
+    <p class="sub-note">실사 한국인 모델 11명 — <strong>영상 모델 6명</strong>(수진·지연·유나·동현·민준·영호)은 모든 장면에서 실제로 움직이는 AI 영상으로 연기하고, <strong>사진 모델 5명</strong>은 입 모양 변형 없이 부드러운 카메라 줌·호흡·눈 깜빡임만으로 자연스럽게 보여요. 외부 AI 영상 클립을 넣지 않으면 고른 내장 모델이 기본으로 나오고, 외부 AI 영상 클립을 1개 이상 넣으면 <strong>넣은 영상 클립이 우선 재생</strong>돼요.</p>
+    <button type="button" class="btn btn-soft actor-auto-btn" id="actorAutoBtn">✨ 상품에 맞는 모델 자동 고르기</button>
+    <p class="actor-auto-note" id="actorAutoNote">상품명을 넣고 대본을 만들면 상품에 가장 어울리는 실사 모델을 자동으로 골라 드려요.</p>
+    <div class="actor-grid" id="actorGrid" role="radiogroup" aria-label="실사 모델 11명(영상 모델 6명 + 사진 모델 5명) 중 고르기"></div>
+    <div class="chips model-chips" id="modelChips" role="radiogroup" aria-label="다른 출연 모델 선택">
+      <button type="button" class="chip model-chip" data-model="custom" role="radio" aria-checked="false" aria-pressed="false">📸 내 사진·영상 모델로 넣기</button>
+      <button type="button" class="chip model-chip" data-model="illus" role="radio" aria-checked="false" aria-pressed="false">🎨 일러스트 캐릭터(유나·민준)</button>
+      <button type="button" class="chip model-chip" data-model="off" role="radio" aria-checked="false" aria-pressed="false">📁 내 영상만 쓰기(끄기)</button>
+    </div>
+    <div class="chips illus-chips hidden" id="illusChips" role="radiogroup" aria-label="일러스트 캐릭터 선택">
+      <button type="button" class="chip illus-chip" data-illus="yuna" role="radio" aria-checked="true" aria-pressed="true">👩 유나</button>
+      <button type="button" class="chip illus-chip" data-illus="minjun" role="radio" aria-checked="false" aria-pressed="false">🧑 민준</button>
+    </div>
+    <input type="file" id="modelFileInput" class="sr-only" accept="image/*,video/*" aria-label="내 사진 또는 영상 모델 넣기">
+    <p class="hint" id="modelHint">기본은 상품에 어울리는 영상 모델이 자동으로 골라져요. 외부 AI 영상 클립을 1개 이상 넣으면 넣은 클립이 우선 재생되고, 클립을 모두 빼면 고른 내장 모델이 다시 나와요. 「📁 내 영상만 쓰기(끄기)」는 내장 모델 없이 넣은 영상·사진만으로 만들 때 고르세요.</p>
 
     <!-- 장면별 클립·사진 연결 -->
     <div class="sub-head">
@@ -5884,10 +5905,10 @@
   };
 
   var studio = {
-    pos: 'bottom', theme: 'cinemaDrama', badge: true, bgm: 'calm', recMode: 'full', audioMode: 'original',
+    pos: 'bottom', theme: 'cinemaDrama', badge: true, bgm: 'calm', recMode: 'full', audioMode: 'tts', autoHadVideo: false,
     audioBuffer: null, audioName: '',
     voiceBuffer: null, voiceName: '', voiceSource: '',
-    model: 'off', actorId: 'yuna', illusWho: 'yuna', actorManual: false, actorManualName: '', customModel: null,
+    model: 'actor', actorId: 'yuna', illusWho: 'yuna', actorManual: false, actorManualName: '', customModel: null,
     actorMotion: 'video' // 영상 모델 6명은 모든 장면에서 실제로 움직이는 actors/<id>.mp4 영상으로 연기한다 (사진 모델 5명은 잔잔한 줌·호흡·눈 깜빡임)
   };
   var MODEL_LABEL = { actor: '실사 배우', illus: '일러스트 캐릭터', custom: '내 사진·영상 모델', off: '배우 끄기' };
@@ -6071,7 +6092,7 @@
   }
   // 영상 배우 재생/일시정지를 미리보기 ▶ 재생·MP4 녹화 상태와 맞춘다
   function syncActorVideoPlay(play){
-    if(studio.model !== 'actor') return;
+    if(!isBuiltinActorActive()) return;
     var a = actorById(studio.actorId) || ACTORS[0];
     if(!isVideoActor(a)) return;
     var rec = loadActorVideo(a);
@@ -6087,7 +6108,7 @@
     }catch(e){}
   }
   function resetActorVideo(){
-    if(studio.model !== 'actor') return;
+    if(!isBuiltinActorActive()) return;
     var a = actorById(studio.actorId) || ACTORS[0];
     if(!isVideoActor(a)) return;
     var rec = ACTOR_VID[a.id];
@@ -6277,19 +6298,19 @@
     var a = rec.actor;
     var head = '✨ <strong>' + a.name + '(' + a.outfit + '·' + a.role + ')</strong>';
     if(rec.matched && rec.hits.length){
-      return head + ' 추천 — ‘' + rec.hits.slice(0, 3).join('’, ‘') + '’ 낱말에 어울려요. 다른 배우를 누르면 바로 바뀌어요.';
+      return head + ' 추천 — ‘' + rec.hits.slice(0, 3).join('’, ‘') + '’ 낱말에 어울려요. 다른 모델을 누르면 바로 바뀌어요.';
     }
     var why = (inp && inp.kind === 'food') ? '먹는 음식' : '기본';
-    return head + ' 추천 — ' + why + ' 추천이에요. 다른 배우를 누르면 바로 바뀌어요.';
+    return head + ' 추천 — ' + why + ' 추천이에요. 다른 모델을 누르면 바로 바뀌어요.';
   }
   function updateActorAutoNote(rec, inp){
     var box = el('actorAutoNote'); if(!box) return;
     if(rec && rec.actor){ box.innerHTML = actorReasonText(rec, inp); }
     else if(studio.model === 'actor'){
       var a = actorById(studio.actorId) || actorById('yuna');
-      box.innerHTML = '✨ <strong>' + a.name + '(' + a.outfit + '·' + a.role + ')</strong> 선택됨 — 「✨ 상품에 맞는 배우 자동 추천」을 누르면 상품에 어울리는 배우를 다시 골라요.';
+      box.innerHTML = '✨ <strong>' + a.name + '(' + a.outfit + '·' + a.role + ')</strong> 선택됨 — 「✨ 상품에 맞는 모델 자동 고르기」를 누르면 상품에 어울리는 모델을 다시 골라요.';
     } else {
-      box.textContent = '지금은 다른 출연 모델을 고른 상태예요. 「✨ 상품에 맞는 배우 자동 추천」을 누르면 실사 배우로 다시 바꿔요.';
+      box.textContent = '지금은 다른 출연 모델을 고른 상태예요. 「✨ 상품에 맞는 모델 자동 고르기」를 누르면 실사 모델로 다시 바꿔요.';
     }
   }
   function applyActorRecommend(silent, inp){
@@ -6305,7 +6326,7 @@
     updateModelUI();
     updateActorAutoNote(rec, inp);
     refreshStudioPreviewSoon();
-    if(!silent) toast('상품에 어울리는 배우로 ' + rec.actor.name + ' 님을 골랐어요');
+    if(!silent) toast('상품에 어울리는 모델로 ' + rec.actor.name + ' 님을 골랐어요');
     return rec;
   }
 
@@ -6340,14 +6361,15 @@
     var b = el('modelBadge'); if(b) b.textContent = modelBadgeText();
     var h = el('modelHint');
     if(h){
-      if(studio.model === 'off') h.textContent = '배우를 껐어요. 기본 배경과 사용 시연 표시만으로 영상을 만들어요.';
-      else if(studio.model === 'custom' && studio.customModel) h.textContent = '내 사진·영상(' + studio.customModel.name + ')을 배우 자리에 넣었어요. 말하는 동안 음파 표시가 움직여요.';
-      else if(studio.model === 'custom') h.textContent = '내 사진·영상을 넣으면 배우 자리에 나와 말하는 느낌을 살려 줘요.';
+      if(studio.model === 'off') h.textContent = '내장 모델을 껐어요. 넣은 영상·사진만으로 영상을 만들어요. 외부 AI 영상 클립을 다시 넣으면 클립이 바로 재생돼요.';
+      else if(studio.model === 'custom' && studio.customModel) h.textContent = '내 사진·영상(' + studio.customModel.name + ')을 모델 자리에 넣었어요. 말하는 동안 음파 표시가 움직여요.';
+      else if(studio.model === 'custom') h.textContent = '내 사진·영상을 넣으면 모델 자리에 나와 말하는 느낌을 살려 줘요.';
       else if(studio.model === 'illus') h.textContent = '일러스트 캐릭터 ' + (studio.illusWho === 'minjun' ? '민준' : '유나') + '이(가) 화면에 나와 장면마다 표정·손짓을 바꿔요.';
       else {
         var a = actorById(studio.actorId) || actorById('yuna');
-        if(isVideoActor(a)) h.textContent = '🎬 영상 모델 ' + a.name + '(' + a.age + ' · ' + a.outfit + ') — 모든 장면에서 실제로 움직이는 AI 영상(actors/' + a.id + '.mp4)으로 연기해요. 상품에 꼭 맞는 시연 영상이 있을 때만 시연 컷이 재생돼요.';
-        else h.textContent = '📷 사진 모델 ' + a.name + '(' + a.age + ' · ' + a.outfit + ') — 입 모양 변형 없이 부드러운 카메라 줌·호흡·눈 깜빡임으로 자연스럽게 보여요. 다른 배우를 누르면 바로 바뀌어요.';
+        if(hasUsableVideoMedia()) h.textContent = '🎬 넣은 외부 AI 영상 클립이 우선 재생돼요. 고른 내장 모델 ' + a.name + '(' + a.outfit + ')은 클립을 모두 빼면 다시 나와요.';
+        else if(isVideoActor(a)) h.textContent = '🎬 영상 모델 ' + a.name + '(' + a.age + ' · ' + a.outfit + ') — 모든 장면에서 실제로 움직이는 AI 영상(actors/' + a.id + '.mp4)으로 연기해요. 상품에 꼭 맞는 시연 영상이 있을 때만 시연 컷이 재생돼요.';
+        else h.textContent = '📷 사진 모델 ' + a.name + '(' + a.age + ' · ' + a.outfit + ') — 입 모양 변형 없이 부드러운 카메라 줌·호흡·눈 깜빡임으로 자연스럽게 보여요. 다른 모델을 누르면 바로 바뀌어요.';
       }
     }
   }
@@ -6382,7 +6404,7 @@
       updateModelUI();
       updateActorAutoNote(null, state.input);
       refreshStudioPreviewSoon();
-      toast('배우를 껐어요');
+      toast('내장 모델을 껐어요 — 넣은 영상·사진만으로 만들어요');
       return;
     }
     if(actorById(mode)){ setActor(mode); return; }
@@ -6660,13 +6682,38 @@
       });
     });
   }
+  // 외부 AI 영상 클립이 들어오면 원본 목소리 모드로, 클립이 모두 빠지면 기기 목소리 모드로 자동 전환한다.
+  // 영상 클립이 생기거나 사라지는 순간에만 바꾸므로, 그 뒤에 사용자가 직접 고른 방식은 그대로 둔다.
+  function autoSyncAudioModeForMedia(){
+    var hasVid = hasUsableVideoMedia();
+    if(!!studio.autoHadVideo === hasVid) return false;
+    studio.autoHadVideo = hasVid;
+    if(hasVid){
+      if(studio.audioMode !== 'original'){
+        studio.audioMode = 'original';
+        try{ stopPreviewInternal(); stopTts(); }catch(e){}
+        toast('외부 AI 영상 클립이 들어와 원본 목소리 모드로 자동 전환했어요');
+        return true;
+      }
+    } else {
+      if(studio.audioMode !== 'tts'){
+        studio.audioMode = 'tts';
+        try{ stopPreviewInternal(); stopTts(); }catch(e){}
+        toast('넣은 영상 클립을 모두 빼서 기기 목소리 모드로 자동 전환했어요');
+        return true;
+      }
+    }
+    return false;
+  }
   function afterMediaChange(){
     lastActiveMediaId = '';
+    try{ autoSyncAudioModeForMedia(); }catch(e){}
     if(!state.generated) return;
     renderMediaList();
     renderSceneAssign();
     updateMediaCount();
     try{ updateAudioModeUI(); }catch(e){}
+    try{ updateModelUI(); }catch(e){}
     if(!preview.playing && !rec.active){ drawFrame(preview.t, false); }
   }
   function updateMediaCount(){
@@ -6721,9 +6768,14 @@
     lastActorRec = null;
     try{ state.selectedHook = 0; state.generated = false; }catch(e){}
     try{ clearVideoResult(); }catch(e){}
-    studio.model = 'off';
+    studio.model = 'actor';
     studio.actorManual = false;
     studio.actorManualName = '';
+    // 새 상품 기본값: 외부 영상 클립이 있으면 원본 목소리, 없으면 기기 목소리
+    var hadVid = false;
+    try{ hadVid = hasUsableVideoMedia(); }catch(e){ hadVid = false; }
+    studio.autoHadVideo = hadVid;
+    studio.audioMode = hadVid ? 'original' : 'tts';
     lastActiveMediaId = '';
     try{
       if(typeof window !== 'undefined'){ window.__shortsDramaSub = null; window.__shortsCinemaState = null; window.__shortsModelState = null; window.__shortsEndTitle = null; }
@@ -6986,9 +7038,11 @@
       if(orig){
         hint.textContent = hasVid
           ? '🎬 넣은 영상의 원본 목소리와 입모양을 그대로 살려 녹화해요. 은은한 배경음악이 함께 섞이고, 브라우저 읽기는 꺼져요.'
-          : '아직 넣은 영상 클립이 없어요. 외부 AI 영상 클립을 넣으면 그 영상의 원본 목소리를 그대로 살려요. 사진만 넣을 때는 「기기 목소리로 읽어주기」를 골라 주세요.';
+          : '아직 넣은 영상 클립이 없어요. 외부 AI 영상 클립을 넣으면 그 영상의 원본 목소리를 그대로 살려요. 내장 모델·사진만으로 만들 때는 「기기 목소리로 읽어주기」를 골라 주세요.';
       } else {
-        hint.textContent = '🗣️ 사진이나 소리 없는 영상에 대본 대사를 기기 목소리로 읽어 줘요. 브라우저 읽기 음성은 미리보기에서만 들리고 영상 파일에는 들어가지 않아요. 파일에 목소리를 넣으려면 아래 「내 목소리 녹음하기·음성 파일 넣기」를 이용하세요.';
+        hint.textContent = hasVid
+          ? '🗣️ 넣은 영상 클립이 있어도 직접 고른 대로 기기 목소리로 대본 대사를 읽어 줘요. 이때는 영상 클립의 원본 소리는 꺼져요. 브라우저 읽기 음성은 미리보기에서만 들리고 영상 파일에는 들어가지 않아요.'
+          : '🗣️ 내장 모델·사진에 대본 대사를 기기 목소리로 읽어 줘요. 브라우저 읽기 음성은 미리보기에서만 들리고 영상 파일에는 들어가지 않아요. 파일에 목소리를 넣으려면 아래 「내 목소리 녹음하기·음성 파일 넣기」를 이용하세요.';
       }
     }
     applyAudioModeGains();
@@ -7903,7 +7957,7 @@
     // 🎬 순수 영화 드라마 모드: 내장 배우를 쓸 때만 시연 클립 규칙을 따른다
     var demoId = '';
     var sc = state.scenes[idx];
-    if(studio.model === 'actor' && isDramaTheme() && sc && isDemoScene(sc)){
+    if(isBuiltinActorActive() && isDramaTheme() && sc && isDemoScene(sc)){
       var info = currentDemoClipInfo();
       if(info && info.rec && info.rec.state === 'ok' && info.rec.el && info.rec.el.readyState >= 2 && info.rec.el.videoWidth > 0) demoId = info.id;
     }
@@ -9276,7 +9330,7 @@
   }
 
   function drawModelLayer(ctx, theme, sc, idx, p, t, lip, layoutT){
-    var modelOn = studio.model !== 'off';
+    var modelOn = studio.model !== 'off' && !(studio.model === 'actor' && hasUsableVideoMedia());
     var pose = poseForScene(sc, idx);
     if(!modelOn){
       lastModelState = { model: 'off', who: 'off', pose: pose, lipOpen: 0, speaking: false, src: lip.src, blink: 0, sceneIdx: idx, phase: sc.phase, demo: isDemoScene(sc), t: t,
@@ -9342,7 +9396,10 @@
     demo_crosscut: '시연 · 상품 클로즈업 + 배우 리액션 교차 컷',
     hero_ending: '엔딩 · 히어로 컷'
   };
-  function isCinemaActor(){ return studio.model === 'actor'; }
+  function hasExternalVideoMedia(){ return hasUsableVideoMedia(); }
+  // 내장 실사 모델은 외부 AI 영상 클립이 1개도 없을 때 기본으로 나온다. 클립이 들어오면 클립이 우선이다.
+  function isBuiltinActorActive(){ return studio.model === 'actor' && !hasUsableVideoMedia(); }
+  function isCinemaActor(){ return isBuiltinActorActive(); }
   function cineRand(i, s){ var x = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; return x - Math.floor(x); }
   function cineClamp01(v){ return v < 0 ? 0 : (v > 1 ? 1 : v); }
   function cineSmooth(a, b, v){ return cineClamp01((v - a) / Math.max(0.0001, b - a)); }
@@ -10829,7 +10886,7 @@
     else if(allowPlay) syncSceneVideos(idx); else pauseAllVideos();
     var lip = computeLip(t, allowPlay, idx);
     lastFrameLip = lip;
-    var modelOn = studio.model !== 'off';
+    var modelOn = studio.model !== 'off' && !(studio.model === 'actor' && hasUsableVideoMedia());
     var cinemaActor = isCinemaActor();
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -11444,7 +11501,7 @@
     var f = el('recBarFill'); if(f) f.style.width = Math.max(0, Math.min(100, pct)) + '%';
   }
   function withActorImageReady(fn){
-    if(studio.model !== 'actor'){ fn(); return; }
+    if(!isBuiltinActorActive()){ fn(); return; }
     var actor = actorById(studio.actorId) || ACTORS[0];
     var recA = loadActorImage(actor);
     var recV = isVideoActor(actor) ? loadActorVideo(actor) : null;
@@ -12272,7 +12329,7 @@
         var autoN = 0, okN = 0;
         for(var mi = 0; mi < media.items.length; mi++){ if(media.items[mi].auto) autoN++; if(media.items[mi].status === 'ok') okN++; }
         var ms = (typeof window !== 'undefined' ? window.__shortsModelState : null) || null;
-        return { theme: studio.theme, model: studio.model, pos: studio.pos, themeFilm: !!(THEMES[studio.theme] && THEMES[studio.theme].film), themeDrama: isDramaTheme(), transDur: CINE_TRANS, layouts: CINE_LAYOUT_LABEL, actorMotion: studio.actorMotion, actorId: aSel ? aSel.id : '', actorName: aSel ? aSel.name : '', actorIsVideo: aSel ? isVideoActor(aSel) : false, kind: (function(){ try{ return productIsFood() ? 'food' : 'item'; }catch(e){ return ''; } })(), mediaCount: media.items.length, mediaOk: okN, autoImages: autoN, matchedClip: mA ? { id: mA.id, label: mA.label } : null, mouthState: ms ? (ms.mouthState || 'none') : 'none', previewT: Math.round(preview.t * 100) / 100, lipClockT: Math.round(lipClock.t * 1000) / 1000, ttsSpeaking: ttsSpeaking, ttsStartMs: Math.round(ttsStartMs * 100) / 100, ttsBoundaryChar: ttsBoundaryChar, ttsRate: (SPEED_PRESETS[ttsSpeed] || SPEED_PRESETS.natural).rate, actorPitch: actorVoicePitch() }; },
+        return { theme: studio.theme, model: studio.model, pos: studio.pos, themeFilm: !!(THEMES[studio.theme] && THEMES[studio.theme].film), themeDrama: isDramaTheme(), transDur: CINE_TRANS, layouts: CINE_LAYOUT_LABEL, actorMotion: studio.actorMotion, actorId: aSel ? aSel.id : '', actorName: aSel ? aSel.name : '', actorIsVideo: aSel ? isVideoActor(aSel) : false, kind: (function(){ try{ return productIsFood() ? 'food' : 'item'; }catch(e){ return ''; } })(), mediaCount: media.items.length, mediaOk: okN, autoImages: autoN, externalVideo: hasUsableVideoMedia(), builtinActorActive: isBuiltinActorActive(), audioMode: studio.audioMode, originalAudio: isOriginalAudioMode(), autoHadVideo: !!studio.autoHadVideo, matchedClip: mA ? { id: mA.id, label: mA.label } : null, mouthState: ms ? (ms.mouthState || 'none') : 'none', previewT: Math.round(preview.t * 100) / 100, lipClockT: Math.round(lipClock.t * 1000) / 1000, ttsSpeaking: ttsSpeaking, ttsStartMs: Math.round(ttsStartMs * 100) / 100, ttsBoundaryChar: ttsBoundaryChar, ttsRate: (SPEED_PRESETS[ttsSpeed] || SPEED_PRESETS.natural).rate, actorPitch: actorVoicePitch() }; },
       drama: function(){
         var o = {};
         for(var k in DEMO_VID){ var r = DEMO_VID[k]; o[k] = { state: r.state, readyState: r.el.readyState, paused: r.el.paused, currentTime: Math.round((r.el.currentTime || 0) * 100) / 100, w: r.el.videoWidth, h: r.el.videoHeight, url: r.url }; }
