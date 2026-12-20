@@ -1,6 +1,8 @@
 /* 쇼핑쇼츠 메이커 — 홈 화면에 앱처럼 설치했을 때 오프라인에서도 열리도록 돕는 서비스 워커 */
-var CACHE_NAME = 'shopping-shorts-maker-v1';
-var CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
+var CACHE_NAME = 'shopping-shorts-maker-v2';
+var CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
+  './actors/soojin.webp', './actors/jiyeon.webp', './actors/yuna.webp', './actors/seoyeon.webp', './actors/hayoung.webp',
+  './actors/donghyun.webp', './actors/minjun.webp', './actors/taehyun.webp', './actors/chaeyoung.webp', './actors/junho.webp', './actors/youngho.webp'];
 
 self.addEventListener('install', function(event){
   event.waitUntil(
