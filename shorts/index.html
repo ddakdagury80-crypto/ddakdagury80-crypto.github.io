@@ -166,6 +166,9 @@
 
   /* 영상 길이 */
   .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+  .seg.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
+  .seg.four .seg-box{padding:7px 2px;}
+  .seg.four .seg-box span{font-size:10.5px;word-break:keep-all;}
   .seg-option,.style-option{position:relative;display:block;min-width:0;}
   .sr-radio{
     position:absolute;width:1px;height:1px;margin:-1px;padding:0;
@@ -927,7 +930,7 @@
 
     <div class="field">
       <span class="field-label" id="lengthLabel"><span>영상 길이</span></span>
-      <div class="seg" role="radiogroup" aria-labelledby="lengthLabel">
+      <div class="seg four" role="radiogroup" aria-labelledby="lengthLabel">
         <label class="seg-option">
           <input class="sr-radio" type="radio" name="length" value="15">
           <span class="seg-box"><strong>15초</strong><span>짧고 굵게</span></span>
@@ -939,6 +942,10 @@
         <label class="seg-option">
           <input class="sr-radio" type="radio" name="length" value="45">
           <span class="seg-box"><strong>45초</strong><span>자세하게</span></span>
+        </label>
+        <label class="seg-option">
+          <input class="sr-radio" type="radio" name="length" value="60">
+          <span class="seg-box"><strong>60초</strong><span>풍성하게</span></span>
         </label>
       </div>
     </div>
@@ -1688,6 +1695,9 @@
     if(inp.catLabel) parts.push(inp.catLabel);
     if(inp.mall) parts.push(inp.mall);
     if(inp.hintText) parts.push(inp.hintText);
+    if(inp.desc) parts.push(inp.desc);
+    if(inp.description) parts.push(inp.description);
+    if(inp.features) parts.push([].concat(inp.features).join(' '));
     return parts.join(' ');
   }
   function keywordHits(text, words){
@@ -1706,34 +1716,129 @@
     }
     return hits;
   }
+  /* ----- 상품이 '먹는 음식'인지 '쓰는 물건'인지: 이름·카테고리·설명·단위를 함께 점수화하고 헷갈리는 예외를 먼저 차단 ----- */
+  // 화장품·세정·위생 용품의 재료+제형 조합 (예: 비타민 세럼, 콜라겐 크림, 사과향 샴푸, 녹차 토너) → 음식 낱말이 있어도 쓰는 물건
+  var USE_FORM_RE = /(핸드|바디|수분|보습|선|썬|아이|눈가|주름|탄력|미백|진정|쿨링|시카|병풀|어성초|녹차|쌀|콜라겐|비타민|레티놀|히알루론|나이아신|펩타이드|아스타잔틴|글루타치온|세라마이드|판테놀|프로폴리스|로즈|알로에|복숭아|사과|레몬|자몽|딸기|체리|포도|유자|허니|꿀|우유|아보카도|코코넛|마카다미아|시어버터|올리브|녹두|검은콩|쑥|연꽃|매화|인삼|홍삼|달팽이|두피|모발|헤어)\s*(크림|세럼|앰플|에센스|로션|스킨|토너|미스트|스프레이|패드|마스크팩|마스크|팩|젤|폼|오일|워시|솝|비누|밤|스틱|립밤|틴트|클렌저|클렌징|필링|샴푸|린스|트리트먼트|컨디셔너|바디워시|핸드워시|선크림|썬크림|아이크림|핸드크림|바디크림|수분크림|립스틱|블러셔|파운데이션|컨실러|마스카라)/;
+  // 어디에 쓰이는지가 분명한 쓰는 물건 낱말
+  var USE_PRODUCT_RE = /(치약|가글|구강청결|마우스워시|칫솔|치실|구강\s*용액|샴푸|린스|컨디셔너|트리트먼트|바디워시|바디로션|핸드워시|핸드크림|바디크림|수분크림|선크림|썬크림|아이크림|폼클렌징|클렌징|클렌저|세안제|비누|입욕제|배쓰밤|립밤|마스크팩|시트마스크|화장솜|화장품|토너|스킨|로션|세럼|앰플|에센스|크림|향수|디퓨저|방향제|탈취제|방습제|제습제|방향|캔들|룸스프레이|패브릭스프레이|섬유탈취|물티슈|티슈|키친타월|세탁세제|주방세제|세제|섬유유연제|유연제|표백제|세정제|청소포|걸레|밀대|수세미|행주|고무장갑|닦는|와이프|물걸레|면도기|제모기|혀클리너)/;
+  // '사과향·복숭아향·레몬향·자몽향…' 같은 향/맛 이름
+  var SCENT_RE = /(사과|복숭아|레몬|자몽|딸기|체리|수박|멜론|포도|오렌지|라임|코코넛|바닐라|라벤더|유칼립투스|솔잎|민트|베이비|플로럴|코튼|머스크|시트러스|피치|후레쉬|후레시|허브|장미|꽃|녹차|홍차|커피|초코|우유|꿀|유자|매실|인삼|홍삼)\s*(향|맛|향기)/;
+  // 향 이름 옆에 있어도 실제로는 먹거리인 제품 명사
+  var FOOD_PRODUCT_NOUN_RE = /(과자|사탕|젤리|초콜릿|초코|빵|케이크|도넛|쿠키|크래커|아이스크림|젤라또|빙수|요거트|요구르트|우유|음료|주스|쥬스|에이드|스무디|탄산수|밀크티|버블티|라떼|시리얼|그래놀라|오트밀|디저트|스낵|마시멜로|푸딩|양갱|떡|한과|약과|잼|시럽|소스|드레싱|양념|식품|떡볶이|라면|만두|김밥|도시락|샌드위치|피자|치킨|머핀|타르트|와플|팬케이크|마카롱|브라우니|빵|차\s|홍차|녹차|보리차|유자차|대추차|생강차|매실차|커피|원두|드립백|티백|분말|가루|생크림|휘핑크림|사워크림|커피크림|크림치즈|크림스프|아이스크림|올리브오일|올리브유|참기름|들기름|카놀라유|포도씨유|현미유|땅콩오일|트러플오일|아보카도오일|마카다미아오일|헤이즐넛오일|코코넛오일|호떡|약식|찹쌀떡|인절미)/;
+  // '딸기맛 치약', '사과향 샴푸'처럼 맛·향 성분이 붙은 쓰는 물건
+  var FLAVORED_USE_RE = /(사과|복숭아|레몬|자몽|딸기|체리|포도|수박|멜론|오렌지|라임|바닐라|민트|허브|녹차|홍차|커피|초코|우유|꿀|유자|매실|인삼|홍삼|피치)\s*(향|맛)\s*\S{0,4}\s*(치약|가글|샴푸|린스|컨디셔너|트리트먼트|바디워시|바디로션|핸드크림|바디크림|수분크림|선크림|썬크림|아이크림|립밤|립스틱|틴트|세제|세탁세제|주방세제|섬유유연제|방향제|디퓨저|캔들|스프레이|물티슈|크림|로션|워시|클렌징|폼|팩|마스크|패드|미스트|세럼|오일)/;
+  // 확실히 먹는 쪽인 강한 신호 (유산균·비타민·홍삼·콜라겐 젤리·밀키트·드립백·원두·티백·콤부차·효소·올리브오일·참기름·견과류·과일·채소·수산물·정육·간편식·소스·양념)
+  var FOOD_STRONG_RE = /(프로틴|단백질\s*(쉐이크|파우더|보충제|드링크|워터|바)|콜라겐\s*젤리|유산균|프로바이오틱스|비타민|루테인|홍삼|오메가\s*3?|밀키트|드립백|원두|티백|콤부차|효소|올리브\s*오일|올리브유|참기름|들기름|견과류|과일|채소|수산물|정육|간편식|소스|양념|건강기능식품|영양제|보양식|홍삼정|홍삼스틱|멀티비타민|콜라겐\s*젤리|식용\s*프로폴리스|먹는\s*프로폴리스|프로폴리스\s*(스프레이|액|드롭)|유산균\s*(스틱|젤리|캡슐|정))/;
+  // 화장품 성분+제형이라 음식 강한 신호여도 쓰는 물건인 조합
+  var COSMETIC_FORM_TAIL_RE = /(크림|세럼|앰플|에센스|로션|스킨|토너|미스트|패드|마스크팩|마스크|샴푸|린스|컨디셔너|트리트먼트|바디워시|바디로션|핸드크림|바디크림|수분크림|선크림|썬크림|아이크림|립밤|립스틱|틴트|치약|가글|세제|유연제|방향제|디퓨저|캔들|향수|물티슈|스프레이|클렌징|폼|오일|비누|워시)/;
   function detectProductKindDetail(inp){
     var isObj = (inp && typeof inp === 'object');
-    var nameText = isObj ? [inp.name || '', inp.spokenName || ''].join(' ') : String(inp || '');
+    var rawName = isObj ? String(inp.name || '') : String(inp || '');
+    var nameText = isObj ? [inp.name || '', inp.spokenName || ''].join(' ') : rawName;
     var benText = isObj && inp.benefits ? [].concat(inp.benefits).join(' ') : '';
+    var descText = isObj ? [inp.desc || '', inp.description || '', inp.hintText || '', inp.features ? [].concat(inp.features).join(' ') : ''].join(' ') : '';
     var catText = isObj ? [inp.category || '', inp.catLabel || '', inp.mall || ''].join(' ') : '';
     var foodScore = 0, itemScore = 0, foodHits = [], itemHits = [];
-    function addHit(list, arr){ for(var i = 0; i < arr.length; i++){ if(list.indexOf(arr[i]) === -1) list.push(arr[i]); } }
+    function addHit(list, arr){ for(var i = 0; i < arr.length; i++){ if(arr[i] && list.indexOf(arr[i]) === -1) list.push(arr[i]); } }
+    function firstMatch(re, t){ var m = String(t || '').match(re); return m ? String(m[0]).replace(/\s+/g, ' ').trim() : ''; }
+    var nameBen = nameText + ' ' + benText;
 
+    // ----- 1) 헷갈리는 예외를 먼저 차단 -----
+    var useStrong = '';
+    var foodNounName = FOOD_PRODUCT_NOUN_RE.test(rawName);
+    var flavored = firstMatch(FLAVORED_USE_RE, rawName);
+    if(flavored) useStrong = flavored;
+    if(!useStrong){
+      // '사과향·복숭아향·레몬향·자몽향' — 향 이름 뒤에 화장품/세정/위생 제형이 붙거나 향만 단독이면 쓰는 물건.
+      // 단, 과자·차·음료처럼 실제 먹거리 명사가 함께 있으면 음식 쪽으로 둔다.
+      var scent = firstMatch(SCENT_RE, rawName);
+      if(scent && !foodNounName){
+        if(USE_FORM_RE.test(rawName) || USE_PRODUCT_RE.test(rawName) || /(향수|향수|퍼퓸|방향|디퓨저|캔들|스프레이|세제|샴푸|바디|립밤|물티슈|크림|로션|워시|젤|솝|비누|린스|트리트먼트|오일|미스트|패드|마스크|치약|가글|린스)/.test(rawName)){
+          useStrong = scent;
+        } else {
+          // '레몬향'처럼 향 이름만 붙은 제품(대부분 탈취·방향·세정용) → 쓰는 물건
+          useStrong = scent;
+        }
+      }
+      // 재료+제형 화장품 조합 (비타민 세럼, 콜라겐 크림, 녹차 토너, 사과 샴푸 …)
+      // 단, 올리브오일·참기름처럼 먹는 기름에 붙은 '오일'은 음식으로 둔다
+      var formHit = firstMatch(USE_FORM_RE, rawName);
+      var edibleOil = /(올리브\s*오일|올리브유|참기름|들기름|카놀라유|포도씨유|현미유|땅콩\s*오일|트러플\s*오일|아보카도\s*오일|마카다미아\s*오일|헤이즐넛\s*오일|코코넛\s*오일)/.test(rawName) && !/(샴푸|린스|트리트먼트|바디|크림|세럼|마스크|스프레이|오일\s*세럼)/.test(rawName);
+      if(formHit && !foodNounName && !edibleOil) useStrong = useStrong || formHit;
+    }
+    // 프로폴리스 스프레이: 구강·목·식용·먹는 쪽은 먹는 음식, 피부·얼굴·보습이면 화장품
+    var propolisSpray = /프로폴리스\s*(스프레이|분무|액|드롭)/.test(rawName);
+    var oralCtx = /(구강|목\s*스프레이|인후|식용|먹는|섭취|양치\s*후|목에|목\s*편한|목\s*건강)/.test(nameBen);
+    var skinCtx = /(피부|얼굴|상처|보습|쿨링|진정|각질|트러블)/.test(nameBen);
+    if(propolisSpray){
+      if(oralCtx || !skinCtx) useStrong = '';
+      else useStrong = '프로폴리스 스프레이';
+    }
+    // 어디에 쓰는지 분명한 낱말(치약·가글·샴푸·세제…)이 있으면 쓰는 물건
+    if(!useStrong && !foodNounName){
+      var upHit = firstMatch(USE_PRODUCT_RE, rawName);
+      if(upHit) useStrong = upHit;
+    }
+    // 먹는 쪽 강한 신호 (프로틴/단백질 쉐이크, 콜라겐 젤리, 유산균, 비타민, 루테인, 홍삼, 오메가3, 밀키트, 드립백, 원두, 티백, 콤부차, 효소, 올리브오일, 참기름, 견과류, 과일, 채소, 수산물, 정육, 간편식, 소스, 양념)
+    var foodStrong = '';
+    if(!useStrong){
+      if(propolisSpray && (oralCtx || !skinCtx)) foodStrong = '프로폴리스';
+      if(!foodStrong){
+        var fm = firstMatch(FOOD_STRONG_RE, rawName);
+        if(fm && !(COSMETIC_FORM_TAIL_RE.test(rawName) && /(비타민|콜라겐|프로폴리스|단백질|녹차|쌀|꿀|우유|알로에|레티놀)/.test(rawName) && !/(쉐이크|파우더|보충제|젤리|스틱|액|정|캡슐|바|드링크)/.test(rawName))){
+          foodStrong = fm;
+        }
+      }
+    }
+    if(useStrong){ itemScore += 14; addHit(itemHits, [useStrong]); }
+    if(foodStrong){ foodScore += 14; addHit(foodHits, [foodStrong]); }
+
+    // ----- 2) 일반 낱말 점수: 이름 4점 · 장점/설명 1점 · 카테고리 6점 -----
     var fName = keywordHits(nameText, FOOD_WORDS).concat(singleWordHits(nameText, FOOD_SINGLE));
     var iName = keywordHits(nameText, ITEM_WORDS);
     var fBen = keywordHits(benText, FOOD_WORDS).concat(singleWordHits(benText, FOOD_SINGLE));
     var iBen = keywordHits(benText, ITEM_WORDS);
-    addHit(foodHits, fName); addHit(foodHits, fBen);
-    addHit(itemHits, iName); addHit(itemHits, iBen);
-    foodScore += fName.length * 4 + fBen.length * 1;
-    itemScore += iName.length * 4 + iBen.length * 1;
+    var fDesc = keywordHits(descText, FOOD_WORDS);
+    var iDesc = keywordHits(descText, ITEM_WORDS);
+    addHit(foodHits, fName); addHit(foodHits, fBen); addHit(foodHits, fDesc);
+    addHit(itemHits, iName); addHit(itemHits, iBen); addHit(itemHits, iDesc);
+    foodScore += fName.length * 4 + fBen.length * 1 + fDesc.length * 1;
+    itemScore += iName.length * 4 + iBen.length * 1 + iDesc.length * 1;
     if(catText){
       if(FOOD_CAT_RE.test(catText)){ foodScore += 6; addHit(foodHits, (catText.match(FOOD_CAT_RE) || [''])[0]); }
       if(ITEM_CAT_RE.test(catText)){ itemScore += 6; addHit(itemHits, (catText.match(ITEM_CAT_RE) || [''])[0]); }
       if(/컬리|마켓컬리/.test(catText) && !ITEM_CAT_RE.test(catText)){ foodScore += 2; }
     }
+    // ----- 3) 단위 힌트: g·kg·정·캡슐·포·봉 → 먹거리 / 개·매·박스·세트·롤·켤레·장 → 쓰는 물건 -----
+    var unitM = rawName.match(/(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|입|포|정|캡슐|병|캔|개입|매|개|박스|세트|롤|켤레|장|벌|봉|팩|통|조각|조)(?![0-9A-Za-z가-힣])/i);
+    if(unitM){
+      var u = unitM[2].toLowerCase();
+      var unitTxt = unitM[0].replace(/\s+/g, '');
+      if(/^(kg|g|정|캡슐|포|봉)$/.test(u)){
+        foodScore += /^(정|캡슐)$/.test(u) ? 3 : 1.5;
+        addHit(foodHits, unitTxt);
+      } else if(/^(ml|l)$/.test(u)){
+        foodScore += 1;
+        addHit(foodHits, unitTxt);
+      } else if(/^(병|캔|입)$/.test(u)){
+        foodScore += 0.5;
+        addHit(foodHits, unitTxt);
+      } else {
+        itemScore += /^(개입)$/.test(u) ? 1 : 1.5;
+        addHit(itemHits, unitTxt);
+      }
+    }
+
+    // ----- 4) 최종 판정: 강한 예외가 일반 점수를 덮어쓴다 -----
     var kind = foodScore > itemScore ? 'food' : 'item';
+    if(useStrong && !foodStrong) kind = 'item';
+    if(foodStrong && !useStrong) kind = 'food';
     // 반려동물 사료·간식은 이름에 먹거리 낱말이 분명하면 먹는 음식 대사(먹거리)로 본다
     if(/(사료|츄르|개껌|강아지간식|고양이간식|반려동물간식|펫푸드|트릿)/.test(nameText)){
       kind = 'food';
       addHit(foodHits, (nameText.match(/(사료|츄르|개껌|강아지간식|고양이간식|반려동물간식|펫푸드|트릿)/) || [''])[0]);
     }
-    return { kind: kind, foodScore: foodScore, itemScore: itemScore, foodHits: foodHits.slice(0, 5), itemHits: itemHits.slice(0, 5) };
+    return { kind: kind, foodScore: Math.round(foodScore * 10) / 10, itemScore: Math.round(itemScore * 10) / 10, foodHits: foodHits.slice(0, 5), itemHits: itemHits.slice(0, 5) };
   }
   function detectProductKind(inp){ return detectProductKindDetail(inp).kind; }
   function resolveProductKind(inp){
@@ -1927,7 +2032,7 @@
 
   /* ========== 장면표 생성 (배우가 연기하는 살아 있는 구어체 대본) ========== */
   // 0~3초 훅 → 3~9초 공감 → 9~16초 사용 시연 ① → 16~23초 사용 시연 ② → 23~27초 가격·혜택 → 27~30초 행동 유도
-  // 15초는 [3,2,3,3,2,2], 30초는 [3,6,7,7,4,3], 45초는 [3,8,10,10,8,6]초로 같은 6단계를 유지한다.
+  // 15초는 [3,2,3,3,2,2], 30초는 [3,6,7,7,4,3], 45초는 [3,8,10,10,8,6], 60초는 [4,11,14,15,10,6]초로 같은 6단계를 유지한다.
   // 실제 배우가 카메라 앞에서 감탄·체감·혼잣말을 섞어 말하듯 쓰고, 장면 시간 안에 읽히는 가장 풍부한 문장을 고른다.
   function fitSpeechLine(variants, dur){
     var list = [], limit = dur * 1.18 + 0.02;
@@ -1973,7 +2078,7 @@
     var isDrink = /(커피|음료|주스|생수|탄산|스무디|밀크티|우유)/.test(hay);
     var machineWash = /(세탁기|세탁|빨래|워싱)/.test(hay);
     var easyWash = /(세척|물세척|헹굼|분리형|먼지통)/.test(hay);
-    var durs = T === 15 ? [3, 2, 3, 3, 2, 2] : (T === 45 ? [3, 8, 10, 10, 8, 6] : [3, 6, 7, 7, 4, 3]);
+    var durs = T === 15 ? [3, 2, 3, 3, 2, 2] : (T === 45 ? [3, 8, 10, 10, 8, 6] : (T >= 60 ? [4, 11, 14, 15, 10, 6] : [3, 6, 7, 7, 4, 3]));
     var rawScenes = [];
 
     // 장점 문구를 배우 말투로 바꾼 표현 (full: 풀어쓴 말, short: 15초처럼 빠듯한 장면용)
@@ -2051,10 +2156,20 @@
       if(hasAud) return audTo + ' 딱이거든요.';
       return food ? '한 번 먹어 보면 왜 인기인지 알게 돼요.' : '한 번 써 보면 왜 인기인지 알게 돼요.';
     }
+    // ----- 60초용 보너스 한 겹 (장면 시간에 비례해 충분히 말하도록) -----
+    var bonus60 = '';
+    if(T >= 60){
+      bonus60 = hasAud ? (audTo + ' 정말 잘 맞거든요.') : (food ? '먹어 본 사람들은 다 다시 찾아요.' : '써 본 사람들은 다 다시 찾아요.');
+      if(b[2]) bonus60 = f3 + '. ' + bonus60;
+      bonus60 += food
+        ? (isFruit ? ' 제철에 이 맛이면 다음에 또 찾게 돼요.' : (isDrink ? ' 한 번 마셔 보면 계속 손이 가요.' : ' 한 번 맛보면 계속 생각나는 맛이에요.'))
+        : (machineWash ? ' 자주 쓰는 물건이라 더 만족스러워요.' : (easyWash ? ' 관리가 쉬워서 매일 쓰기 좋아요.' : ' 하루에 몇 번씩 손이 가는 물건이에요.'));
+    }
     function demo1Variants(extra){
       var out = [];
       if(f1){
         if(extra) out.push(lead1 + f1 + '. ' + demo1Act + '. ' + tail1 + ' ' + extra);
+        if(T >= 60 && extra) out.push(lead1 + f1 + '. ' + demo1Act + '. ' + tail1 + ' ' + extraDemo1());
         out.push(lead1 + f1 + '. ' + demo1Act + '. ' + tail1);
         out.push(lead1 + f1 + '. ' + demo1Act + '.');
         if(f1s && f1s !== f1) out.push(lead1 + f1s + '. ' + demo1Act + '.');
@@ -2065,6 +2180,7 @@
         if(f1s && f1s !== f1) out.push('봐요, ' + f1s + '.');
       } else {
         if(extra) out.push(lead1 + demo1Act + '. ' + tail1 + ' ' + extra);
+        if(T >= 60 && extra) out.push(lead1 + demo1Act + '. ' + tail1 + ' ' + extraDemo1());
         out.push(lead1 + demo1Act + '. ' + tail1);
         out.push(lead1 + demo1Act + '.');
       }
@@ -2076,12 +2192,14 @@
       var out = [];
       if(f2){
         if(extra) out.push(demo2Core + ' ' + f2 + '. ' + tail2 + ' ' + extra);
+        if(T >= 60 && extra) out.push(demo2Core + ' ' + f2 + '. ' + tail2 + ' ' + extraDemo2());
         out.push(demo2Core + ' ' + f2 + '. ' + tail2);
         if(styleTail2) out.push(demo2Core + ' ' + f2 + '. ' + styleTail2);
         out.push(demo2Core + ' ' + f2 + '.');
         if(f2s && f2s !== f2) out.push(demo2Core + ' ' + f2s + '.');
       } else {
         if(extra) out.push(demo2Core + ' ' + tail2 + ' ' + extra);
+        if(T >= 60 && extra) out.push(demo2Core + ' ' + tail2 + ' ' + extraDemo2());
         out.push(demo2Core + ' ' + tail2);
         out.push(demo2Core);
       }
@@ -2092,7 +2210,10 @@
 
     // ----- 가격·혜택 대사 -----
     function priceLines(dur){
-      if(!p.hasS && !p.hasO) return ['가격이랑 혜택은 아래 설명란에 다 적어 뒀어요.', '가격은 아래 설명란에 있어요!'];
+      if(!p.hasS && !p.hasO){
+        if(dur >= 9) return ['가격이랑 혜택은 아래 설명란에 다 적어 뒀어요. 영상 끝나고 설명란 한 번만 확인해 보세요. 궁금한 점은 댓글로 남겨 주세요. 지금 바로 확인해 보세요.', '가격이랑 혜택은 아래 설명란에 다 적어 뒀어요.', '가격은 아래 설명란에 있어요!'];
+        return ['가격이랑 혜택은 아래 설명란에 다 적어 뒀어요.', '가격은 아래 설명란에 있어요!'];
+      }
       var hasBoth = p.hasO && p.hasS;
       var who = food ? '하나 쟁여둘' : (machineWash ? '하나 장만할' : '하나 들일');
       if(dur <= 2){
@@ -2104,6 +2225,7 @@
         return ['가격은 ' + p.origText + '이래요!'];
       }
       if(!p.hasS){
+        if(dur >= 9) return ['가격은 ' + p.origText + ', 이 정도면 충분히 해 볼 만해요. 비슷한 가격대 제품들 중에서도 괜찮은 편이에요. 하나 챙겨 두면 두고두고 잘 써요.', '가격은 ' + p.origText + ', 이 정도면 충분히 해 볼 만해요. 비슷한 가격대 제품들 중에서도 괜찮은 편이에요.', '가격은 ' + p.origText + ', 이 정도면 충분히 해 볼 만해요.', '가격은 ' + p.origText + '이래요.'];
         return ['가격은 ' + p.origText + ', 이 정도면 충분히 해 볼 만해요.', '가격은 ' + p.origText + '이래요.'];
       }
       var out;
@@ -2137,6 +2259,11 @@
           longLine = stripSpace(head + ' ' + ratePart + ' ' + tailP);
         }
         out = [longLine, out[0], out[1]];
+        if(dur >= 9){
+          var extraP = (hasBoth && p.rate > 0) ? '이 정도면 고민할 이유가 없죠.' : (p.hasS ? '가격 부담이 확 줄어서 한 번 써 볼 만하죠.' : '이 정도면 충분히 해 볼 만해요.');
+          var longLine2 = stripSpace(longLine + ' ' + extraP);
+          out = [longLine2, longLine, out[0], out[1]];
+        }
       }
       return out;
     }
@@ -2158,6 +2285,10 @@
         if(style === 'flash') return ['오늘 안에 아래 링크 눌러 보세요! 서두르세요!', base];
         return [base];
       }
+      if(dur >= 5){
+        var longCta = base + ' 지금 확인하면 돼요. 고민되면 저장해 두고 천천히 보세요. ' + (style === 'flash' ? '오늘 지나면 이 가격 다시 없어요.' : '아래 설명란에 자세한 내용도 다 적어 뒀어요.');
+        return [longCta, base + ' 지금 확인하면 돼요. 고민되면 저장해 두고 천천히 보세요.', base, base.replace(/[.!]$/, '!')];
+      }
       if(style === 'flash') return ['오늘 안에 아래 링크 눌러 보세요! 오늘 지나면 이 가격 다시 없어요. 지금 바로 확인하세요!', base];
       return [base + ' 지금 확인하면 돼요. 고민되면 저장해 두고 천천히 보세요.', base, base.replace(/[.!]$/, '!')];
     }
@@ -2173,42 +2304,52 @@
         hp30Food = isFruit
           ? (n + ' 잘못 사면 겉만 번지르르하고 속은 밍밍할 때 많잖아요. 저도 솔직히 큰 기대 안 했거든요.')
           : (n + '도 잘못 고르면 기대 이하일 때 많잖아요. 저도 솔직히 큰 기대 안 했거든요.');
+        var hp60Food = hp30Food + ' 근데 막상 먹어 보니까 얘기가 완전 달라요. 첫인상은 평범했는데 한 입 먹고 생각이 바뀌었어요. 이건 다시 사 먹을 만해요.';
         beat('pain', '이런 적 있으시죠?', T === 15 ? hp15 : [
-          (T === 45 ? hp30Food + ' 근데 막상 먹어 보니까 얘기가 완전 달라요.' : hp30Food),
+          (T >= 60 ? hp60Food : hp30Food),
+          (T >= 45 ? hp30Food + ' 근데 막상 먹어 보니까 얘기가 완전 달라요.' : hp30Food),
           hp30Food, hp15[0]
         ], TIP.pain, '', '😮‍💨 고개 저으며 공감하는 표정');
       } else {
+        var hp60Item = hp30Item + ' 근데 막상 써 보니까 얘기가 완전 달라요. 첫인상은 평범했는데 며칠 써 보고 생각이 바뀌었어요. 이건 다시 살 만해요.';
         beat('pain', '이런 적 있으시죠?', T === 15 ? hp15 : [
-          (T === 45 ? hp30Item + ' 근데 막상 써 보니까 얘기가 완전 달라요.' : hp30Item),
+          (T >= 60 ? hp60Item : hp30Item),
+          (T >= 45 ? hp30Item + ' 근데 막상 써 보니까 얘기가 완전 달라요.' : hp30Item),
           hp30Item, hp15[0]
         ], TIP.pain, '', '🤔 고개 갸웃하며 아쉬운 표정');
       }
     } else if(style === 'tip'){
       var tp15 = ['딱 하나만 기억하세요.'];
       var tp30 = (food ? '먹거리도 고를 때 기준 있잖아요.' : '생활용품도 고를 때 기준 있잖아요.') + ' 많이들 모르는 거 하나만 알려 드릴게요.';
+      var tp60 = tp30 + ' 이것만 보면 실패 안 해요. 많이들 눈에 띄는 포장만 보고 지나치는데, 정작 중요한 건 매일 손이 가는지예요. 그 기준 하나만 기억하세요.';
       beat('pain', T === 15 ? '기준 하나만 알려요' : '고르는 기준 하나만', T === 15 ? tp15 : [
-        (T === 45 ? tp30 + ' 이것만 보면 실패 안 해요.' : tp30), tp30, tp15[0]
+        (T >= 60 ? tp60 : tp30),
+        (T >= 45 ? tp30 + ' 이것만 보면 실패 안 해요.' : tp30), tp30, tp15[0]
       ], TIP.pain, '', '☝️ 검지 하나 세우며 알려 주듯');
     } else if(style === 'compare'){
       var cp15 = ['비싸다고 다 좋은 건 아니죠.'];
       var cp30 = '비싸다고 다 좋은 줄 알았는데, 막상 ' + (food ? '먹어' : '써') + ' 보면 꼭 그렇지만도 않더라고요.';
+      var cp60 = cp30 + ' 그래서 직접 견줘 봤어요. 결론은 이쪽이 낫더라고요. 비슷한 가격대 제품이랑 나란히 놓고 ' + (food ? '먹어' : '써') + ' 봤는데, 이쪽이 확실히 낫더라고요. ' + (food ? '양도 맛도 안 밀려요.' : '마감도 쓰임새도 안 밀려요.');
       beat('pain', '비싸면 다 좋을까요?', T === 15 ? cp15 : [
-        (T === 45 ? cp30 + ' 그래서 직접 견줘 봤어요. 결론은 이쪽이 낫더라고요.' : cp30), cp30, cp15[0]
+        (T >= 60 ? cp60 : cp30),
+        (T >= 45 ? cp30 + ' 그래서 직접 견줘 봤어요. 결론은 이쪽이 낫더라고요.' : cp30), cp30, cp15[0]
       ], TIP.pain, '', '🤨 미간 찌푸렸다가 고개 끄덕');
     } else {
       var fp15 = ['이 가격 다시는 안 와요.'];
       var fp30 = '이 가격 다시 안 오거든요. 오늘 지나면 다음엔 없어요. 지금 챙겨야 해요.';
+      var fp60 = fp30 + ' 고민하다 놓치면 진짜 아까워요. 살 수 있을 때 챙기세요. 가격 올라가기 전에 미리 쟁여 두는 게 나아요. 지금 아니면 이 가격으로는 못 사요.';
       beat('pain', '오늘 놓치면 끝!', T === 15 ? fp15 : [
-        (T === 45 ? fp30 + ' 고민하다 놓치면 진짜 아까워요. 살 수 있을 때 챙기세요.' : fp30), fp30, fp15[0]
+        (T >= 60 ? fp60 : fp30),
+        (T >= 45 ? fp30 + ' 고민하다 놓치면 진짜 아까워요. 살 수 있을 때 챙기세요.' : fp30), fp30, fp15[0]
       ], TIP.pain, '', '⏰ 손목시계 가리키며 재촉하듯');
     }
 
     // ---------- 3) 사용 시연 ① (모델이 직접 보여 주며 말함) ----------
-    beat('demo1', subDemo1, demo1Variants(T === 45 ? extraDemo1() : ''), TIP.demo1, demoStep1,
+    beat('demo1', subDemo1, demo1Variants(T >= 60 ? (extraDemo1() + ' ' + bonus60) : (T === 45 ? extraDemo1() : '')), TIP.demo1, demoStep1,
       food ? (isFruit ? '🥄 한 입 베어 물며 미소' : (isDrink ? '🥤 한 모금 마시고 눈이 커짐' : '🥄 한 입 먹고 고개 끄덕')) : '🙌 손으로 톡톡 만져 보며');
 
     // ---------- 4) 사용 시연 ② (생활 속 활용 · 마무리) ----------
-    beat('demo2', subDemo2, demo2Variants(T === 45 ? extraDemo2() : (style === 'flash' ? '오늘 안에 정하세요.' : '')), TIP.demo2, demoStep2,
+    beat('demo2', subDemo2, demo2Variants(T >= 60 ? (extraDemo2() + ' ' + bonus60) : (T === 45 ? extraDemo2() : (style === 'flash' ? '오늘 안에 정하세요.' : ''))), TIP.demo2, demoStep2,
       food ? '📦 밀봉해 냉장고에 넣는 손짓'
         : (machineWash ? '🧺 세탁기에 툭 넣는 시늉' : (easyWash ? '🚿 물로 헹구는 시늉' : '✨ 정리된 모습을 손으로 쓸어 주며')));
 
@@ -5295,47 +5436,47 @@
   var ACTORS = [
     { id:'soojin', name:'수진', age:'30대', emoji:'🍳', role:'주방·식품', outfit:'린넨 앞치마', short:'앞치마', tone:'#e08a3c', video:true,
       hint:'감귤·스팸·반찬·식재료·주방용품',
-      mouth:{cx:0.51296, cy:0.30486, w:0.1, h:0.04722}, tone:{skin:'#a47b60', lipUp:'#834e34', lipLow:'#8d493b', dark:'#502d19', teeth:'#e6bfa9'},
+      mouth:{cx:0.51296, cy:0.30486, w:0.1, h:0.04722, split:0.38, teethOpen:true}, eyes:{l:{x:0.46296, y:0.23889, rx:0.03704, ry:0.01042}, r:{x:0.55556, y:0.24028, rx:0.03704, ry:0.01042}}, tone:{skin:'#a47b60', lipUp:'#834e34', lipLow:'#8d493b', dark:'#502d19', teeth:'#e6bfa9'},
       keys:['감귤','한라봉','천혜향','오렌지','과일','사과','포도','딸기','복숭아','바나나','수박','참외','키위','망고','체리','블루베리','자두','석류','레몬','토마토','샤인머스켓','스팸','햄','반찬','김치','식재료','채소','야채','정육','수산','생선','새우','오징어','쌀','잡곡','견과','아몬드','호두','주방','조리','프라이팬','냄비','도마','밀폐','용기','그릇','식기','커피','음료','주스','생수','탄산','라면','즉석','통조림','참치','계란','달걀','우유','소시지','도시락','양념','소스','간장','된장','고추장','식용유','꿀','잼','시리얼','젓갈','어묵','만두','카레','스프','양파','마늘','감자','고구마','버섯','나물','두부','콩나물','식품','먹거리','신선','가공식품','제철','산지','농산','축산','해산','에어프라이어','믹서','블렌더','밥솥','전자레인지','주전자','녹차','홍차','보리차','옥수수차','유자차','대추차','생강차','떡','빵','고춧가루','참기름','들기름','후추','소금','설탕','시럽','토핑','드레싱','마요네즈','케첩','머스터드','치즈','버터','요거트','요구르트','두유','순두부','맛김','미역','다시마','멸치','건어물','한끼','식탁','반찬거리','식단'] },
     { id:'jiyeon', name:'지연', age:'40대', emoji:'🧺', role:'살림·리빙', outfit:'베이지 가디건', short:'가디건', tone:'#7a8f5a', video:true,
       hint:'이불·세탁·수납·생활용품',
-      mouth:{cx:0.54815, cy:0.37222, w:0.13333, h:0.05556}, tone:{skin:'#ae795b', lipUp:'#88563c', lipLow:'#8f443a', dark:'#662c1e', teeth:'#e5c3ae'},
+      mouth:{cx:0.54815, cy:0.37222, w:0.13333, h:0.05556, split:0.1, teethOpen:false}, eyes:{l:{x:0.4537, y:0.27917, rx:0.0463, ry:0.0125}, r:{x:0.58889, y:0.26667, rx:0.03519, ry:0.01111}}, tone:{skin:'#ae795b', lipUp:'#88563c', lipLow:'#8f443a', dark:'#662c1e', teeth:'#e5c3ae'},
       keys:['이불','차렵','침구','패브릭','베개','시트','커튼','블라인드','카페트','러그','매트','수건','타월','세탁','빨래','섬유유연제','세제','표백','얼룩','수납','정리','정리함','바구니','옷걸이','행거','청소포','걸레','밀대','빗자루','먼지','탈취','제습','방향제','디퓨저','생활용품','생필품','살림','리빙','홈데코','방수','매트리스','토퍼','쿠션','방석','담요','무릎담요','전기요','온수매트','수면','숙면','호텔수건','극세사','양털','이불커버','기능성패드','건조대','빨래건조대','다리미','스팀다리미','옷정리','압축팩','제습제','방습','신발정리','신발장','정리대'] },
     { id:'yuna', name:'유나', age:'20대 후반', emoji:'🛍️', role:'데일리·인기템', outfit:'크림 니트', short:'크림 니트', tone:'#d98a8a', video:true,
       hint:'범용 기본 추천',
-      mouth:{cx:0.45926, cy:0.38819, w:0.15, h:0.07222}, tone:{skin:'#af7d62', lipUp:'#80503e', lipLow:'#aa5850', dark:'#572a1e', teeth:'#dfc4b5'},
+      mouth:{cx:0.45926, cy:0.38819, w:0.15, h:0.07222, split:0.32, teethOpen:true}, eyes:{l:{x:0.39074, y:0.27361, rx:0.04074, ry:0.0125}, r:{x:0.53889, y:0.27917, rx:0.04074, ry:0.0125}}, tone:{skin:'#af7d62', lipUp:'#80503e', lipLow:'#aa5850', dark:'#572a1e', teeth:'#dfc4b5'},
       keys:['데일리','인기','베스트','스테디','기본템','필수템','꿀템','만능','올인원','입문','무난','실속','특가','신상','신제품','리뉴얼','컬러','인테리어','홈','가정','1위','국민템','화제','핫템','아이템'] },
     { id:'seoyeon', name:'서연', age:'30대', emoji:'💄', role:'뷰티·패션·오피스', outfit:'화이트 블라우스', short:'블라우스', tone:'#c96f8f',
       hint:'화장품·의류·직장템',
-      mouth:{cx:0.53333, cy:0.35972, w:0.11667, h:0.05694}, tone:{skin:'#b27f63', lipUp:'#86523c', lipLow:'#9c433b', dark:'#65231b', teeth:'#e8ccba'},
+      mouth:{cx:0.53333, cy:0.35972, w:0.11667, h:0.05694, split:0.14, teethOpen:false}, eyes:{l:{x:0.46481, y:0.26667, rx:0.0463, ry:0.0125}, r:{x:0.58889, y:0.26528, rx:0.04444, ry:0.0125}}, tone:{skin:'#b27f63', lipUp:'#86523c', lipLow:'#9c433b', dark:'#65231b', teeth:'#e8ccba'},
       keys:['화장품','스킨','로션','세럼','에센스','앰플','토너','클렌징','마스크팩','립스틱','틴트','파운데이션','쿠션','아이섀도','섀도','브로우','선크림','자외선','샴푸','컨디셔너','트리트먼트','헤어에센스','바디워시','핸드크림','네일','향수','뷰티','미용','코스메틱','원피스','블라우스','셔츠','티셔츠','니트','자켓','재킷','코트','패딩','가디건','바지','청바지','데님','스커트','치마','신발','운동화','스니커즈','구두','샌들','슬리퍼','가방','핸드백','백팩','크로스백','지갑','벨트','시계','손목시계','안경','선글라스','주얼리','목걸이','귀걸이','반지','팔찌','액세서리','오피스','출근','직장','사무','레이어드','코디','패션','의류','상의','하의','아우터','남방','와이셔츠','조끼','가운','잠옷','파자마','속옷','양말','스타킹','타이','넥타이','크림'] },
     { id:'hayoung', name:'하영', age:'20대 초반', emoji:'✨', role:'간식·MZ·소품', outfit:'파스텔 니트', short:'파스텔 니트', tone:'#e29ac2',
       hint:'디저트·문구·소형템',
-      mouth:{cx:0.49444, cy:0.38264, w:0.12037, h:0.06389}, tone:{skin:'#ab775e', lipUp:'#82533b', lipLow:'#a9534b', dark:'#4f2717', teeth:'#e8ccb8'},
+      mouth:{cx:0.49444, cy:0.38264, w:0.12037, h:0.06389, split:0.26, teethOpen:true}, eyes:{l:{x:0.44444, y:0.28472, rx:0.03519, ry:0.0125}, r:{x:0.57593, y:0.29028, rx:0.03889, ry:0.01111}}, tone:{skin:'#ab775e', lipUp:'#82533b', lipLow:'#a9534b', dark:'#4f2717', teeth:'#e8ccb8'},
       keys:['간식','디저트','케이크','마카롱','쿠키','젤리','사탕','아이스크림','빙수','푸딩','도넛','와플','브라우니','휘낭시에','약과','한과','양갱','캐러멜','카라멜','스낵','팝콘','육포','문구','다이어리','노트','형광펜','볼펜','필통','스티커','마스킹테이프','포토카드','키링','인형','봉제','토이','피규어','장난감','폰케이스','케이스','그립톡','스마트톡','헤어핀','머리끈','헤어밴드','집게핀','저금통','보틀','무드등','무드','트렌디','MZ','소품','퍼즐','보드게임','리본','파우치','포토북','스티커북','컬러링','캘리그라피','수첩','메모지','포스트잇','자석','키홀더','뱃지','아크릴'] },
     { id:'donghyun', name:'동현', age:'20대 후반', emoji:'💪', role:'헬스·다이어트·스포츠', outfit:'운동복 집업', short:'운동복', tone:'#4a8fd6', video:true,
       hint:'프로틴·운동기구·건강기능식품',
-      mouth:{cx:0.5, cy:0.41528, w:0.12222, h:0.03889}, tone:{skin:'#9a6e5a', lipUp:'#5c3021', lipLow:'#8e5246', dark:'#3e1d10', teeth:'#dfc9be'},
+      mouth:{cx:0.5, cy:0.41528, w:0.12222, h:0.03889, split:0.1, teethOpen:true}, eyes:{l:{x:0.43704, y:0.32222, rx:0.03519, ry:0.0125}, r:{x:0.5463, y:0.31944, rx:0.03519, ry:0.01111}}, tone:{skin:'#9a6e5a', lipUp:'#5c3021', lipLow:'#8e5246', dark:'#3e1d10', teeth:'#dfc9be'},
       keys:['프로틴','단백질','웨이','보충제','헬스','운동','홈트','요가','필라테스','스트레칭','폼롤러','마사지건','덤벨','아령','케틀벨','바벨','푸시업','턱걸이','철봉','저항밴드','줄넘기','러닝','조깅','마라톤','사이클','실내자전거','수영','수영복','스쿼트','다이어트','체중','체지방','칼로리','근육','근력','유산소','크로스핏','복근','복부','허벅지','종아리','팔굽혀펴기','배드민턴','테니스','골프','축구','농구','야구','볼링','탁구','배구','스포츠','운동기구','운동복','드라이핏','압박','보호대','무릎보호대','손목보호대','헬스장','홈짐','짐볼','요가매트','헬스용품','스포츠용품'] },
     { id:'minjun', name:'민준', age:'30대 초반', emoji:'🔌', role:'가전·테크', outfit:'네이비 셔츠', short:'네이비 셔츠', tone:'#3b4d8f', video:true,
       hint:'청소기·전자기기·스마트템',
-      mouth:{cx:0.52778, cy:0.34792, w:0.12407, h:0.05833}, tone:{skin:'#b2886c', lipUp:'#532c1c', lipLow:'#844841', dark:'#461e13', teeth:'#e7b79f'},
+      mouth:{cx:0.52778, cy:0.34792, w:0.12407, h:0.05833, split:0.12, teethOpen:false}, eyes:{l:{x:0.45556, y:0.26111, rx:0.04074, ry:0.01111}, r:{x:0.58148, y:0.25833, rx:0.03889, ry:0.01111}}, tone:{skin:'#b2886c', lipUp:'#532c1c', lipLow:'#844841', dark:'#461e13', teeth:'#e7b79f'},
       keys:['청소기','핸디청소기','로봇청소기','가전','전자','디지털','테크','스마트','스마트워치','워치','충전기','충전','보조배터리','배터리','케이블','usb','C타입','이어폰','블루투스','헤드폰','스피커','사운드바','모니터','키보드','마우스','노트북','태블릿','컴퓨터','메모리','라우터','공유기','와이파이','공기청정기','제습기','가습기','선풍기','서큘레이터','히터','온풍기','드라이기','헤어드라이어','고데기','면도기','전동칫솔','세탁기','건조기','냉장고','인덕션','커피머신','청소','진공','흡입','먼지통','스팀청소기','물걸레','led','캠코더','카메라','삼각대','셀카봉','프로젝터','빔프로젝터','리모컨','멀티탭','콘센트','플러그','어댑터','무선','블랙박스','내비게이션','액션캠','전동','모터','공기','스마트홈','스마트폰','휴대폰','핸드폰','충전식','전자기기','가전제품','디지털기기','주방가전','생활가전'] },
     { id:'taehyun', name:'태현', age:'20대 중반', emoji:'🎧', role:'패션·취미·자취', outfit:'후드 스트리트', short:'후드', tone:'#4b4652',
       hint:'자취템·패션·음향',
-      mouth:{cx:0.50185, cy:0.375, w:0.14815, h:0.07222}, tone:{skin:'#b9886d', lipUp:'#603828', lipLow:'#9b524b', dark:'#411e13', teeth:'#e3ccb8'},
+      mouth:{cx:0.50185, cy:0.375, w:0.14815, h:0.07222, split:0.32, teethOpen:true}, eyes:{l:{x:0.42222, y:0.27639, rx:0.04259, ry:0.01111}, r:{x:0.56296, y:0.27222, rx:0.04444, ry:0.01111}}, tone:{skin:'#b9886d', lipUp:'#603828', lipLow:'#9b524b', dark:'#411e13', teeth:'#e3ccb8'},
       keys:['후드','후드티','후드집업','맨투맨','스웨트','스트리트','스트릿','캐주얼','빈티지','워크웨어','야구모자','볼캡','버킷햇','모자','자취','자취템','1인가구','원룸','자취방','게이밍','게임','게임패드','컨트롤러','헤드셋','턴테이블','레코드','LP','악기','기타','우쿨렐레','드론','RC카','스케이트','롱보드','킥보드','전동킥보드','바이크','오토바이','굿즈','포스터','액자','데스크테리어','음향','앰프','우퍼','남자옷','남성의류'] },
     { id:'chaeyoung', name:'채영', age:'20대 후반', emoji:'⛺', role:'여행·캠핑·외출', outfit:'바람막이', short:'바람막이', tone:'#3f8f7a',
       hint:'캠핑·야외·텀블러·차량용품',
-      mouth:{cx:0.5, cy:0.38681, w:0.12037, h:0.05972}, tone:{skin:'#aa7b61', lipUp:'#905f44', lipLow:'#a1534a', dark:'#482416', teeth:'#c7a993'},
+      mouth:{cx:0.5, cy:0.38681, w:0.12037, h:0.05972, split:0.24, teethOpen:true}, eyes:{l:{x:0.4463, y:0.30417, rx:0.03519, ry:0.01042}, r:{x:0.56111, y:0.30556, rx:0.03519, ry:0.01042}}, tone:{skin:'#aa7b61', lipUp:'#905f44', lipLow:'#a1534a', dark:'#482416', teeth:'#c7a993'},
       keys:['캠핑','야외','아웃도어','등산','트레킹','백패킹','차박','텐트','타프','캠핑의자','폴딩','접이식','돗자리','침낭','랜턴','캠핑랜턴','버너','코펠','캠핑테이블','아이스박스','쿨러','보냉','보온병','텀블러','물병','우산','양산','우비','장우산','접이식우산','여행','트래블','캐리어','여권','여권케이스','넥쿨러','넥워머','목쿨러','핫팩','손난로','방한','귀마개','장갑','목도리','머플러','털모자','바람막이','경량패딩','등산복','등산스틱','등산화','차량','차량용','자동차','시트커버','핸들커버','거치대','휴대용','휴대','미니선풍기','모기','벌레','방충','비상','응급','구급','안전','손전등','헤드랜턴','나침반','밧줄','로프','카라비너','피크닉','소풍','나들이','레저','워터파크','물놀이','래시가드','비치','비치타올','수영장','온천','세면','세면도구','기내','기내용'] },
     { id:'junho', name:'준호', age:'40대 중반', emoji:'🏠', role:'가구·공구·실용템', outfit:'차콜 니트', short:'차콜 니트', tone:'#5c5c66',
       hint:'실용·가성비·생활가전',
-      mouth:{cx:0.48519, cy:0.35556, w:0.14074, h:0.04444}, tone:{skin:'#956d57', lipUp:'#572a23', lipLow:'#83543f', dark:'#441f16', teeth:'#e4b9a1'},
+      mouth:{cx:0.48519, cy:0.35556, w:0.14074, h:0.04444, split:0.05, teethOpen:false}, eyes:{l:{x:0.4037, y:0.24444, rx:0.04444, ry:0.01111}, r:{x:0.53889, y:0.2375, rx:0.04259, ry:0.01111}}, tone:{skin:'#956d57', lipUp:'#572a23', lipLow:'#83543f', dark:'#441f16', teeth:'#e4b9a1'},
       keys:['가구','의자','책상','테이블','식탁','선반','서랍','장식장','옷장','침대','소파','스툴','협탁','공구','드라이버','전동드라이버','렌치','망치','펜치','톱','사포','글루건','접착제','순간접착','실리콘','페인트','도배','벽지','시트지','수리','보수','나사','피스','볼트','너트','체인','자물쇠','경첩','손잡이','호스','수도','배관','밸브','전기','공구세트','공구함','작업대','사다리','안전화','실용','가성비','대용량','업소용','가정용','방충망','창문','베란다','정원','원예','화분','텃밭','삽','전지가위','카트','손수레','대차','벽선반','거실','조명','스탠드','형광등','전등','전구','수납장','책꽂이','책장','거실장','화장대','드레서','벤치','파라솔','그늘막','생활가전'] },
     { id:'youngho', name:'영호', age:'50대 초반', emoji:'🎁', role:'건강·효도·선물', outfit:'안경·재킷', short:'안경 재킷', tone:'#a05a3c', video:true,
       hint:'홍삼·영양제·명절선물',
-      mouth:{cx:0.50185, cy:0.41736, w:0.17407, h:0.03889}, tone:{skin:'#a7795f', lipUp:'#6b362c', lipLow:'#854f3d', dark:'#441e13', teeth:'#e1b5a3'},
+      mouth:{cx:0.50185, cy:0.41736, w:0.17407, h:0.03889, split:0.02, teethOpen:false}, eyes:{l:{x:0.40741, y:0.29444, rx:0.03704, ry:0.01111}, r:{x:0.57037, y:0.29167, rx:0.03889, ry:0.01111}, bandUp:[2.65,1.35], bandBelow:true}, tone:{skin:'#a7795f', lipUp:'#6b362c', lipLow:'#854f3d', dark:'#441e13', teeth:'#e1b5a3'},
       keys:['홍삼','홍삼정','영양제','비타민','유산균','프로바이오틱스','오메가','루테인','마그네슘','아연','철분','칼슘','관절','연골','콘드로이친','글루코사민','면역','건강기능식품','건강식품','보양','녹용','산삼','인삼','보약','한방','효도','명절','추석','설날','어버이','부모님','시부모','장인','장모','답례','상견례','건강','혈압','혈당','금연','금주','지팡이','보행기','안마','안마기','전동안마','어깨','허리','온열','찜질','족욕','발마사지','내복','발열','기모','보양식','굴비','한우','갈비','영양','홍삼스틱','홍삼진액','침향','공진단','경옥고','쌍화차','도라지','더덕','숙취','간건강','밀크씨슬','코엔자임','엽산','비오틴','아르기닌','멜라토닌','철분제','칼슘제','눈건강','노안','기력','선물세트','명절선물','효도선물','답례품'] }
   ];
   function actorById(id){
@@ -7173,116 +7314,346 @@
     var r = Math.round(a[0] + (b[0] - a[0]) * amt), g = Math.round(a[1] + (b[1] - a[1]) * amt), bl = Math.round(a[2] + (b[2] - a[2]) * amt);
     return 'rgb(' + r + ',' + g + ',' + bl + ')';
   }
-  // 모음 분류별 입 모양 비율: rx = 입 너비 반지름, ry = 입 높이 반지름 (둘 다 측정한 입 박스 대비)
+  // 모음 분류별 입 모양 비율: rx = 입 너비 반지름, ry = 입 높이 반지름 (둘 다 측정한 입 박스 대비, 상태·검증용)
+  // drop = 아랫입술·턱이 내려가는 최대 거리(입 박스 높이 대비), widen = 입꼬리 가로 변형, up = 윗입술 미세 상승, teethK = 윗니가 비치는 정도
   var MOUTH_SHAPES = {
-    open:   { rx: 0.40, ry: 0.28, teeth: 0.44, round: 0.0 },  // ㅏ·ㅑ·ㅐ·ㅒ: 크게 벌림
-    round:  { rx: 0.22, ry: 0.27, teeth: 0.30, round: 1.0 },  // ㅗ·ㅛ·ㅜ·ㅠ: 동그랗게 오므림
-    mid:    { rx: 0.30, ry: 0.20, teeth: 0.36, round: 0.25 }, // ㅓ·ㅕ·ㅔ·ㅖ: 중간 타원
-    flat:   { rx: 0.38, ry: 0.09, teeth: 0.16, round: 0.0 },  // ㅣ·ㅡ: 가로로 얇게
-    closed: { rx: 0.36, ry: 0.035, teeth: 0.0, round: 0.0 }  // ㅁ·ㅂ·ㅍ: 잠깐 입 다뭄
+    open:   { rx: 0.40, ry: 0.28, teeth: 0.44, round: 0.0, drop: 0.46, widen: -0.05, up: 0.06, teethK: 0.55 },   // ㅏ·ㅑ·ㅐ·ㅒ: 크게 벌림
+    round:  { rx: 0.22, ry: 0.27, teeth: 0.30, round: 1.0, drop: 0.36, widen: -0.17, up: 0.045, teethK: 0.12 }, // ㅗ·ㅛ·ㅜ·ㅠ: 동그랗게 오므림
+    mid:    { rx: 0.30, ry: 0.20, teeth: 0.36, round: 0.25, drop: 0.28, widen: -0.02, up: 0.045, teethK: 0.34 }, // ㅓ·ㅕ·ㅔ·ㅖ: 중간 타원
+    flat:   { rx: 0.38, ry: 0.09, teeth: 0.16, round: 0.0, drop: 0.11, widen: 0.085, up: 0.025, teethK: 0.06 },  // ㅣ·ㅡ: 가로로 얇게
+    closed: { rx: 0.36, ry: 0.035, teeth: 0.0, round: 0.0, drop: 0.0, widen: 0.0, up: 0.0, teethK: 0.0 }        // ㅁ·ㅂ·ㅍ: 잠깐 입 다뭄
   };
-  // 입 모양(렌즈형) 경로: 입꼬리에서 윗입술 아치·아랫입술 아치가 만나는 자연스러운 입 형태
-  function mouthLensPath(ctx, rx, ry, cornerK){
-    var cy = (cornerK == null ? -0.10 : cornerK) * ry;
-    ctx.beginPath();
-    ctx.moveTo(-rx, cy);
-    ctx.bezierCurveTo(-rx * 0.72, -ry * 1.30 + cy * 0.15, rx * 0.72, -ry * 1.30 + cy * 0.15, rx, cy);
-    ctx.bezierCurveTo(rx * 0.72, ry * 1.30 + cy * 0.15, -rx * 0.72, ry * 1.30 + cy * 0.15, -rx, cy);
-    ctx.closePath();
+  // 입 벌어진 틈(렌즈) 모양 함수: 입 중앙이 가장 높고 입꼬리로 갈수록 둥글게 좁아진다 (t: 0=중앙, 1=입꼬리 끝)
+  function mouthLensW(t){ var u = Math.max(0, 1 - t * t); return Math.pow(u, 0.60); }
+  function mouthLensRx(mw, widen){ return Math.max(2, mw * 0.46 * (1 + widen * 0.6)); }
+
+  /* ----- 실사 배우 얼굴: 원본 사진 픽셀 워핑 입모양 + 눈 깜빡임 ----- */
+  // 발음이 바뀔 때 입이 뚝뚝 끊기지 않게 지수 보간(Coarticulation)으로 이어서 움직인다
+  var LIP_SMOOTH = { init: false, t: 0, lastSpeaking: false, drop: 0, widen: 0, up: 0, teeth: 0 };
+  function lipSmoothStep(mh, shape, op, speaking){
+    var now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    var k0 = 0.35 + 0.65 * op;
+    var tg = speaking ? { drop: mh * shape.drop * k0, widen: shape.widen * k0, up: mh * shape.up * k0, teeth: shape.teethK * Math.min(1, 0.25 + 0.75 * op) }
+                      : { drop: 0, widen: 0, up: 0, teeth: 0 };
+    if(!LIP_SMOOTH.init){
+      LIP_SMOOTH.init = true; LIP_SMOOTH.t = now; LIP_SMOOTH.lastSpeaking = !!speaking;
+      LIP_SMOOTH.drop = tg.drop; LIP_SMOOTH.widen = tg.widen; LIP_SMOOTH.up = tg.up; LIP_SMOOTH.teeth = tg.teeth;
+      return LIP_SMOOTH;
+    }
+    var dt = Math.max(0, (now - LIP_SMOOTH.t) / 1000);
+    // 말이 새로 시작되거나(무음→발음) 오래 쉬었다가 다시 그릴 때는 첫 음절을 바로 열어 준다
+    var snap = (speaking && !LIP_SMOOTH.lastSpeaking) || dt > 0.14 || dt < 0.0004;
+    if(snap){
+      LIP_SMOOTH.drop = tg.drop; LIP_SMOOTH.widen = tg.widen; LIP_SMOOTH.up = tg.up; LIP_SMOOTH.teeth = tg.teeth;
+    } else {
+      var k = 1 - Math.exp(-Math.min(0.08, dt) / 0.042);
+      LIP_SMOOTH.drop += (tg.drop - LIP_SMOOTH.drop) * k;
+      LIP_SMOOTH.widen += (tg.widen - LIP_SMOOTH.widen) * k;
+      LIP_SMOOTH.up += (tg.up - LIP_SMOOTH.up) * k;
+      LIP_SMOOTH.teeth += (tg.teeth - LIP_SMOOTH.teeth) * k;
+    }
+    LIP_SMOOTH.t = now; LIP_SMOOTH.lastSpeaking = !!speaking;
+    return LIP_SMOOTH;
   }
-  // geo: 사진이 캔버스에 그려진 위치 {dx, dy, dw, dh} / lip: computeLip 결과
+  // 입·눈 합성용 오프스크린 캔버스(프레임마다 재사용)
+  var LIP_BUF = { buf: null, bctx: null, cav: null, cctx: null, teeth: null, tctx: null, mask: null, mctx: null };
+  var LIP_DST = { data: null, w: 0, h: 0 };
+  function lipCanvas(which, w, h){
+    var c = LIP_BUF[which], x = which + 'ctx';
+    if(!c){ c = document.createElement('canvas'); LIP_BUF[which] = c; LIP_BUF[x] = c.getContext('2d'); }
+    if(c.width !== w || c.height !== h){ c.width = w; c.height = h; }
+    var bc = LIP_BUF[x];
+    bc.setTransform(1, 0, 0, 1, 0, 0); bc.globalAlpha = 1; bc.globalCompositeOperation = 'source-over';
+    bc.clearRect(0, 0, w, h);
+    return bc;
+  }
+  // 3.1~4.4초마다 140ms 눈 깜빡임: 빠르게 감고(45ms) 천천히 뜬다(95ms)
+  function actorBlinkAt(nowSec, seed){
+    var s = (seed || 1) * 1.37;
+    var period = 3.1 + Math.abs(Math.sin(s * 2.17)) * 1.3;
+    var off = Math.abs(Math.sin(s * 5.31)) * period;
+    var ph = ((nowSec + off) % period + period) % period;
+    var d = 0.14, st = period - d;
+    if(ph < st) return 0;
+    var u = (ph - st) / d;
+    if(u < 0.32){ var a = u / 0.32; return a * a * (3 - 2 * a); }
+    var b = (u - 0.32) / 0.68; return 1 - b * b * (3 - 2 * b);
+  }
+  var lastBlinkAmt = 0;
+  // 눈꺼풀 피부(눈 바로 위 원본 픽셀)를 눈 위로 내려 덮는 실사 눈 깜빡임 — 단색 덧칠 없이 사진 피부결 그대로
+  function drawActorBlink(ctx, actor, geo, nowSec){
+    lastBlinkAmt = 0;
+    if(!actor || !actor.eyes || !geo || geo.video) return 0;
+    var img = geo.img, iw = geo.iw || (img && (img.naturalWidth || img.width)) || 0, ih = geo.ih || (img && (img.naturalHeight || img.height)) || 0;
+    if(!img || !iw || !ih) return 0;
+    var seed = 3;
+    for(var si = 0; si < (actor.id || '').length; si++) seed = (seed * 31 + actor.id.charCodeAt(si)) % 997;
+    var amt = actorBlinkAt(nowSec, seed);
+    if(amt < 0.02) return 0;
+    lastBlinkAmt = Math.round(amt * 1000) / 1000;
+    var keys = ['l', 'r'];
+    var band = (actor.eyes.bandUp && actor.eyes.bandUp.length === 2) ? actor.eyes.bandUp : [2.55, 1.05];
+    var bandBelow = !!actor.eyes.bandBelow; // 안경 쓴 배우: 눈 위가 아니라 눈 아래 볼 피부를 복사해 덮는다
+    ctx.save();
+    for(var i = 0; i < 2; i++){
+      var e = actor.eyes[keys[i]]; if(!e) continue;
+      var ex = geo.dx + e.x * geo.dw, ey = geo.dy + e.y * geo.dh;
+      var erx = e.rx * geo.dw, ery = e.ry * geo.dh;
+      if(!(erx > 2) || !(ery > 1)) continue;
+      var sx0 = ex - erx * 0.95, sx1 = ex + erx * 0.95;
+      var sy0 = bandBelow ? (ey + ery * band[1]) : (ey - ery * band[0]);
+      var sy1 = bandBelow ? (ey + ery * band[0]) : (ey - ery * band[1]);
+      var dx0 = ex - erx * 1.02, dy0 = ey - ery * 1.16;
+      var dw0 = erx * 2.04, dh0 = ery * 2.32;
+      var ix = (sx0 - geo.dx) * iw / geo.dw, iy = (sy0 - geo.dy) * ih / geo.dh;
+      var isw = (sx1 - sx0) * iw / geo.dw, ish = (sy1 - sy0) * ih / geo.dh;
+      ctx.save();
+      ctx.globalAlpha = amt;
+      ctx.beginPath(); ctx.ellipse(ex, ey + ery * 0.05, erx * 1.02, ery * 1.06, 0, 0, Math.PI * 2); ctx.clip();
+      try{ ctx.drawImage(img, ix, iy, isw, ish, dx0, dy0, dw0, dh0); }catch(err){}
+      // 감긴 속눈썹 선
+      var dark = (actor.tone && actor.tone.dark) || '#3d1a12';
+      ctx.strokeStyle = rgbaOf(mixHex(dark, '#1a0d0c', 0.35), 0.34 + 0.20 * amt);
+      ctx.lineWidth = Math.max(0.9, ery * 0.13);
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.ellipse(ex, ey + ery * 0.08, erx * 0.86, ery * 0.66, 0, Math.PI * 0.10, Math.PI * 0.90); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+    return lastBlinkAmt;
+  }
+  // 원본 사진의 입 주변 패치(아랫입술·턱 포함)를 배우별로 한 번만 읽어 캐시한다 — 원본 픽셀을 이웃 보간으로 직접 워핑
+  var LIP_SRC_CACHE = {};
+  function lipSrcPatch(actor, img, iw, ih){
+    var m = actor.mouth;
+    var splitK = (typeof m.split === 'number') ? m.split : 0.12;
+    var key = actor.id + '|' + iw + 'x' + ih;
+    var c = LIP_SRC_CACHE[key];
+    if(c) return c.failed ? null : c;
+    var cxI = m.cx * iw, cyI = m.cy * ih, mwI = m.w * iw, mhI = m.h * ih;
+    var ySI = cyI + splitK * mhI;
+    var l = Math.max(0, Math.floor(cxI - mwI * 0.66));
+    var t = Math.max(0, Math.floor(ySI - mhI * 0.62));
+    var r = Math.min(iw, Math.ceil(cxI + mwI * 0.66));
+    var b = Math.min(ih, Math.ceil(ySI + mhI * 2.22));
+    var pw = r - l, ph = b - t;
+    c = { l: l, t: t, pw: pw, ph: ph, cxI: cxI - l, ySI: ySI - t, mwI: mwI, mhI: mhI, splitK: splitK, src: null, failed: false };
+    try{
+      var cv = document.createElement('canvas'); cv.width = pw; cv.height = ph;
+      var cx2 = cv.getContext('2d');
+      cx2.drawImage(img, l, t, pw, ph, 0, 0, pw, ph);
+      c.src = cx2.getImageData(0, 0, pw, ph).data;
+    }catch(e){ c.failed = true; LIP_SRC_CACHE[key] = c; return null; }
+    LIP_SRC_CACHE[key] = c;
+    return c;
+  }
+  function lipSstep(a, b, x){ var t = studioClamp((x - a) / Math.max(1e-4, b - a), 0, 1); return t * t * (3 - 2 * t); }
+  // geo: 사진이 캔버스에 그려진 위치 {dx, dy, dw, dh, img, iw, ih} / lip: computeLip 결과
+  // 실사형 입모양: 단색 벡터 입술을 덧그리지 않고, 원본 사진의 아랫입술~턱 픽셀을 이웃 보간으로 직접 워핑해 입을 벌린다.
+  // 턱은 입 중앙에서 가장 많이, 입꼬리 쪽으로 갈수록 부드럽게 덜 내려가며(입 벌어진 틈 = 자연스러운 렌즈 모양),
+  // 틈에는 구강 그림자·살짝 비치는 윗니·은은한 혀 톤을 채우고, 윗입술은 살짝 들며 입꼬리 폭은 모음에 맞춰 변형한다.
   function drawRealActorMouth(ctx, actor, geo, lip, opts){
     if(!actor || !actor.mouth || !geo) return { drawn: false, open: 0 };
     var speaking = !!(lip && lip.speaking);
     var open = speaking ? studioClamp(lip.open || 0, 0, 1) : 0;
     var cls = (lip && lip.cls) || '';
-    if(!speaking) return { drawn: false, open: 0 };
-    if(open < 0.03 && cls !== 'closed') return { drawn: false, open: 0 };
     var m = actor.mouth, tone = actor.tone || {};
+    var sh = MOUTH_SHAPES[cls] || MOUTH_SHAPES.mid;
+    if(!speaking || (open < 0.03 && cls !== 'closed')){
+      lipSmoothStep(1, sh, 0, false); // 무음·쉼표·정지 구간: 원본 사진 그대로 두고 보간 상태만 천천히 닫는다
+      return { drawn: false, open: 0 };
+    }
     var mx = geo.dx + m.cx * geo.dw, my = geo.dy + m.cy * geo.dh;
     var mw = m.w * geo.dw, mh = m.h * geo.dh;
     if(!(mw > 6) || !(mh > 3)) return { drawn: false, open: open };
-    var sh = MOUTH_SHAPES[cls] || MOUTH_SHAPES.mid;
     var op = studioClamp(open, 0, 1);
     var wantClosed = (cls === 'closed');
+    // 상태·검증용 입 기하(기존 규격 유지): rx·ry = 입 벌림 반지름, w·h = 입술 외곽 크기
     var rx = mw * sh.rx * (0.78 + 0.22 * op);
     var ry = mh * sh.ry * (0.34 + 0.66 * Math.pow(op, 0.85));
     if(wantClosed) ry = mh * sh.ry;
-    var nowMs = (typeof performance !== 'undefined' ? performance.now() : Date.now());
-    var tremor = speaking ? Math.sin(nowMs * 0.021) * mh * 0.018 * op : 0; // 아주 미세한 입술 떨림
-    var lipUp = tone.lipUp || '#8a5642', lipLow = tone.lipLow || '#a0554d', dark = tone.dark || '#3d1a12', teeth = tone.teeth || '#ead7c8', skin = tone.skin || '#b07d62';
-    var lipT = mh * 0.17; // 입술 두께
+    var lipT = mh * 0.17;
     var outRx = Math.min(mw * 0.49, rx + lipT * 0.95);
     var outRy = Math.min(mh * 0.50, Math.max(ry + lipT, wantClosed ? mh * 0.42 : 0));
     var outInfo = { drawn: true, open: op, cls: cls || 'mid', x: mx, y: my, w: outRx * 2, h: outRy * 2, rx: rx * 2, ry: ry * 2, mw: mw, mh: mh };
-    ctx.save();
-    ctx.translate(mx, my + tremor);
-    // 1) 입술 실루엣 — 원본 사진의 입을 자연스럽게 덮고, 가장자리는 부드러운 그림자로 페더링
-    ctx.save();
-    var outCy = -0.10 * outRy;
-    var lipG = ctx.createLinearGradient(0, outCy - outRy * 1.02, 0, outCy + outRy * 1.02);
-    lipG.addColorStop(0, rgbaOf(mixHex(lipUp, lipLow, 0.28), 0.95));
-    lipG.addColorStop(0.40, rgbaOf(mixHex(lipUp, lipLow, 0.18), 0.97));
-    lipG.addColorStop(0.52, rgbaOf(lipLow, 0.97));
-    lipG.addColorStop(0.86, rgbaOf(mixHex(lipLow, '#ffffff', 0.10), 0.95));
-    lipG.addColorStop(1, rgbaOf(mixHex(lipLow, skin, 0.26), 0.90));
-    ctx.shadowColor = rgbaOf(mixHex(lipLow, skin, 0.45), 0.75);
-    ctx.shadowBlur = Math.max(1.5, mh * 0.11);
-    ctx.fillStyle = lipG;
-    mouthLensPath(ctx, outRx, outRy, -0.10); ctx.fill();
-    ctx.restore();
-    // 2) 입안 어두운 그림자 (모음 모양에 맞춘 렌즈형 입)
-    ctx.save();
-    var cavCy = -0.10 * ry;
-    var cg = ctx.createLinearGradient(0, cavCy - ry * 1.3, 0, cavCy + ry * 1.3);
-    cg.addColorStop(0, rgbaOf(mixHex(dark, '#140604', 0.38), 0.97));
-    cg.addColorStop(0.5, rgbaOf(mixHex(dark, '#140604', 0.14), 0.96));
-    cg.addColorStop(1, rgbaOf(mixHex(dark, lipLow, 0.46), 0.95));
-    ctx.fillStyle = cg;
-    mouthLensPath(ctx, rx, ry, -0.10); ctx.fill();
-    // 3) 치아 하이라이트 · 혀 그림자 (입안으로 클립)
-    ctx.save();
-    mouthLensPath(ctx, rx, ry, -0.10); ctx.clip();
-    if(!wantClosed){
-      var th = Math.max(0, sh.teeth * Math.min(1, op * 1.35));
-      if(th > 0.05){
-        var teethH = th * 1.5 * ry;
-        var tg = ctx.createLinearGradient(0, cavCy - ry * 1.05, 0, cavCy - ry * 1.05 + teethH);
-        tg.addColorStop(0, rgbaOf(mixHex(teeth, '#ffffff', 0.85), 0.97));
-        tg.addColorStop(0.55, rgbaOf(mixHex(teeth, '#ffffff', 0.58), 0.95));
-        tg.addColorStop(1, rgbaOf(mixHex(teeth, '#ffffff', 0.22), 0.82));
-        ctx.fillStyle = tg;
-        var tw = rx * (sh.round > 0.5 ? 1.55 : 1.66);
-        roundRect(ctx, -tw / 2, cavCy - ry * 1.06, tw, teethH, Math.min(ry * 0.32, teethH * 0.5)); ctx.fill();
-        ctx.strokeStyle = rgbaOf(dark, 0.10); ctx.lineWidth = Math.max(0.8, ry * 0.035);
-        for(var ti = -2; ti <= 2; ti++){
-          if(!ti) continue;
-          ctx.beginPath(); ctx.moveTo(ti * tw * 0.16, cavCy - ry * 1.0); ctx.lineTo(ti * tw * 0.16, cavCy - ry * 1.04 + teethH * 0.94); ctx.stroke();
-        }
-      }
-      if(op > 0.45){
-        var bh = sh.teeth * 0.42 * ry;
-        ctx.fillStyle = rgbaOf(mixHex(teeth, '#ffffff', 0.38), 0.40);
-        roundRect(ctx, -rx * 0.44, cavCy + ry * 1.05 - bh, rx * 0.88, bh, bh * 0.45); ctx.fill();
-        ctx.fillStyle = rgbaOf(mixHex(lipLow, dark, 0.30), 0.42);
-        ctx.beginPath(); ctx.ellipse(0, cavCy + ry * 0.70, rx * 0.52, ry * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+
+    // 웃는 사진(치아가 이미 보이는 배우)은 입이 덜 벌어져도 크게 보이므로 턱 내림을 조금 줄이고, 다문 입 사진은 조금 키운다
+    var sm = lipSmoothStep(mh * (m.teethOpen ? 0.86 : 1.12), sh, op, true);
+    var drop = sm.drop, widen = sm.widen, upLift = sm.up, teethK = sm.teeth;
+    outInfo.drop = Math.round(drop * 100) / 100;
+    outInfo.widen = Math.round(widen * 1000) / 1000;
+    outInfo.teeth = Math.round(teethK * 1000) / 1000;
+    outInfo.warp = true;
+    // 거의 다문 입(ㅁ·ㅂ·ㅍ)은 원본 입술 그대로 둔다
+    if(drop < Math.max(0.5, mh * 0.012) && upLift < 0.35 && Math.abs(widen) < 0.006) return outInfo;
+    var img = geo.img, iw = geo.iw || (img && (img.naturalWidth || img.width)) || 0, ih = geo.ih || (img && (img.naturalHeight || img.height)) || 0;
+    if(!img || !iw || !ih) return outInfo;
+    var srcP = lipSrcPatch(actor, img, iw, ih);
+    if(!srcP) return outInfo;
+    var splitK = srcP.splitK;
+    var yS = my + splitK * mh;              // 아랫입술이 시작되는 입 벌어지는 선(배우별 실측)
+    var gapTop = yS - upLift, gapBot = yS + drop, gapH = gapBot - gapTop;
+    if(gapH < 0.4) return outInfo;
+
+    var pw = srcP.pw, ph = srcP.ph;
+    var bctx = lipCanvas('buf', pw, ph);
+    if(!LIP_DST.data || LIP_DST.w !== pw || LIP_DST.h !== ph){ LIP_DST.data = bctx.createImageData(pw, ph); LIP_DST.w = pw; LIP_DST.h = ph; }
+    var dd = LIP_DST.data.data, sd = srcP.src;
+    var cx = srcP.cxI, ySI = srcP.ySI, mwI = srcP.mwI, mhI = srcP.mhI;
+    // 논리(캔버스) 단위 이동량을 원본 사진 픽셀 단위로 환산해 그대로 적용한다
+    var nScale = mhI / mh;
+    var dropN = drop * nScale, upLiftN = upLift * nScale;
+    var bandUp = mhI * 0.45, rigidEnd = ySI + mhI * 0.55, decayEnd = ySI + mhI * 2.10, decaySpan = mhI * 2.10;
+    var lensRI = Math.max(3, mwI * 0.46 * (1 + widen * 0.6));
+    var fw = Math.max(2, pw * 0.16), ft = Math.max(1.5, mhI * 0.13), fb = Math.max(1.5, mhI * 0.12);
+    // 열(column)마다 턱 내림량·입꼬리 가로 변형·윗입술 상승량 미리 계산 — 입 중앙 최대, 입꼬리로 갈수록 0(코사인 종 모양)
+    var upV = new Float32Array(pw), drV = new Float32Array(pw), sxV = new Float32Array(pw);
+    for(var x0c = 0; x0c < pw; x0c++){
+      var dxc = x0c + 0.5 - cx, adc = Math.abs(dxc);
+      var tc = Math.min(1, adc / lensRI);
+      var wd = mouthLensW(tc);
+      upV[x0c] = upLiftN * wd; drV[x0c] = dropN * wd;
+      var ws = 1 - lipSstep(0.30 * mwI, 0.62 * mwI, adc);
+      var sc = 1 + widen * ws;
+      sxV[x0c] = cx + dxc / (sc || 1);
+    }
+    for(var y = 0; y < ph; y++){
+      var fy = Math.min(1, (y + 0.5) / ft) * Math.min(1, (ph - y - 0.5) / fb);
+      fy = fy * fy * (3 - 2 * fy);
+      var yC = y + 0.5, dY = yC - ySI;
+      var rowOff = y * pw * 4;
+      for(var x = 0; x < pw; x++){
+        var o = rowOff + x * 4;
+        var fx = Math.min(1, (x + 0.5) / fw) * Math.min(1, (pw - x - 0.5) / fw);
+        fx = fx * fx * (3 - 2 * fx);
+        var upW = upV[x], drX = drV[x], sy;
+        if(dY < -upW){
+          if(upW > 0.02 && dY > -bandUp){
+            var aa = upW / bandUp;
+            sy = (yC - aa * (ySI - bandUp)) / (1 - aa);
+          } else sy = yC;
+        } else if((upW + drX) > 0.35 && dY <= drX){
+          dd[o + 3] = 0; continue; // 벌어진 틈: 바로 아래에서 구강(그림자·윗니·혀)으로 채운다
+        } else if(yC <= rigidEnd + drX){
+          sy = yC - drX; // 아랫입술·턱 윗부분 통째로 내려간 영역
+        } else if(yC <= decayEnd){
+          sy = rigidEnd + (yC - (rigidEnd + drX)) * decaySpan / Math.max(0.5, decaySpan - drX); // 턱 밑은 서서히 제자리로
+        } else sy = yC;
+        var sx = sxV[x];
+        // 이웃 4픽셀 이중선형 보간 — 원본 사진의 피부결·입술 질감 그대로
+        var bx0 = Math.floor(sx - 0.5), by0 = Math.floor(sy - 0.5);
+        var tx = (sx - 0.5) - bx0, ty = (sy - 0.5) - by0;
+        if(bx0 < 0){ bx0 = 0; tx = 0; } else if(bx0 > pw - 2){ bx0 = pw - 2; tx = 1; }
+        if(by0 < 0){ by0 = 0; ty = 0; } else if(by0 > ph - 2){ by0 = ph - 2; ty = 1; }
+        var i00 = (by0 * pw + bx0) * 4, i10 = i00 + 4, i01 = i00 + pw * 4, i11 = i01 + 4;
+        var w00 = (1 - tx) * (1 - ty), w10 = tx * (1 - ty), w01 = (1 - tx) * ty, w11 = tx * ty;
+        dd[o]     = sd[i00] * w00 + sd[i10] * w10 + sd[i01] * w01 + sd[i11] * w11;
+        dd[o + 1] = sd[i00 + 1] * w00 + sd[i10 + 1] * w10 + sd[i01 + 1] * w01 + sd[i11 + 1] * w11;
+        dd[o + 2] = sd[i00 + 2] * w00 + sd[i10 + 2] * w10 + sd[i01 + 2] * w01 + sd[i11 + 2] * w11;
+        dd[o + 3] = 255 * fx * fy;
       }
     }
-    ctx.restore();
-    // 4) 아랫입술 윤기 하이라이트와 입꼬리 미소 그림자
+    bctx.putImageData(LIP_DST.data, 0, 0);
+    // 사진 좌표 패치 → 현재 캔버스(논리 좌표) 위치에 합성
+    var pwL = geo.dx + (srcP.l / iw) * geo.dw, phT = geo.dy + (srcP.t / ih) * geo.dh;
+    var pwD = (pw / iw) * geo.dw, phD = (ph / ih) * geo.dh;
     ctx.save();
-    ctx.strokeStyle = rgbaOf(mixHex(lipLow, '#ffffff', 0.55), 0.26 + 0.16 * op);
-    ctx.lineWidth = Math.max(1, mh * 0.045);
-    ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.ellipse(0, outCy + outRy * 0.46, outRx * 0.56, Math.max(outRy * 0.40, mh * 0.05), 0, Math.PI * 0.16, Math.PI * 0.84); ctx.stroke();
+    try{ ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; }catch(e){}
+    ctx.drawImage(LIP_BUF.buf, 0, 0, pw, ph, pwL, phT, pwD, phD);
     ctx.restore();
-    ctx.save();
-    ctx.fillStyle = rgbaOf(dark, 0.26);
-    ctx.beginPath(); ctx.arc(-outRx * 0.95, outCy, Math.max(1, mh * 0.05), 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(outRx * 0.95, outCy, Math.max(1, mh * 0.05), 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-    ctx.restore();
-    ctx.restore();
+    outInfo.patch = { x: Math.round(pwL), y: Math.round(phT), w: Math.round(pwD), h: Math.round(phD) };
+
+    // 벌어진 틈(렌즈 모양) 안: 구강 그림자 · 은은한 혀 · 윗입술 아래 살짝 비치는 윗니
+    if(drop > 0.6 && gapH > 1.2){
+      var darkHex = tone.dark || '#3d1a12', lipLow = tone.lipLow || '#a0554d', teeth = tone.teeth || '#ead7c8';
+      var lensRx = mouthLensRx(mw, widen);
+      ctx.save();
+      ctx.beginPath();
+      var PN = 26, pi;
+      for(pi = 0; pi <= PN; pi++){
+        var lx = -lensRx + 2 * lensRx * pi / PN;
+        var lw = mouthLensW(Math.min(1, Math.abs(lx) / lensRx));
+        if(pi === 0) ctx.moveTo(mx + lx, yS - upLift * lw); else ctx.lineTo(mx + lx, yS - upLift * lw);
+      }
+      for(pi = PN; pi >= 0; pi--){
+        var lx2 = -lensRx + 2 * lensRx * pi / PN;
+        var lw2 = mouthLensW(Math.min(1, Math.abs(lx2) / lensRx));
+        ctx.lineTo(mx + lx2, yS + drop * lw2);
+      }
+      ctx.closePath();
+      ctx.clip();
+      // 구강 기본 그라디언트
+      var cg = ctx.createLinearGradient(0, gapTop, 0, gapBot);
+      cg.addColorStop(0, mixHex(darkHex, '#050303', 0.70));
+      cg.addColorStop(0.45, mixHex(darkHex, '#0a0506', 0.42));
+      cg.addColorStop(1, mixHex(darkHex, lipLow, 0.34));
+      ctx.fillStyle = cg; ctx.fillRect(mx - lensRx - 2, gapTop - 2, lensRx * 2 + 4, gapH + 4);
+      // 혀: 입이 넉넉히 벌어졌을 때만 아래쪽에 은은하게
+      if(gapH > mh * 0.24){
+        var trx = mw * 0.30 * (1 + widen * 0.5), tryy = gapH * 0.30;
+        var tcol = mixHex(lipLow, darkHex, 0.38);
+        ctx.save();
+        ctx.translate(mx, gapBot - gapH * 0.06); ctx.scale(1, tryy / trx);
+        var tg = ctx.createRadialGradient(0, 0, trx * 0.12, 0, 0, trx);
+        tg.addColorStop(0, rgbaOf(tcol, 0.52));
+        tg.addColorStop(0.7, rgbaOf(tcol, 0.34));
+        tg.addColorStop(1, rgbaOf(tcol, 0));
+        ctx.fillStyle = tg; ctx.beginPath(); ctx.arc(0, 0, trx, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      // 윗니: 윗입술 아래에 살짝만 비치는 상아색 (사진에서 샘플링한 치아 톤 기준)
+      if(teethK > 0.05){
+        var th = gapH * 0.46 * Math.pow(teethK / 0.55, 0.6);
+        th = Math.min(th, gapH * 0.80);
+        if(th > 1.0){
+          var tw = mw * 0.78;
+          var TRES = 2, twPx = Math.max(4, Math.ceil(tw * TRES)), thPx = Math.max(2, Math.ceil(th * TRES));
+          var tcx = lipCanvas('teeth', twPx, thPx);
+          var tshade = mixHex(teeth, darkHex, 0.42), tmid = mixHex(teeth, '#ffffff', 0.16), tlow = mixHex(teeth, darkHex, 0.18);
+          var tg2 = tcx.createLinearGradient(0, 0, 0, thPx);
+          tg2.addColorStop(0, rgbaOf(tshade, 0.96));
+          tg2.addColorStop(0.10, rgbaOf(tmid, 0.96));
+          tg2.addColorStop(0.62, rgbaOf(tmid, 0.93));
+          tg2.addColorStop(1, rgbaOf(tlow, 0));
+          tcx.fillStyle = tg2; tcx.fillRect(0, 0, twPx, thPx);
+          // 이 사이 미세한 세로 틈
+          var gapStep = twPx / 8.2;
+          tcx.strokeStyle = rgbaOf(darkHex, 0.22);
+          tcx.lineWidth = Math.max(0.9, TRES * 0.8);
+          for(var ti = -3; ti <= 3; ti++){
+            if(!ti) continue;
+            var gx = twPx / 2 + ti * gapStep;
+            tcx.beginPath(); tcx.moveTo(gx, thPx * 0.10); tcx.lineTo(gx, thPx * 0.80); tcx.stroke();
+          }
+          // 좌우 가장자리 페더(입꼬리 쪽으로 갈수록 흐려짐)
+          tcx.globalCompositeOperation = 'destination-out';
+          var keepX = twPx * 0.34; // 가운데 32%는 또렷하게, 양끝은 부드럽게 사라지도록(좌우 페더가 겹치지 않게)
+          var lf = tcx.createLinearGradient(0, 0, keepX, 0);
+          lf.addColorStop(0, 'rgba(0,0,0,1)'); lf.addColorStop(1, 'rgba(0,0,0,0)');
+          tcx.fillStyle = lf; tcx.fillRect(0, 0, keepX, thPx);
+          var rf = tcx.createLinearGradient(twPx - keepX, 0, twPx, 0);
+          rf.addColorStop(0, 'rgba(0,0,0,0)'); rf.addColorStop(1, 'rgba(0,0,0,1)');
+          tcx.fillStyle = rf; tcx.fillRect(twPx - keepX, 0, keepX, thPx);
+          tcx.globalCompositeOperation = 'source-over';
+          ctx.drawImage(LIP_BUF.teeth, 0, 0, twPx, thPx, mx - tw / 2, gapTop + gapH * 0.015, tw, th);
+        }
+      }
+      // 윗입술 그늘(입안 위쪽 어두운 경계 — 웃는 사진은 치아가 이어지니 더 옅게)
+      var topA = m.teethOpen ? 0.22 : 0.34;
+      var tshH = Math.max(1, gapH * 0.12);
+      var tsh = ctx.createLinearGradient(0, gapTop, 0, gapTop + tshH);
+      tsh.addColorStop(0, 'rgba(8,4,5,' + topA.toFixed(3) + ')');
+      tsh.addColorStop(1, 'rgba(8,4,5,0)');
+      ctx.fillStyle = tsh; ctx.fillRect(mx - lensRx - 2, gapTop - 1, lensRx * 2 + 4, tshH + 1);
+      // 입안 좌우 입꼬리 그늘(안쪽이 깊어 보이게)
+      var sideL = ctx.createLinearGradient(mx - lensRx, 0, mx - lensRx * 0.45, 0);
+      sideL.addColorStop(0, 'rgba(8,4,5,0.34)'); sideL.addColorStop(1, 'rgba(8,4,5,0)');
+      ctx.fillStyle = sideL; ctx.fillRect(mx - lensRx - 1, gapTop - 1, lensRx * 0.55 + 1, gapH + 2);
+      var sideR = ctx.createLinearGradient(mx + lensRx, 0, mx + lensRx * 0.45, 0);
+      sideR.addColorStop(0, 'rgba(8,4,5,0.34)'); sideR.addColorStop(1, 'rgba(8,4,5,0)');
+      ctx.fillStyle = sideR; ctx.fillRect(mx + lensRx * 0.45, gapTop - 1, lensRx * 0.55 + 1, gapH + 2);
+      ctx.restore();
+    }
     return outInfo;
   }
 
@@ -7311,72 +7682,86 @@
     if(kind === 'thumb') return '👍';
     return '🤚';
   }
+  // 대본·장면에 맞춘 미니멀 포인터(세련된 링·화살표) — 큰 이모지 손 스티커 없이 시선만 부드럽게 유도한다.
+  // 말하는 동안에만 반짝·흔들리고, 멈추면 그 자리에 멈춘다.
   function drawActorGesture(ctx, theme, actor, ph, lip, gestT, ax, ay, opts){
     opts = opts || {};
     var speaking = !!(lip && lip.speaking);
     var open = speaking ? studioClamp(lip.open || 0, 0, 1) : 0;
     var level = speaking ? studioClamp(0.42 + 0.58 * open, 0, 1) : 0;
     var kind = opts.kind || gestureKindForPhase(ph);
-    var glyph = gestureGlyphForKind(kind);
     var r = opts.r || 34;
     var g = gestT || 0;
     var syl = (lip && lip.syllable) || 0;
     var bounce = speaking ? Math.abs(Math.sin(g * 6.2 + syl * 0.35)) * 4 * level : 0;
     var y = ay - bounce;
+    var acc = theme.accent;
     ctx.save();
     ctx.translate(ax, y);
-    // 스티커 배경: 어두운 원 + 강조 테두리(말할 때 밝게)
-    var gr = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.2, 0, 0, r * 1.15);
-    gr.addColorStop(0, theme.key === 'white' ? 'rgba(255,255,255,0.96)' : 'rgba(46,32,54,0.94)');
-    gr.addColorStop(1, theme.key === 'white' ? 'rgba(246,238,255,0.94)' : 'rgba(14,9,22,0.94)');
-    ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 5;
-    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
-    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-    ctx.lineWidth = 3; ctx.strokeStyle = hexToRgba(theme.accent, 0.62 + 0.38 * level);
-    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
-    // 손동작 글리프 — 말하는 동안에만 흔들·끄덕이고, 멈추면 그 자리에 멈춘다
-    ctx.save();
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = Math.round(r * 1.18) + 'px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
-    if(kind === 'wave'){
-      var wv = speaking ? Math.sin(g * 9.5) * 0.34 : 0.10;
-      ctx.translate(0, r * 0.05); ctx.rotate(wv);
-      if(speaking){
-        ctx.strokeStyle = hexToRgba(theme.accent, 0.7); ctx.lineWidth = 2.2; ctx.lineCap = 'round';
-        for(var wi = 0; wi < 2; wi++){
-          ctx.beginPath(); ctx.arc(0, 0, r * (0.70 + wi * 0.11), -1.15 + Math.sin(g * 9.5) * 0.12, -0.55 + Math.sin(g * 9.5) * 0.12); ctx.stroke();
-        }
-      }
-      ctx.fillText(glyph, 0, 1);
-    } else if(kind === 'pointDown'){
+    var breathe = 1 + Math.sin(g * 3.2) * 0.05;
+    // 은은한 빛무리
+    var glow = ctx.createRadialGradient(0, 0, r * 0.18, 0, 0, r * 1.6);
+    glow.addColorStop(0, hexToRgba(acc, 0.22 + 0.24 * level));
+    glow.addColorStop(0.55, hexToRgba(acc, 0.10 + 0.12 * level));
+    glow.addColorStop(1, hexToRgba(acc, 0));
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, 0, r * 1.6, 0, Math.PI * 2); ctx.fill();
+    // 얇은 이중 링
+    ctx.lineWidth = Math.max(2, r * 0.075);
+    ctx.strokeStyle = hexToRgba(acc, 0.88);
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.66 * breathe, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = Math.max(1.2, r * 0.045);
+    ctx.strokeStyle = 'rgba(255,255,255,' + (0.50 + 0.38 * level).toFixed(3) + ')';
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.44, 0, Math.PI * 2); ctx.stroke();
+    if(kind === 'pointDown'){
+      // CTA: 아래 링크를 가리키는 미니멀 화살표(아래 방향) — 말할 때 살짝 내려찍듯
       var dip = speaking ? Math.abs(Math.sin(g * 6.4)) * r * 0.10 * level : 0;
-      ctx.translate(0, dip); ctx.fillText(glyph, 0, 1);
+      ctx.save(); ctx.translate(0, dip);
+      ctx.fillStyle = acc;
+      ctx.beginPath(); ctx.moveTo(0, r * 0.34); ctx.lineTo(-r * 0.20, r * 0.06); ctx.lineTo(-r * 0.07, r * 0.06); ctx.lineTo(-r * 0.07, -r * 0.20); ctx.lineTo(r * 0.07, -r * 0.20); ctx.lineTo(r * 0.07, r * 0.06); ctx.lineTo(r * 0.20, r * 0.06); ctx.closePath(); ctx.fill();
+      ctx.restore();
     } else if(kind === 'thumb'){
-      var tp = speaking ? 1 + Math.sin(g * 7.2 + syl * 0.4) * 0.08 * level : 1;
-      ctx.scale(tp, tp); ctx.fillText(glyph, 0, 1);
-    } else if(kind === 'point'){
-      ctx.fillText(glyph, 0, 1);
+      // 혜택: 위로 치켜세우는 작은 화살표
+      var tp = speaking ? 1 + Math.sin(g * 7.2 + syl * 0.4) * 0.10 * level : 1;
+      ctx.save(); ctx.scale(tp, tp);
+      ctx.fillStyle = acc;
+      ctx.beginPath(); ctx.moveTo(0, -r * 0.34); ctx.lineTo(r * 0.20, -r * 0.06); ctx.lineTo(r * 0.07, -r * 0.06); ctx.lineTo(r * 0.07, r * 0.20); ctx.lineTo(-r * 0.07, r * 0.20); ctx.lineTo(-r * 0.07, -r * 0.06); ctx.lineTo(-r * 0.20, -r * 0.06); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    } else if(kind === 'wave'){
+      // 훅: 반갑게 흔들리는 작은 빛살 두 줄
+      ctx.strokeStyle = hexToRgba(acc, 0.55 + 0.35 * level);
+      ctx.lineWidth = Math.max(1.5, r * 0.055); ctx.lineCap = 'round';
+      var wv = speaking ? Math.sin(g * 9.5) * 0.16 : 0;
+      for(var wi = 0; wi < 2; wi++){
+        ctx.beginPath(); ctx.arc(0, 0, r * (0.82 + wi * 0.13), -1.15 + wv, -0.55 + wv); ctx.stroke();
+      }
+      ctx.fillStyle = acc; ctx.beginPath(); ctx.arc(0, 0, r * 0.10, 0, Math.PI * 2); ctx.fill();
+    } else if(kind === 'palm'){
+      // 공감: 차분히 숨 쉬듯 커졌다 작아지는 점 세 개
+      var pb = speaking ? Math.sin(g * 3.4) * 0.06 : 0;
+      ctx.fillStyle = hexToRgba(acc, 0.72 + 0.25 * level);
+      for(var di = -1; di <= 1; di++){
+        ctx.beginPath(); ctx.arc(di * r * 0.22, Math.sin(g * 2.6 + di * 0.8) * r * 0.05, r * (0.085 + 0.02 * Math.abs(di - 1) * 0.4) + pb * 2, 0, Math.PI * 2); ctx.fill();
+      }
     } else {
-      var pb = speaking ? Math.sin(g * 3.4) * 0.07 : 0;
-      ctx.rotate(0.22 + pb); ctx.fillText(glyph, 0, 1);
+      ctx.fillStyle = acc; ctx.beginPath(); ctx.arc(0, 0, r * 0.12, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
-    ctx.restore();
-    return { kind: kind, glyph: glyph, x: ax, y: y, r: r, speaking: speaking };
+    return { kind: kind, glyph: '', x: ax, y: y, r: r, speaking: speaking };
   }
   function actorMotion(lip, nowSec, sc, p){
     var speaking = !!(lip && lip.speaking);
     var open = speaking ? studioClamp(lip.open || 0, 0, 1) : 0;
     var level = speaking ? studioClamp(0.42 + 0.58 * open, 0, 1) : 0;
-    var breath = Math.sin(nowSec * 1.9) * 0.85; // 잔잔한 호흡
-    var nod = 0, sway = 0;
-    // 쉼표·마침표·무음·멈춤 구간에서는 고개 끄덕·상체 흔들림도 멈춘다
+    // 무음 순간에도 완전히 멈추지 않는 잔잔한 호흡·미세한 몸 흔들림
+    var breath = Math.sin(nowSec * 1.75) * 1.35 + Math.sin(nowSec * 0.62 + 0.8) * 0.45;
+    var nod = 0, sway = Math.sin(nowSec * 0.85) * 0.9;
+    // 쉼표·마침표·무음·멈춤 구간에서는 말에 따른 고개 끄덕임만 멈춘다
     if(speaking && !lip.punc && open > 0.02){
       var frac = typeof lip.frac === 'number' ? lip.frac : 0.5;
       var syl = lip.syllable || 0;
       var emph = (syl % 5 === 0) ? 1 : 0.35; // 강조 음절에서 고개 끄덕임이 조금 커진다
       nod = -Math.sin(Math.PI * studioClamp(frac, 0, 1)) * (1.1 + 2.6 * emph) * (0.45 + 0.55 * level);
-      sway = Math.sin(nowSec * 3.1) * 1.0 * level;
+      sway += Math.sin(nowSec * 3.1) * 1.0 * level;
     }
     return { dy: breath + nod, dx: sway, speaking: speaking, level: level };
   }
@@ -7590,14 +7975,16 @@
     ctx.beginPath(); ctx.arc(0, 0, 30, 0, Math.PI * 2); ctx.fill();
     ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
     if(cineMode){
-      // 대본 동기화 배우: 화살표 대신 상품 스포트라이트를 가리키는 손 포인터(👉 방향으로 회전한 👆)
+      // 대본 동기화 배우: 큰 이모지 손 대신 세련된 포인터 링 + 방향 화살표(상품 스포트라이트를 가리킴)
+      var psp = !!(lip && lip.speaking);
+      var pp = 1 + Math.sin(gt * 4.6) * 0.07 * (psp ? 1 : 0.4);
       ctx.save();
-      ctx.rotate(Math.PI / 2);
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = '32px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
-      ctx.fillText('👆', 0, 1);
+      ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,' + (psp ? 0.78 : 0.5) + ')';
+      ctx.beginPath(); ctx.arc(0, 0, 18 * pp, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = theme.key === 'white' ? '#1d1724' : '#241708';
+      ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-1, -9); ctx.lineTo(-1, -3.5); ctx.lineTo(-11, -3.5); ctx.lineTo(-11, 3.5); ctx.lineTo(-1, 3.5); ctx.lineTo(-1, 9); ctx.closePath(); ctx.fill();
       ctx.restore();
-      lastGestureInfo = { kind: 'point', glyph: '👆', x: px, y: py, r: 30, speaking: !!(lip && lip.speaking) };
+      lastGestureInfo = { kind: 'point', glyph: '', x: px, y: py, r: 26, speaking: psp };
     } else {
       ctx.fillStyle = theme.key === 'white' ? '#1d1724' : '#241708';
       ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(4, -13); ctx.lineTo(4, -5); ctx.lineTo(-10, -5); ctx.lineTo(-10, 5); ctx.lineTo(4, 5); ctx.lineTo(4, 13); ctx.closePath(); ctx.fill();
@@ -8149,7 +8536,7 @@
         var dw = iw * cs, dh = ih * cs;
         var ddx = L.x + (L.w - dw) / 2, ddy = L.y + (L.h - dh) / 2 + panY * L.h;
         try{ ctx.drawImage(rec.img, ddx, ddy, dw, dh); }catch(err){}
-        frameGeo = { dx: ddx, dy: ddy, dw: dw, dh: dh, video: false };
+        frameGeo = { dx: ddx, dy: ddy, dw: dw, dh: dh, video: false, img: rec.img, iw: iw, ih: ih };
       }
       var hl = ctx.createLinearGradient(L.x, L.y, L.x, L.y + L.h);
       hl.addColorStop(0, 'rgba(255,255,255,' + (0.03 + 0.07 * level).toFixed(3) + ')');
@@ -8251,7 +8638,7 @@
       lastModelState = {
         model: 'actor', who: info.actor.id, actor: info.actor.id, actorName: info.actor.name, actorImg: info.imgState,
         pose: pose, lipOpen: lip.speaking ? lip.open : 0, speaking: !!lip.speaking, src: lip.src,
-        blink: 0, sceneIdx: idx, phase: sc.phase, demo: isDemoScene(sc), t: t,
+        blink: lastBlinkAmt, sceneIdx: idx, phase: sc.phase, demo: isDemoScene(sc), t: t,
         cx: info.cx, cy: info.cy, sc: 1, frame: info.frame, sceneZoom: info.zoom, speakingLevel: info.speakingLevel,
         actingNote: sc.actingNote || '',
         demoStep: isDemoScene(sc) ? demoBadgeText(sc) : '',
@@ -8361,9 +8748,12 @@
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     return null;
   }
-  // 사진 위에 대본 발음 입모양을 그린다(보조 영상 프레임 위에는 그리지 않는다)
+  // 사진 위에 눈 깜빡임(실사 눈꺼풀)과 대본 발음 입모양(원본 픽셀 워핑)을 그린다(보조 영상 프레임 위에는 그리지 않는다)
   function paintActorMouth(ctx, actor, geo, lip){
-    if(!geo || geo.video || !lip) return null;
+    if(!geo || geo.video) return null;
+    var nowFaceSec = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
+    drawActorBlink(ctx, actor, geo, nowFaceSec); // 3.1~4.4초마다 140ms 자연스러운 눈 깜빡임(무음에도)
+    if(!lip) return null;
     var r = drawRealActorMouth(ctx, actor, geo, lip);
     lastMouthInfo = r || null;
     return r;
@@ -8631,13 +9021,28 @@
     ctx.restore();
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   }
+  // 지금 상품이 먹는 음식인지 쓰는 물건인지 (자동 판별·직접 선택 반영)
+  function productIsFood(){
+    var inp = state.input || {};
+    if(inp.kind === 'food' || inp.kind === 'item') return inp.kind === 'food';
+    try{ return resolveProductKind(inp) === 'food'; }catch(e){ return false; }
+  }
   // 시연 장면 스포트라이트: 원 밖은 어둡게, 원 안은 상품 클로즈업 돋보기
+  // - 먹는 음식 demo1: 확대 + 피어오르는 김·신선함 하이라이트·빛 번짐
+  // - 먹는 음식 demo2: 모델 쪽으로 다가왔다 살짝 들리는 시연 모션 + 따뜻한 글로우
+  // - 쓰는 물건 demo1: 실제로 쓰듯 좌우·상하 부드러운 작동 모션 + 스캔·작동 하이라이트 링
+  // - 쓰는 물건 demo2: 핵심 부위 클로즈업 줌 + 사용 전/후 스와이프 와이프 비교
   function drawCineDemoSpotlight(ctx, theme, sc, idx, p, t, DL, item){
     var W = S_W, H = S_H;
     var cx = DL.spotCx, cy = DL.spotCy, r = DL.spotR;
-    var gt = lipClock.t; // 말하는 동안에만 링·점선이 움직인다
-    var pulse = 1 + Math.sin(gt * 4.2) * 0.03;
+    var nowSec = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
+    var calm = Math.sin(nowSec * 1.7) * 0.5 + 0.5; // 무음 순간에도 이어지는 숨결
+    var gt = lipClock.t;
+    var food = productIsFood();
+    var isD1 = (sc.phase === 'demo1');
+    var pulse = 1 + Math.sin(gt * 3.4 + nowSec * 1.1) * 0.03;
     var rr = r * pulse;
+    var e = studioEase(p);
     ctx.save();
     ctx.fillStyle = 'rgba(5,5,12,0.56)';
     ctx.beginPath();
@@ -8645,27 +9050,134 @@
     ctx.arc(cx, cy, rr, 0, Math.PI * 2, true);
     ctx.fill('evenodd');
     var drew = false;
+    // 시연 모션 파라미터 (상품 유형 × 단계)
+    var z = 1.36 + 0.10 * e;
+    var panX = (p - 0.5) * 26, panY = 0, rot = 0;
+    if(food){
+      if(isD1){
+        z = 1.30 + 0.16 * e + 0.020 * Math.sin(nowSec * 1.6);
+        panX += Math.sin(nowSec * 1.3 + 0.4) * 9 + (p - 0.5) * 12;
+        panY += -14 * e + Math.sin(nowSec * 2.0) * 5;
+        rot = Math.sin(nowSec * 1.1) * 0.018;
+      } else {
+        var reach = Math.sin(Math.PI * studioClamp(p, 0, 1));
+        z = 1.34 + 0.12 * e + 0.028 * Math.sin(nowSec * 2.2);
+        panX += 34 * Math.sin(Math.PI * p) + Math.sin(nowSec * 1.9) * 6;
+        panY += -10 * reach + Math.sin(nowSec * 2.6) * 5;
+        rot = Math.sin(nowSec * 1.8) * 0.035 * (0.4 + 0.6 * reach);
+      }
+    } else {
+      if(isD1){
+        z = 1.34 + 0.08 * e;
+        panX += Math.sin(nowSec * 2.3) * 16 + (p - 0.5) * 16;
+        panY += Math.sin(nowSec * 3.1 + 0.7) * 7;
+        rot = Math.sin(nowSec * 2.3 + 0.3) * 0.045;
+      } else {
+        z = 1.52 + 0.14 * e + 0.03 * Math.sin(nowSec * 1.5);
+        panX += Math.sin(nowSec * 1.1) * 7;
+        panY += Math.cos(nowSec * 1.4) * 6;
+        rot = Math.sin(nowSec * 0.9) * 0.02;
+      }
+    }
     if(item && item.el && (item.kind !== 'video' || item.el.readyState >= 2)){
       ctx.save();
       ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.clip();
-      var e = studioEase(p);
-      var z = 1.36 + 0.10 * e;
-      drew = cineMediaDraw(ctx, item, cx - r * 1.5, cy - r * 1.5, r * 3, r * 3, z, 0.5, 0.5, (p - 0.5) * 26, 0);
+      // 상품 확대경을 중심으로 살짝 기울이며 실제로 손에 들거나 먹는 듯 움직인다
+      ctx.translate(cx, cy); ctx.rotate(rot); ctx.translate(-cx, -cy);
+      var side = r * 3;
+      drew = cineMediaDraw(ctx, item, cx - r * 1.5, cy - r * 1.5, side, side, z, 0.5, 0.5, panX, panY);
+      ctx.restore();
       if(drew){
+        ctx.save();
+        ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.clip();
+        if(food){
+          // 먹는 음식: 따뜻한 웜톤 글로우 + 신선함 하이라이트 번짐 + 피어오르는 김
+          var wa = isD1 ? (0.20 + 0.07 * calm) : (0.24 + 0.10 * Math.sin(Math.PI * studioClamp(p, 0, 1)) + 0.06 * calm);
+          try{ ctx.globalCompositeOperation = 'lighter'; }catch(err){}
+          var warm = ctx.createRadialGradient(cx, cy - rr * 0.2, rr * 0.1, cx, cy, rr * 1.05);
+          warm.addColorStop(0, 'rgba(255,214,140,' + wa.toFixed(3) + ')');
+          warm.addColorStop(0.6, 'rgba(255,170,90,' + (wa * 0.35).toFixed(3) + ')');
+          warm.addColorStop(1, 'rgba(255,150,70,0)');
+          ctx.fillStyle = warm; ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.fill();
+          var steamN = isD1 ? 4 : 3;
+          ctx.lineCap = 'round';
+          for(var si = 0; si < steamN; si++){
+            var sp = ((nowSec * 0.30 + si * 0.27) % 1);
+            var sxp = cx + (si - (steamN - 1) / 2) * rr * 0.36 + Math.sin(nowSec * 1.2 + si * 1.7) * rr * 0.10;
+            var syb = cy + rr * 0.34 - sp * rr * 0.95;
+            var sa = Math.sin(Math.PI * sp) * (0.22 + 0.10 * calm);
+            ctx.strokeStyle = 'rgba(255,245,225,' + sa.toFixed(3) + ')';
+            ctx.lineWidth = Math.max(2, rr * 0.028);
+            ctx.beginPath();
+            ctx.moveTo(sxp, syb);
+            ctx.bezierCurveTo(sxp + rr * 0.07, syb - rr * 0.09, sxp - rr * 0.07, syb - rr * 0.18, sxp + rr * 0.02, syb - rr * 0.28);
+            ctx.stroke();
+          }
+          try{ ctx.globalCompositeOperation = 'source-over'; }catch(err){}
+          // 흐르는 신선함 하이라이트 빛줄기
+          var sw = ((nowSec * 0.35 + idx * 0.13) % 1);
+          var hl = ctx.createLinearGradient(cx - rr, cy - rr, cx + rr, cy + rr);
+          hl.addColorStop(Math.max(0, sw - 0.14), 'rgba(255,255,255,0)');
+          hl.addColorStop(sw, 'rgba(255,255,255,0.20)');
+          hl.addColorStop(Math.min(1, sw + 0.14), 'rgba(255,255,255,0)');
+          ctx.fillStyle = hl; ctx.fillRect(cx - rr, cy - rr, rr * 2, rr * 2);
+        } else if(isD1){
+          // 쓰는 물건 demo1: 위아래로 쓸어내리는 스캔 라이트 + 상품 위를 도는 작동 하이라이트 링
+          var scan = ((nowSec * 0.52) % 1);
+          var sy = cy - rr + scan * rr * 2;
+          var sg = ctx.createLinearGradient(cx - rr, 0, cx + rr, 0);
+          sg.addColorStop(0, 'rgba(140,220,255,0)'); sg.addColorStop(0.5, 'rgba(170,232,255,0.55)'); sg.addColorStop(1, 'rgba(140,220,255,0)');
+          ctx.fillStyle = sg; ctx.fillRect(cx - rr, sy - rr * 0.035, rr * 2, rr * 0.07);
+          var sg2 = ctx.createLinearGradient(0, sy - rr * 0.22, 0, sy);
+          sg2.addColorStop(0, 'rgba(160,225,255,0)'); sg2.addColorStop(1, 'rgba(160,225,255,0.16)');
+          ctx.fillStyle = sg2; ctx.fillRect(cx - rr, sy - rr * 0.22, rr * 2, rr * 0.22);
+          var oa = nowSec * 1.6 + idx;
+          var ox = cx + Math.cos(oa) * rr * 0.46, oy = cy + Math.sin(oa * 1.25) * rr * 0.36;
+          var og = ctx.createRadialGradient(ox, oy, 2, ox, oy, rr * 0.20);
+          og.addColorStop(0, 'rgba(190,240,255,' + (0.30 + 0.14 * calm).toFixed(3) + ')'); og.addColorStop(1, 'rgba(190,240,255,0)');
+          ctx.fillStyle = og; ctx.beginPath(); ctx.arc(ox, oy, rr * 0.20, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(200,240,255,' + (0.55 + 0.25 * calm).toFixed(3) + ')'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(ox, oy, rr * 0.10 * (1 + 0.15 * Math.sin(nowSec * 4)), 0, Math.PI * 2); ctx.stroke();
+        } else {
+          // 쓰는 물건 demo2: 사용 전/후 스와이프 와이프 비교 (왼쪽=사용 전 차분한 베일, 오른쪽=사용 후 선명)
+          var swp = 0.5 + 0.36 * Math.sin(nowSec * 0.9 - 0.6);
+          var divX = cx - rr + rr * 2 * swp;
+          var bg1 = ctx.createLinearGradient(cx - rr, 0, divX, 0);
+          bg1.addColorStop(0, 'rgba(24,26,34,0.40)'); bg1.addColorStop(1, 'rgba(24,26,34,0.30)');
+          ctx.fillStyle = bg1; ctx.fillRect(cx - rr, cy - rr, Math.max(0, divX - (cx - rr)), rr * 2);
+          var bg2 = ctx.createLinearGradient(divX, 0, cx + rr, 0);
+          bg2.addColorStop(0, 'rgba(255,255,255,0.04)'); bg2.addColorStop(1, 'rgba(255,255,255,0.13)');
+          ctx.fillStyle = bg2; ctx.fillRect(divX, cy - rr, Math.max(0, (cx + rr) - divX), rr * 2);
+          ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(divX, cy - rr); ctx.lineTo(divX, cy + rr); ctx.stroke();
+          ctx.fillStyle = theme.accent;
+          ctx.beginPath(); ctx.arc(divX, cy, rr * 0.11, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#241708'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.font = '900 ' + Math.round(rr * 0.10) + 'px ' + FONT_STACK;
+          ctx.fillText('↔', divX, cy + 1);
+          var lfs = Math.round(rr * 0.085);
+          ctx.font = '900 ' + lfs + 'px ' + FONT_STACK;
+          ctx.fillStyle = 'rgba(255,255,255,0.88)';
+          if(divX - (cx - rr) > rr * 0.44) ctx.fillText('사용 전', cx - rr * 0.52, cy - rr * 0.72);
+          if((cx + rr) - divX > rr * 0.44) ctx.fillText('사용 후', cx + rr * 0.52, cy - rr * 0.72);
+          ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        }
+        // 가장자리 비네팅 + 하이라이트
         var vg = ctx.createRadialGradient(cx, cy, rr * 0.55, cx, cy, rr);
         vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.46)');
         ctx.fillStyle = vg; ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.fill();
         var hg = ctx.createRadialGradient(cx - rr * 0.35, cy - rr * 0.42, 10, cx - rr * 0.35, cy - rr * 0.42, rr * 1.2);
         hg.addColorStop(0, 'rgba(255,240,210,0.18)'); hg.addColorStop(1, 'rgba(255,240,210,0)');
         ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
       }
-      ctx.restore();
     }
-    // 골드 글로우 링 · 회전 점선 링 · 흰 테두리
-    ctx.lineWidth = 8; ctx.strokeStyle = hexToRgba(theme.accent, 0.32);
-    ctx.beginPath(); ctx.arc(cx, cy, rr + 10, 0, Math.PI * 2); ctx.stroke();
+    // 골드 글로우 링 · 회전 점선 링 · 흰 테두리 (무음 순간에도 천천히 계속 돈다)
+    var ringT = gt + nowSec * 0.35;
+    ctx.lineWidth = 8; ctx.strokeStyle = hexToRgba(theme.accent, 0.30 + 0.08 * calm);
+    ctx.beginPath(); ctx.arc(cx, cy, rr + 10 + Math.sin(nowSec * 1.8) * 1.5, 0, Math.PI * 2); ctx.stroke();
     ctx.lineWidth = 6; ctx.strokeStyle = theme.accent;
-    ctx.setLineDash([22, 14]); ctx.lineDashOffset = -gt * 44;
+    ctx.setLineDash([22, 14]); ctx.lineDashOffset = -ringT * 44;
     ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.stroke();
     ctx.setLineDash([]);
     ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255,255,255,0.62)';
@@ -8703,7 +9215,7 @@
       ctx.restore();
       ctx.save();
       roundRect(ctx, ix, iy, insetW, insetH, 22); ctx.clip();
-      var iz = 1.04 + 0.03 * e + (speaking ? 0.015 * Math.sin(nowSec * 3.6) * level : 0);
+      var iz = 1.04 + 0.03 * e + 0.008 * Math.sin(nowSec * 1.5) + (speaking ? 0.015 * Math.sin(nowSec * 3.6) * level : 0);
       var inGeo = cineDrawActorPhoto(ctx, actor, rec, ix, iy, insetW, insetH, iz, 0.5, 0.33, 0, -2);
       var ig = ctx.createLinearGradient(ix, iy, ix, iy + insetH);
       ig.addColorStop(0, 'rgba(255,255,255,' + (0.05 + 0.06 * level).toFixed(3) + ')');
@@ -8782,10 +9294,14 @@
       var bg = ctx.createLinearGradient(0, 0, W, H);
       bg.addColorStop(0, theme.bg1); bg.addColorStop(1, theme.bg2);
       ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-      var z = 1.06 + 0.16 * cineEaseOut(p);
-      var drift = (p - 0.5) * 22;
+      var z = (1.06 + 0.16 * cineEaseOut(p)) * (1 + 0.006 * Math.sin(nowSec * 1.85));
+      var drift = (p - 0.5) * 22 + Math.sin(nowSec * 0.72) * 7;
+      // 무음에도 살아 있는 미세한 카메라 기울기·호흡 흔들림
+      ctx.save();
+      ctx.translate(W * 0.5, H * 0.40); ctx.rotate(Math.sin(nowSec * 0.55) * 0.008); ctx.translate(-W * 0.5, -H * 0.40);
       var hookGeo = cineDrawActorPhoto(ctx, actor, rec, 0, 0, W, H, z, 0.5, 0.36, -drift + mot.dx, mot.dy);
       paintActorMouth(ctx, actor, hookGeo, lip);
+      ctx.restore();
       // 얼굴 쪽 따뜻한 림라이트(말할 때 밝아짐)
       ctx.save();
       try{ ctx.globalCompositeOperation = 'lighter'; }catch(err){}
@@ -8797,7 +9313,7 @@
       ctx.restore();
       cineTopFade(ctx, 200, 0.62);
       cineBottomFade(ctx, theme, 0.60, 1);
-      drawCineRays(ctx, t, W * 0.22, '255,224,160', 0.46 + 0.26 * level);
+      drawCineRays(ctx, t, W * 0.22, '255,224,160', 0.46 + 0.26 * level + 0.08 * Math.sin(nowSec * 1.25));
       drawCineBokeh(ctx, t, { count: 9, seed: idx + 2.2, color: '255,216,150', color2: '160,200,255', scale: 1.25 });
       if(speaking) drawCineEdgeGlow(ctx, theme.accent, 0.16 + 0.20 * level);
       var lyH = cineLowerThirdY(layoutT);
@@ -8816,12 +9332,12 @@
       var bgp = ctx.createLinearGradient(0, 0, W, H);
       bgp.addColorStop(0, theme.bg1); bgp.addColorStop(1, theme.bg2);
       ctx.fillStyle = bgp; ctx.fillRect(0, 0, W, H);
-      var pan = (p - 0.5) * 26;
+      var pan = (p - 0.5) * 26 + Math.sin(nowSec * 0.8) * 8;
       var topX = 468 + pan, botX = 438 + pan;
       // 왼쪽: 배우 큰 클로즈업
       ctx.save();
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(topX, 0); ctx.lineTo(botX, H); ctx.lineTo(0, H); ctx.closePath(); ctx.clip();
-      var az = 1.06 + 0.10 * e;
+      var az = 1.06 + 0.10 * e + 0.008 * Math.sin(nowSec * 1.7);
       var painGeo = cineDrawActorPhoto(ctx, actor, rec, 0, 0, 484, H, az, 0.56, 0.36, -pan * 0.5 + mot.dx, mot.dy);
       var ag = ctx.createLinearGradient(0, 0, 470, H);
       ag.addColorStop(0, 'rgba(255,214,150,0.12)'); ag.addColorStop(1, 'rgba(20,14,30,0.32)');
@@ -8835,7 +9351,7 @@
       var pg2 = ctx.createLinearGradient(topX, 0, W, H);
       pg2.addColorStop(0, theme.bg2); pg2.addColorStop(1, theme.bg1);
       ctx.fillStyle = pg2; ctx.fillRect(410, 0, W - 410, H);
-      drewP = cineMediaDraw(ctx, item, topX - 20, 0, W - topX + 50, H, 1.12 + 0.12 * e, 0.5, 0.5, (p - 0.5) * -14, 0);
+      drewP = cineMediaDraw(ctx, item, topX - 20, 0, W - topX + 50, H, 1.12 + 0.12 * e + 0.02 * Math.sin(nowSec * 1.4), 0.5, 0.5, (p - 0.5) * -14 + Math.sin(nowSec * 1.1) * 8, Math.sin(nowSec * 1.9) * 8);
       if(drewP){
         var tint = ctx.createLinearGradient(topX, 0, W, 0);
         tint.addColorStop(0, 'rgba(8,12,24,0.62)'); tint.addColorStop(0.55, 'rgba(8,12,24,0.16)'); tint.addColorStop(1, 'rgba(8,12,24,0.36)');
@@ -8887,8 +9403,8 @@
       var bgz = ctx.createLinearGradient(0, 0, W, H);
       bgz.addColorStop(0, theme.bg1); bgz.addColorStop(1, theme.bg2);
       ctx.fillStyle = bgz; ctx.fillRect(0, 0, W, H);
-      var bgZoom = 1.08 + 0.10 * e;
-      var bgPan = (p - 0.5) * -36;
+      var bgZoom = 1.08 + 0.10 * e + 0.02 * Math.sin(nowSec * 1.35);
+      var bgPan = (p - 0.5) * -36 + Math.sin(nowSec * 0.62) * 14;
       var drewBg = cineMediaDraw(ctx, item, 0, 0, W, H, bgZoom, 0.5, 0.5, bgPan, 0);
       if(!drewBg) drawCinemaTitleBg(ctx, theme, sc, idx, p, DL);
       // 스포트라이트 + 상품 클로즈업 돋보기
@@ -8911,18 +9427,18 @@
 
     } else {
       // ===== 5·6장면(가격·혜택 / 마무리) — 황금빛 히어로 엔딩 컷 =====
-      var zOut = 1.16 - 0.14 * cineEaseOut(p); // 서서히 줌아웃하며 안정
+      var zOut = (1.16 - 0.14 * cineEaseOut(p)) * (1 + 0.006 * Math.sin(nowSec * 1.8)); // 서서히 줌아웃하며 안정(미세한 숨결)
       ctx.save();
       ctx.translate(W / 2, H / 2); ctx.scale(zOut, zOut); ctx.translate(-W / 2, -H / 2);
       var hg = ctx.createLinearGradient(0, 0, W, H);
       hg.addColorStop(0, '#2a1b0c'); hg.addColorStop(0.5, theme.bg1); hg.addColorStop(1, '#1a1408');
       ctx.fillStyle = hg; ctx.fillRect(-40, -40, W + 80, H + 80);
-      var panH = (p - 0.5) * -20;
+      var panH = (p - 0.5) * -20 + Math.sin(nowSec * 0.7) * 8;
       var hTopX = 372 + panH, hBotX = 400 + panH;
       // 왼쪽: 상품 히어로
       ctx.save();
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(hTopX, 0); ctx.lineTo(hBotX, H); ctx.lineTo(0, H); ctx.closePath(); ctx.clip();
-      var drewH = cineMediaDraw(ctx, item, -20, -20, 430, H + 40, 1.06 + 0.08 * (1 - p), 0.5, 0.5, 0, (p - 0.5) * 16);
+      var drewH = cineMediaDraw(ctx, item, -20, -20, 430, H + 40, 1.06 + 0.08 * (1 - p) + 0.015 * Math.sin(nowSec * 1.5), 0.5, 0.5, Math.sin(nowSec * 0.9) * 8, (p - 0.5) * 16 + Math.sin(nowSec * 1.6) * 9);
       if(drewH){
         var gg = ctx.createLinearGradient(0, 0, 400, H);
         gg.addColorStop(0, 'rgba(255,182,72,0.30)'); gg.addColorStop(0.5, 'rgba(255,150,40,0.10)'); gg.addColorStop(1, 'rgba(40,16,0,0.44)');
@@ -8948,7 +9464,7 @@
       ctx.beginPath(); ctx.moveTo(hTopX, 0); ctx.lineTo(hBotX, H); ctx.stroke();
       ctx.restore();
       ctx.restore(); // scale
-      drawCineRays(ctx, t, W * 0.5, '255,205,110', 0.62 + 0.18 * level);
+      drawCineRays(ctx, t, W * 0.5, '255,205,110', 0.62 + 0.18 * level + 0.08 * Math.sin(nowSec * 1.1));
       drawCineBokeh(ctx, t, { count: 22, seed: idx + 3.1, color: '255,206,120', color2: '255,170,90', scale: 1.15 });
       cineTopFade(ctx, 200, 0.60);
       cineBottomFade(ctx, theme, 0.62, 1);
@@ -8972,7 +9488,7 @@
     lastModelState = {
       model: 'actor', who: actor.id, actor: actor.id, actorName: actor.name, actorImg: rec.state, actorVideo: vState,
       pose: poseForScene(sc, idx), lipOpen: lip.speaking ? lip.open : 0, speaking: speaking, src: lip.src,
-      blink: 0, sceneIdx: idx, phase: ph, demo: isDemoScene(sc), t: t,
+      blink: lastBlinkAmt, sceneIdx: idx, phase: ph, demo: isDemoScene(sc), t: t,
       cx: frame.x + frame.w / 2, cy: frame.y + frame.h / 2, sc: 1, frame: frame,
       sceneZoom: zoomState, speakingLevel: level, actingNote: sc.actingNote || '',
       layout: layout, actorCoverage: cs.actorCoverage, insetAlpha: cs.insetAlpha,
@@ -10158,7 +10674,7 @@
       preview: function(){ return { playing: preview.playing, t: preview.t, recActive: rec.active }; }
     };
     window.__shortsActorAPI = {
-      list: function(){ return ACTORS.map(function(a){ return { id: a.id, name: a.name, age: a.age, role: a.role, outfit: a.outfit, hint: a.hint, img: actorImagePath(a), video: isVideoActor(a), hasVideoFile: hasVideoFile(a), videoPath: hasVideoFile(a) ? actorVideoPath(a) : '', mouth: a.mouth, tone: a.tone }; }); },
+      list: function(){ return ACTORS.map(function(a){ return { id: a.id, name: a.name, age: a.age, role: a.role, outfit: a.outfit, hint: a.hint, img: actorImagePath(a), video: isVideoActor(a), hasVideoFile: hasVideoFile(a), videoPath: hasVideoFile(a) ? actorVideoPath(a) : '', mouth: a.mouth, eyes: a.eyes, tone: a.tone }; }); },
       recommend: function(inp){ var r = recommendActor(inp || state.input || readForm()); return { id: r.actor.id, name: r.actor.name, score: r.score, hits: r.hits, matched: r.matched, video: isVideoActor(r.actor) }; },
       selected: function(){ return { model: studio.model, actorId: studio.actorId, illusWho: studio.illusWho, label: modelBadgeText(), autoNote: (el('actorAutoNote') ? el('actorAutoNote').textContent : '') }; },
       imageState: function(id){ var r = ACTOR_IMG[id]; return r ? r.state : 'none'; },
@@ -10170,6 +10686,7 @@
       }
     };
     window.__shortsLipAPI = {
+      buffers: function(){ var o = {}; ['buf','cav','teeth','mask'].forEach(function(k){ var c = LIP_BUF[k]; o[k] = c ? c.toDataURL('image/png') : ''; }); return o; },
       // 대본 발음 문자열의 시간별 입모양 계산값(모음 분류·열림 크기) — 검증·디버그용
       probe: function(text, sec, rate){ return mouthFromCharStream(String(text || ''), Number(sec) || 0, Number(rate) || 1); },
       // 브라우저 음성 대신 테스트용으로 지금 읽는 문장과 경과 시간을 지정한다(미리보기·영상 모드)
