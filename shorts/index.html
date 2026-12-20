@@ -227,6 +227,7 @@
 
   /* 결과 */
   .product-title{margin-top:10px;font-size:17px;font-weight:900;line-height:1.4;letter-spacing:-.01em;overflow-wrap:anywhere;}
+  .product-raw{margin-top:2px;font-size:11.8px;font-weight:600;color:#9a8d9d;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;}
   .product-meta{margin-top:3px;font-size:12.6px;color:var(--muted);line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;}
   .sub-head{
     display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
@@ -487,26 +488,76 @@
     margin:6px 2px 0;font-size:11.8px;font-weight:700;color:#7a5a86;
     line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;
   }
-  .finder-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;}
-  .finder-item{
-    border:1.5px solid #e6e1f6;border-radius:14px;padding:10px 11px;
-    background:#fffdfc;min-width:0;
+  /* 상품 목록 한 칸 슬라이드 배너 */
+  .finder-banner{width:100%;max-width:100%;min-width:0;overflow:hidden;margin-top:8px;}
+  .banner-ctrl{
+    display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;
+    width:100%;min-width:0;
   }
-  .finder-item-top{display:flex;align-items:flex-start;gap:8px;min-width:0;}
+  .banner-nav{
+    min-width:0;min-height:44px;padding:4px 6px;border-radius:12px;
+    border:1.5px solid #d8d1ea;background:#fff;color:#4a3d92;
+    font-size:13.2px;font-weight:900;line-height:1.2;white-space:nowrap;
+    transition:transform .08s, opacity .15s;
+  }
+  .banner-nav:disabled{opacity:.38;}
+  .banner-nav:active:not(:disabled){transform:translateY(1px);}
+  .banner-pos{
+    min-width:76px;text-align:center;font-size:13px;font-weight:900;color:#3b2ba6;
+    background:#efecff;border-radius:999px;padding:6px 10px;white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+  }
+  .banner-viewport{width:100%;max-width:100%;min-width:0;overflow:hidden;margin-top:7px;}
+  .finder-list.banner-track{
+    position:relative;list-style:none;margin:0;padding:2px 0 4px;width:100%;max-width:100%;min-width:0;
+    display:flex;flex-direction:row;flex-wrap:nowrap;gap:10px;
+    overflow-x:auto;overflow-y:hidden;
+    scroll-snap-type:x mandatory;scroll-behavior:smooth;
+    -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
+    scrollbar-width:none;-ms-overflow-style:none;
+  }
+  .finder-list.banner-track::-webkit-scrollbar{display:none;}
+  .finder-item.banner-card{
+    flex:0 0 100%;width:100%;max-width:100%;min-width:0;box-sizing:border-box;
+    scroll-snap-align:start;scroll-snap-stop:always;
+    border:1.5px solid #e6e1f6;border-radius:16px;padding:11px 12px 12px;
+    background:#fffdfc;display:flex;flex-direction:column;
+  }
+  .finder-thumb{
+    position:relative;width:100%;aspect-ratio:16 / 10;max-height:168px;border-radius:13px;overflow:hidden;
+    background:linear-gradient(135deg,#efeaff 0%,#ffe9ee 100%);
+    display:flex;align-items:center;justify-content:center;margin-bottom:9px;
+  }
+  .finder-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#fff;}
+  .finder-thumb-badge{
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    color:#5b43d6;line-height:1.15;text-align:center;padding:6px;
+  }
+  .finder-thumb-badge .tb-fire{font-size:20px;line-height:1;}
+  .finder-thumb-badge strong{font-size:25px;font-weight:900;letter-spacing:-.01em;}
+  .finder-thumb-badge small{font-size:11.5px;font-weight:800;color:#7a5a86;letter-spacing:.02em;}
+  .finder-thumb.no-img{background:linear-gradient(135deg,#ece6ff 0%,#ffe6ec 100%);}
+  .finder-thumb.no-img .finder-thumb-badge{display:flex;}
+  .finder-thumb.no-img img{display:none;}
+  .finder-item-top{display:flex;align-items:flex-start;gap:7px;min-width:0;}
   .finder-rank{
-    flex:none;min-width:34px;height:26px;padding:0 7px;border-radius:999px;
+    flex:none;min-width:34px;height:26px;padding:0 8px;border-radius:999px;
     background:var(--violet-soft);color:var(--violet);
     font-size:11.6px;font-weight:900;line-height:1;white-space:nowrap;
     display:inline-flex;align-items:center;justify-content:center;
   }
-  .finder-title{margin:0;flex:1;min-width:0;font-size:14.2px;font-weight:800;line-height:1.44;color:#2b2235;overflow-wrap:anywhere;}
-  .finder-price{margin-top:5px;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 7px;font-size:13.6px;line-height:1.4;overflow-wrap:anywhere;}
+  .finder-title{
+    margin:0;flex:1;min-width:0;font-size:14.4px;font-weight:800;line-height:1.42;color:#2b2235;
+    overflow-wrap:anywhere;word-break:keep-all;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .finder-price{margin-top:6px;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 7px;font-size:14px;line-height:1.4;overflow-wrap:anywhere;}
   .finder-pct{color:var(--brand-deep);font-weight:900;}
   .finder-sale{color:#241d2c;font-weight:900;}
   .finder-orig{font-size:12.2px;color:#9a8d9d;font-weight:600;text-decoration:line-through;}
   .finder-link{
     display:flex;align-items:center;gap:4px;min-height:44px;
-    font-size:12.2px;font-weight:700;color:#4a3d92;line-height:1.35;
+    font-size:12.8px;font-weight:800;color:#4a3d92;line-height:1.35;
     text-decoration:underline;text-underline-offset:2px;
     overflow-wrap:anywhere;word-break:break-all;
   }
@@ -517,6 +568,20 @@
     transition:transform .08s, opacity .15s;
   }
   .finder-pick:active{transform:translateY(1px);}
+  .banner-chips{
+    display:flex;gap:5px;flex-wrap:nowrap;align-items:center;
+    width:100%;max-width:100%;min-width:0;margin-top:7px;padding:1px 1px 4px;
+    overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
+    scrollbar-width:none;-ms-overflow-style:none;
+  }
+  .banner-chips::-webkit-scrollbar{display:none;}
+  .banner-chips-label{flex:none;font-size:11.5px;font-weight:800;color:#7a5a86;padding:0 2px;white-space:nowrap;}
+  .banner-chip{
+    flex:none;min-width:44px;min-height:44px;padding:0 6px;border-radius:999px;
+    border:1.5px solid #e0d9f5;background:#fff;color:#5a4aa8;
+    font-size:12.5px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;
+  }
+  .banner-chip.active{background:#5b43d6;border-color:#5b43d6;color:#fff;}
   .finder-more{
     width:100%;min-height:46px;margin-top:8px;border-radius:12px;
     border:1.5px solid #d8d1ea;background:#fff;color:#4a3d92;
@@ -705,8 +770,18 @@
       <div class="viewer-notice hidden" id="viewerNotice">📱 지금은 앱 안의 간이 뷰어로 열린 것 같아요. 폰의 <strong>크롬 브라우저</strong>로 열면 인기상품 자동 불러오기가 잘 동작해요.</div>
       <div class="finder-results hidden" id="finderResults">
         <p class="finder-results-head" id="finderResultsHead"></p>
-        <p class="finder-rank-note hidden" id="finderRankNote">🔥 1위부터 인기 순서대로 보여 드려요.</p>
-        <ul class="finder-list" id="finderList"></ul>
+        <p class="finder-rank-note hidden" id="finderRankNote">🔥 1위부터 인기 순서대로 보여 드려요. ◀ 이전 · 다음 ▶ 버튼을 누르거나 손가락으로 좌우로 넘겨 보세요.</p>
+        <div class="finder-banner" id="finderBanner">
+          <div class="banner-ctrl">
+            <button type="button" class="banner-nav" id="bannerPrev" aria-label="이전 상품 보기">◀ 이전</button>
+            <span class="banner-pos" id="bannerPos" role="status" aria-live="polite">1 / 20위</span>
+            <button type="button" class="banner-nav" id="bannerNext" aria-label="다음 상품 보기">다음 ▶</button>
+          </div>
+          <div class="banner-viewport">
+            <ul class="finder-list banner-track" id="finderList" aria-label="상품 목록 배너 — 좌우로 넘겨 보세요"></ul>
+          </div>
+          <div class="banner-chips" id="bannerChips" role="group" aria-label="상품 순번 빠른 이동"></div>
+        </div>
         <button type="button" class="finder-more hidden" id="finderMoreBtn">상품 더 보기</button>
       </div>
       <p class="finder-note">화면을 열면 기본으로 인기상품 <strong>20개</strong>가 인기순으로 바로 뜨고, 쇼핑몰·카테고리를 바꾸면 그 목록으로 바로 바뀌어요. 지금은 오늘의집·무신사·G마켓·GS샵·CJ온스타일·29CM·컬리·옥션·SSG·올리브영·에누리의 실제 상품 목록을 불러올 수 있어요. 쿠팡·네이버 스마트스토어·11번가·지그재그·W컨셉·롯데온은 목록 자동 읽기가 막혀 목록이 열리지 않아요. 목록이 안 열리는 쇼핑몰도 아래 링크 칸에 상품 주소나 공유 문구를 넣으면 대본까지 완성돼요.<br><strong>📱 폰 팁:</strong> 파일을 기본 'HTML 뷰어' 앱으로 열면 인터넷 불러오기가 막혀 인기상품이 안 나올 수 있어요. 그럴 땐 <strong>크롬 브라우저</strong>로 열면 인기상품 자동 불러오기가 잘 동작해요.</p>
@@ -839,6 +914,7 @@
       <span class="result-badge" id="resultBadge"></span>
     </div>
     <p class="product-title" id="resultName"></p>
+    <p class="product-raw hidden" id="resultNameRaw"></p>
     <p class="product-meta" id="resultMeta"></p>
 
     <div class="sub-head">
@@ -1107,7 +1183,7 @@
 
   /* ========== 한국어 조사 도우미 ========== */
   function hasBatchim(str){
-    var s = String(str == null ? '' : str).trim().replace(/[\s)\]}"'.,!?~]+$/, '');
+    var s = String(str == null ? '' : str).trim().replace(/[\s)\]}"'.,!?~…]+$/, '');
     if(!s) return false;
     var c = s.charAt(s.length - 1);
     var code = c.charCodeAt(0);
@@ -1116,11 +1192,168 @@
     }
     var digitMap = { '0': true, '1': true, '2': false, '3': true, '4': false, '5': false, '6': true, '7': true, '8': true, '9': false };
     if(digitMap[c] !== undefined) return digitMap[c];
+    if(c === '%') return false;
+    // 영문 알파벳은 한글로 읽었을 때의 받침을 따른다 (L 엘 → 받침 있음, A 에이 → 없음)
+    var letterMap = { a:false,b:false,c:false,d:false,e:false,f:true,g:false,h:false,i:false,j:false,k:false,l:true,m:true,n:true,o:false,p:false,q:false,r:true,s:true,t:false,u:false,v:false,w:false,x:true,y:false,z:false };
+    var lc = c.toLowerCase();
+    if(letterMap[lc] !== undefined) return letterMap[lc];
     return true;
   }
+  // josa(word, '은/는') 또는 josa(word, '은', '는') 둘 다 지원
+  // '와/과'처럼 앞뜻말 뒤에 오는 꼴을 먼저 쓰는 짝은 받침 유무를 바꿔 준다.
+  var JOSA_PAIR_MAP = {
+    '은/는': ['은', '는'], '는/은': ['은', '는'],
+    '이/가': ['이', '가'], '가/이': ['이', '가'],
+    '을/를': ['을', '를'], '를/을': ['을', '를'],
+    '와/과': ['과', '와'], '과/와': ['과', '와'],
+    '으로/로': ['으로', '로'], '로/으로': ['으로', '로'],
+    '이랑/랑': ['이랑', '랑'], '랑/이랑': ['이랑', '랑'],
+    '이에요/예요': ['이에요', '예요'], '예요/이에요': ['이에요', '예요'],
+    '이었어요/였어요': ['이었어요', '였어요'], '였어요/이었어요': ['이었어요', '였어요'],
+    '이라면/라면': ['이라면', '라면'], '라면/이라면': ['이라면', '라면'],
+    '아/야': ['아', '야'], '야/아': ['아', '야']
+  };
   function josa(word, withB, withoutB){
     word = String(word == null ? '' : word);
+    if(withoutB === undefined && typeof withB === 'string' && withB.indexOf('/') !== -1){
+      var mapped = JOSA_PAIR_MAP[withB];
+      if(mapped){ withB = mapped[0]; withoutB = mapped[1]; }
+      else { var pair = withB.split('/'); withB = pair[0]; withoutB = pair[1]; }
+    }
     return word + (hasBatchim(word) ? withB : withoutB);
+  }
+
+  /* ========== 자연어 말투 변환 (입으로 읽기 편하게) ========== */
+  function toSpokenText(text){
+    var s = String(text == null ? '' : text);
+    if(!s) return '';
+    // 1+1, 2+1 같은 묶음 표현
+    s = s.replace(/(^|[^0-9])1\s*\+\s*1(?![0-9])/g, '$1원 플러스 원');
+    s = s.replace(/(\d)\s*\+\s*(\d)/g, '$1 플러스 $2');
+    // 남은 + 는 앞 낱말에 맞춰 "이랑/랑"
+    s = s.replace(/\s*\+\s*/g, function(m, off, whole){
+      var left = whole.slice(0, off).replace(/\s+$/, '');
+      if(!left) return ' ';
+      return (hasBatchim(left) ? '이랑 ' : '랑 ');
+    });
+    // % → 퍼센트
+    s = s.replace(/(\d+(?:[.,]\d+)?)\s*%/g, '$1퍼센트');
+    // 단위 (kg → g → ml → l 순서)
+    s = s.replace(/(\d+(?:[.,]\d+)?)\s*kg\b/gi, '$1킬로그램');
+    s = s.replace(/(\d+(?:[.,]\d+)?)\s*g\b/gi, '$1그램');
+    s = s.replace(/(\d+(?:[.,]\d+)?)\s*ml\b/gi, '$1밀리리터');
+    s = s.replace(/(\d+(?:[.,]\d+)?)\s*l\b/gi, '$1리터');
+    s = s.replace(/(\d+(?:[.,]\d+)?)\s*mah\b/gi, '$1밀리암페어시');
+    s = s.replace(/(\d+(?:[.,]\d+)?)\s*v\b/gi, '$1볼트');
+    // "150g x 4개" 의 곱하기 표시
+    s = s.replace(/\s*[xX×*]\s*(?=\d)/g, ' ');
+    // / → 또는
+    s = s.replace(/\s*[\/／]\s*/g, ' 또는 ');
+    // 화살표·물결
+    s = s.replace(/\s*(?:→|->|⇒|➡)\s*/g, '에서 ');
+    s = s.replace(/(\d[\d,]*)\s*[~～]\s*(?=\d)/g, '$1에서 ');
+    // &
+    s = s.replace(/\s*&\s*/g, ' 하고 ');
+    // 괄호 안은 말할 때 읽지 않는다
+    s = s.replace(/[\(（\[【{][^\)）\]】}]*[\)）\]】}]/g, ' ');
+    s = s.replace(/[\[\](){}<>（）【】｛｝]/g, ' ');
+    // 불필요한 기호·이모지 제거
+    s = s.replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{2BFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, ' ');
+    s = s.replace(/[·•|｜★☆※◆◇■□●○✔✅☑➤]/g, ' ');
+    s = s.replace(/\s*[:：]\s*/g, ' ');
+    s = s.replace(/\s+/g, ' ').trim();
+    s = s.replace(/\s+([,.!?])/g, '$1');
+    return s;
+  }
+
+  /* ========== 구어체 상품명 정리기 ========== */
+  var SPOKEN_PROMO_RE = /(쿠폰|할인|무배|배송|단독|특가|세일|한정|기획|리퍼|체험|어워즈|1위|1등|베스트|BEST|best|NEW|new|출시|이벤트|증정|사은|런칭|론칭|최초|오늘|단하루|타임|특별|감사|빅세일|프라이데이|위너|수상|선착순|리뷰|정가|최대|추가|더블|원데이|판매|랭킹|인기|추천|모음전|기획전|신제품|무료|최저|역대|초특가|핫딜|기간|%)/;
+  var SPOKEN_STOP_WORD_RE = /^(무료배송|무배|당일발송|당일출고|오늘출발|특가|할인|세일|쿠폰|단독|한정|기획|리퍼|신제품|출시|이벤트|증정|사은품|샘플|샘플킷|런칭|론칭|최초|최저가|역대급|인기|추천|베스트|BEST|모음전|기획전|판매|랭킹|핫딜|초특가|최대|최저|선착순|정가|가격|원데이|더블|추가|특별|감사|빅세일|프라이데이|위너|수상|체험|리뷰|후기|만족도|부문|홈쇼핑|오늘의집|GS단독|기간|한정수량|옵션|정품|국내AS|국내정품|병행수입)$/i;
+  var SPOKEN_COUNT_TOKEN_RE = /^\d+\s*(?:개입|개|입|팩|박스|포|정|장|매|세트|종|컬러|color|colors?|pcs?|ea)(?:세트|기획|팩)?$/i;
+  function toSpokenProductName(raw){
+    var t = stripSpace(raw);
+    if(!t) return '';
+    t = t.replace(/^Title:\s*/i, '');
+    // 쇼핑몰 이름표
+    t = t.replace(/^(?:G\s*마켓|11번가|옥션|쿠팡|네이버|오늘의집|무신사|위메프|티몬|올리브영|다이소|알리익스프레스|알리|SSG(?:\.COM)?|GS\s*SHOP|CJ온스타일)\s*[-–—:|｜]?\s*/i, '');
+    t = t.replace(/\s*[-–—|｜]\s*(?:옥션|SSG(?:\.COM)?|CJ온스타일|마켓컬리|컬리|올리브영|에누리|29CM|GS\s*SHOP|GS샵|무신사|오늘의집)\s*$/i, '');
+    // 대괄호: 프로모션·영문 코드는 버리고, 브랜드 이름은 살린다
+    t = t.replace(/\s*[\[【][^\]】]{1,40}[\]】]\s*/g, function(m){
+      var inner = stripSpace(m.replace(/[\[\]【】]/g, ''));
+      if(!inner) return ' ';
+      if(/^\d+\s*\+\s*\d+$/.test(inner)) return ' ';
+      if(SPOKEN_PROMO_RE.test(inner)) return ' ';
+      if(/\d/.test(inner)) return ' ';
+      if(/^[A-Za-z\s._\-&\/]+$/.test(inner)) return ' ';
+      return ' ' + inner + ' ';
+    });
+    // 소괄호는 수량·옵션·프로모션
+    t = t.replace(/\s*[\(（][^\)）]{1,40}[\)）]\s*/g, ' ');
+    t = t.replace(/\s*[\{｛][^\}｝]{1,40}[\}｝]\s*/g, ' ');
+    // 앞쪽에 남은 괄호 조각(예: "30%할인 + 무배) 모던하우스 …")
+    t = t.replace(/^\s*[^()\[\]]{0,40}[\)）\]】]\s*/, function(m){
+      return SPOKEN_PROMO_RE.test(m) ? ' ' : m;
+    });
+    // 슬래시·파이프 뒤의 장황한 옵션은 자른다
+    t = t.replace(/\s*[\/|｜]\s*.*$/, ' ');
+    // " - 화이트", " - 캔버스크림 …" 같은 뒤쪽 옵션 꼬리 자르기
+    t = t.replace(/\s+[-–—]\s+.*$/, ' ');
+    // + 로 이어진 사은품·구성은 핵심 이름만 남기고 뒤를 자른다
+    t = t.replace(/\s*\+\s*/g, ' + ');
+    // 낱말 단위 정리
+    var tokens = t.split(/\s+/).filter(Boolean);
+    var kept = [];
+    for(var i = 0; i < tokens.length; i++){
+      var w = tokens[i].replace(/^[,，]+|[,，]+$/g, '');
+      if(!w) continue;
+      if(w === '+') break;
+      if(/^[^\w가-힣]+$/.test(w)) continue;
+      if(SPOKEN_STOP_WORD_RE.test(w)) continue;
+      if(SPOKEN_PROMO_RE.test(w) && w.length <= 14) continue;
+      if(SPOKEN_COUNT_TOKEN_RE.test(w)) continue;
+      if(/^\d+\s*\+\s*\d+/.test(w)) continue;
+      if(/^\d[\d,]*(?:원|위|등|년|연속|주년|명|%|퍼센트)+!*$/.test(w)) continue;
+      if(/^\d+$/.test(w)) continue;
+      if(w.indexOf('%') !== -1 && w.length <= 12) continue;
+      if(/^[A-Za-z0-9][A-Za-z0-9._\-\/]*$/.test(w)){
+        if(/\d/.test(w)){
+          if(/^\d+(?:[.,]\d+)?(?:g|kg|ml|l|oz)$/i.test(w)){ kept.push(w); continue; }
+          continue;
+        }
+        continue;
+      }
+      // 같은 브랜드 이름이 괄호와 제목에 두 번 나오면 한 번만 (쿠쿠 쿠쿠, 신일전자 신일 …)
+      var dup = false;
+      for(var j = 0; j < kept.length; j++){
+        if(kept[j] === w || (w.length >= 2 && kept[j].indexOf(w) === 0) || (kept[j].length >= 2 && w.indexOf(kept[j]) === 0)){ dup = true; break; }
+      }
+      if(dup) continue;
+      kept.push(w);
+    }
+    var out = stripSpace(kept.join(' '));
+    if(!/[가-힣]/.test(out)){
+      var fb = stripSpace(t.replace(/\s*\+\s*/g, ' ').replace(/[\[\]()【】]/g, ' '));
+      out = fb;
+    }
+    if(!out) out = t;
+    if(out.length > 28){
+      var parts2 = out.split(' ');
+      var acc = '';
+      for(var k = 0; k < parts2.length; k++){
+        var next = acc ? acc + ' ' + parts2[k] : parts2[k];
+        if(next.length > 28 && acc) break;
+        acc = next;
+      }
+      out = acc || out.slice(0, 28);
+    }
+    return stripSpace(out);
+  }
+  function spokenNameOf(inp){
+    if(!inp) return '';
+    if(inp.spokenName) return inp.spokenName;
+    var raw = inp.name || '';
+    var sp = toSpokenText(toSpokenProductName(raw));
+    return sp || stripSpace(raw);
   }
 
   /* ========== 숫자·가격 도우미 ========== */
@@ -1155,50 +1388,66 @@
 
   /* ========== 시선 끌기 후보 3가지 ========== */
   function hookCandidates(inp){
-    var a = inp.audience, n = inp.name, p = priceInfo(inp);
+    var a = stripSpace(inp.audience) || '이런 게 필요한 분';
+    var n = spokenNameOf(inp) || inp.name;
+    var aJ = josa(a, '이라면/라면');
+    var nEul = josa(n, '을/를');
+    var nJ = josa(n, '이에요/예요');
+    var p = priceInfo(inp);
     var hasA = !!(inp.audienceRaw && inp.audienceRaw.length);
-    var aJ = josa(a, '이라면', '라면');
-    var nEul = josa(n, '을', '를');
     var style = inp.style;
+    var hooks;
 
     if(style === 'honest'){
-      return [
-        { sub: hasA ? a + ' 필수템 솔직 후기' : '필수템 솔직 후기', line: aJ + ' 이거 진짜 사야 해요. ' + n + ' 솔직하게 써 봤습니다.' },
-        { sub: '광고 빼고 솔직하게', line: '광고처럼 안 해 볼게요. ' + n + ', 직접 써 보고 느낀 점만 말씀드릴게요.' },
-        { sub: '사기 전 3초만 보세요', line: n + ', 사기 전에 딱 3초만 보고 가세요. 후회 안 하는 법 알려드릴게요.' }
+      hooks = [
+        { sub: hasA ? a + ' 솔직 후기' : '직접 써 본 솔직 후기',
+          line: (hasA ? aJ + ' 잠깐만요! ' : '잠깐만요! ') + '요즘 제일 많이 찾는 ' + n + ', 제가 직접 써 봤어요.' },
+        { sub: '사기 전 3초만 보세요',
+          line: n + ', 사기 전에 딱 3초만 보세요. 써 보고 알게 된 진짜 후기 알려드릴게요.' },
+        { sub: '광고 빼고 솔직하게',
+          line: '광고처럼 안 해 볼게요. ' + n + ', 직접 써 보고 느낀 점만 말씀드릴게요.' }
+      ];
+    } else if(style === 'tip'){
+      hooks = [
+        { sub: '아직 모르는 사람 많아요',
+          line: (hasA ? aJ + ' ' : '') + '이거 아직 모르는 사람 많아요. ' + n + ', 꼭 알아 두세요.' },
+        { sub: '이거 하나로 끝났어요',
+          line: '은근히 불편했던 일이 ' + n + ' 하나로 끝났어요. 꿀팁, 지금 알려드릴게요.' },
+        { sub: hasA ? a + ' 꼭 보세요' : '꿀팁 하나 알려드릴게요',
+          line: aJ + ' 꼭 알아야 할 ' + n + ' 꿀팁, 지금 알려드릴게요.' }
+      ];
+    } else if(style === 'compare'){
+      hooks = [
+        { sub: '비싼 것보다 나은 이유',
+          line: n + ', 대체 뭐가 다를까요? 비싼 제품이랑 직접 비교해 봤어요.' },
+        { sub: '여러 개 써 본 결과',
+          line: '여러 개 써 본 제가 결국 고른 건 ' + nJ + '.' },
+        { sub: hasA ? a + '에게는 이게 정답' : '이게 정답인 이유',
+          line: (hasA ? aJ + ' ' : '') + nEul + ' 추천하는 이유, 지금부터 하나씩 보여 드릴게요.' }
+      ];
+    } else {
+      // flash (마감 특가형)
+      var subPrice = p.hasS ? '오늘까지 ' + p.saleText : '오늘까지 이 가격';
+      var line1 = (p.hasO && p.hasS)
+        ? ('정가 ' + p.origText + '인데 지금 ' + p.saleText + ', 오늘까지예요! ' + n + ', 이 가격이면 놓치면 아깝죠.')
+        : (n + ', 이 가격 오늘까지예요! 놓치면 아까워요.');
+      hooks = [
+        { sub: subPrice, line: line1 },
+        { sub: '놓치면 후회해요', line: n + ', 이 가격에 놓치면 진짜 후회해요. 지금 확인하세요.' },
+        { sub: '지금 안 보면 놓쳐요', line: '지금 안 보면 놓치는 ' + n + ', 오늘의 특가 3초 만에 알려드릴게요.' }
       ];
     }
-    if(style === 'tip'){
-      return [
-        { sub: '아직 모르는 사람 많아요', line: a + ' 필수템인데 아직 모르는 사람이 많아요. ' + n + '입니다.' },
-        { sub: '이거 하나로 끝났어요', line: '이것 하나로 은근히 불편했던 일이 끝났어요. ' + n + ', 꼭 알아 두세요.' },
-        { sub: hasA ? aJ + ' 꼭 보세요' : '꿀팁 하나 알려드릴게요', line: aJ + ' 꼭 알아야 할 ' + n + ' 꿀팁, 지금 알려드릴게요.' }
-      ];
-    }
-    if(style === 'compare'){
-      return [
-        { sub: '비싼 것보다 나은 이유', line: n + ', 대체 뭐가 다를까요? 비싼 제품이랑 직접 비교해 봤습니다.' },
-        { sub: '여러 개 써 본 결과', line: '여러 개 써 본 사람이 결국 고른 한 가지, ' + josa(n, '이에요', '예요') + '.' },
-        { sub: hasA ? a + '에게는 이게 정답' : '이게 정답인 이유', line: a + '에게 ' + nEul + ' 추천하는 이유, 지금부터 하나씩 보여 드릴게요.' }
-      ];
-    }
-    // flash (마감 특가형)
-    var subPrice = p.hasS ? '오늘까지 ' + p.saleText : '오늘까지 이 가격';
-    var line1 = (p.hasO && p.hasS)
-      ? ('정가 ' + p.origText + '인데 지금 ' + p.saleText + ', 오늘까지예요! ' + n + ' 마감 임박입니다.')
-      : (n + ', 이 가격 오늘까지예요! 마감 임박입니다.');
-    return [
-      { sub: subPrice, line: line1 },
-      { sub: '놓치면 후회해요', line: n + ', 이 가격에 놓치면 진짜 후회해요. 지금 확인하세요.' },
-      { sub: '지금 안 보면 놓쳐요', line: '지금 안 보면 놓치는 ' + n + ' 오늘의 특가, 3초 만에 알려드릴게요.' }
-    ];
+    return hooks.map(function(h){ return { sub: toSpokenText(h.sub), line: toSpokenText(h.line) }; });
   }
 
   /* ========== 장면표 생성 ========== */
   function buildScenes(inp, hook){
-    var style = inp.style, T = inp.length, a = inp.audience, n = inp.name;
-    var aJ = josa(a, '이라면', '라면');
-    var b = (inp.benefits || []).slice(0, 3);
+    var style = inp.style, T = inp.length;
+    var a = stripSpace(inp.audience) || '이런 게 필요한 분';
+    var n = spokenNameOf(inp) || inp.name;
+    var aJ = josa(a, '이라면/라면');
+    var nEul = josa(n, '을/를');
+    var b = (inp.benefits || []).map(function(x){ return toSpokenText(x); }).filter(Boolean).slice(0, 3);
     var p = priceInfo(inp);
     var rawScenes = [];
 
@@ -1224,8 +1473,8 @@
     var painSub, painShort, painLong;
     if(style === 'honest'){
       painSub = '이런 적 있으세요?';
-      painShort = aJ + ' 공감하실 거예요. 기존에 쓰던 건 왠지 아쉬웠잖아요.';
-      painLong = painShort + ' 그래서 ' + josa(n, '을', '를') + ' 직접 써 봤어요.';
+      painShort = aJ + ' 한 번쯤 공감하실 거예요. 쓰던 게 왠지 아쉬웠잖아요.';
+      painLong = painShort + ' 그래서 ' + nEul + ' 직접 써 봤어요.';
     } else if(style === 'tip'){
       painSub = '다들 이걸 넘기고 있어요';
       painShort = aJ + ' 꼭 알아 두세요. 의외로 다들 이걸 그냥 넘기고 있거든요.';
@@ -1233,10 +1482,10 @@
     } else if(style === 'compare'){
       painSub = '비싼 게 다 좋을까요?';
       painShort = '비싼 제품이 다 좋은 줄 알았는데, 막상 써 보면 꼭 그렇지도 않더라고요.';
-      painLong = painShort + ' 그래서 ' + a + '에게 맞는 걸 직접 골라 봤어요.';
+      painLong = painShort + ' 그래서 ' + a + '에게 딱 맞는 걸 직접 골라 봤어요.';
     } else {
       painSub = '왜 지금이어야 할까요?';
-      painShort = '이런 가격 다시 안 옵니다. 왜 지금 꼭 봐야 하는지 알려드릴게요.';
+      painShort = '이런 가격 다시 안 와요. 왜 지금 봐야 하는지 알려드릴게요.';
       painLong = painShort + ' 오늘 놓치면 다음엔 없어요.';
     }
 
@@ -1245,22 +1494,22 @@
       var hasB = !!bn;
 
       if(which === 1){
-        if(style === 'honest') return { sub: bn, line: short ? ('첫 번째 장점은 ' + bn + '. 직접 써 보니 이게 제일 좋더라고요.') : ('첫 번째 장점은 ' + bn + '. 직접 써 보니 이게 진짜 차이더라고요. 과장 하나도 없이 말씀드려요.') };
+        if(style === 'honest') return { sub: bn, line: short ? ('첫 번째 장점은 ' + bn + '. 직접 써 보니 이게 제일 좋더라고요.') : ('첫 번째 장점은 ' + bn + '. 직접 써 보니 진짜 차이가 나요. 과장 하나도 없이 말씀드려요.') };
         if(style === 'tip') return { sub: bn, line: short ? ('핵심은 ' + bn + '. ' + a + '에게 이 하나만으로도 충분해요.') : ('핵심은 바로 ' + bn + '. ' + a + '에게 왜 좋은지 직접 보여 드릴게요.') };
-        if(style === 'compare') return { sub: bn, line: short ? (josa(n, '을', '를') + ' 고른 첫 번째 이유는 ' + bn + '입니다.') : (josa(n, '을', '를') + ' 고른 첫 번째 이유, 바로 ' + bn + '. 다른 제품과 비교해도 밀리지 않아요.') };
-        return { sub: bn, line: short ? ('게다가 ' + bn + '. 가격은 오히려 더 낮아요.') : ('게다가 ' + bn + '. 이 가격에 이것까지 챙겨 주는 게 핵심이에요.') };
+        if(style === 'compare') return { sub: bn, line: short ? (nEul + ' 고른 첫 번째 이유는 ' + josa(bn, '이에요/예요') + '.') : (nEul + ' 고른 첫 번째 이유, 바로 ' + bn + '. 다른 제품이랑 비교해도 밀리지 않아요.') };
+        return { sub: bn, line: short ? ('게다가 ' + bn + '. 가격은 오히려 더 낮아요.') : ('게다가 ' + bn + '. 이 가격에 이것까지 챙겨 준다고요?') };
       }
 
       if(which === 2){
         if(hasB){
           if(style === 'honest') return { sub: bn, line: short ? ('두 번째는 ' + bn + '. 써 보면서 이게 제일 편하다고 느꼈어요.') : ('두 번째 장점은 ' + bn + '. 써 보면서 이 부분이 제일 편하다고 느꼈어요.') };
           if(style === 'tip') return { sub: bn, line: short ? ('또 하나는 ' + bn + '. 바쁜 ' + a + '에게 특히 좋아요.') : ('또 하나, ' + bn + '. 바쁜 ' + a + '에게 특히 잘 맞아요.') };
-          if(style === 'compare') return { sub: bn, line: short ? ('두 번째 이유는 ' + bn + '. 이건 비싼 제품 부럽지 않아요.') : ('두 번째 이유는 ' + bn + '. 이 부분은 비싼 제품과 비교해도 부럽지 않습니다.') };
-          return { sub: bn, line: short ? ('게다가 ' + bn + '. 이것도 그냥 안 넘어갑니다.') : ('게다가 ' + bn + '. 이것까지 챙겨 주는데 가격은 더 낮아요.') };
+          if(style === 'compare') return { sub: bn, line: short ? ('두 번째 이유는 ' + bn + '. 이건 비싼 제품 부럽지 않아요.') : ('두 번째 이유는 ' + bn + '. 이 부분은 비싼 제품이랑 비교해도 부럽지 않아요.') };
+          return { sub: bn, line: short ? ('게다가 ' + bn + '. 이것도 그냥 안 넘어가요.') : ('게다가 ' + bn + '. 이것까지 챙겨 주는데 가격은 더 낮아요.') };
         }
         if(style === 'honest') return { sub: '직접 써 본 사용감', line: short ? '실제로 써 보니 손이 자연스럽게 가더라고요.' : ('실제로 매일 써 보니 손이 자연스럽게 가더라고요. ' + a + '에게 더 와닿을 거예요.') };
         if(style === 'tip') return { sub: '매일 쓰기 좋은 이유', line: short ? ('매일 쓰는 물건이라 ' + a + '에게 딱 좋아요.') : ('매일 꺼내 쓰는 물건이라 ' + a + '에게 딱 좋아요. 써 볼수록 손이 가는 게 느껴져요.') };
-        if(style === 'compare') return { sub: '써 보고 느낀 점', line: short ? '막상 써 보면 손이 먼저 가는 게 제일 큰 장점이에요.' : ('여러 제품을 써 봤지만 결국 손이 먼저 가는 건 ' + josa(n, '이었어요', '였어요') + '.') };
+        if(style === 'compare') return { sub: '써 보고 느낀 점', line: short ? '막상 써 보면 손이 먼저 가는 게 제일 큰 장점이에요.' : ('여러 제품을 써 봤지만 결국 손이 먼저 가는 건 ' + josa(n, '이었어요/였어요') + '.') };
         return { sub: '실제 사용감', line: short ? '이 가격인데 써 보면 만족도가 생각보다 높아요.' : '이 가격인데 써 보면 만족도가 생각보다 훨씬 높아요. 가격 때문에 망설였다면 한 번 써 보세요.' };
       }
 
@@ -1273,16 +1522,17 @@
       }
       if(style === 'honest') return { sub: a + '에게 특히 추천', line: short ? (a + '에게 특히 추천해요. 선물로 챙겨 줘도 좋아요.') : (a + '에게 특히 추천하고 싶어요. 제가 직접 써 보고 확신이 들었거든요.') };
       if(style === 'tip') return { sub: '이런 분께 추천해요', line: short ? (a + '에게 특히 추천해요. 하나만 있어도 매일 쓰게 돼요.') : (a + '에게 특히 추천해요. 저장해 두고 필요할 때 하나쯤 챙겨 보세요.') };
-      if(style === 'compare') return { sub: a + '에게 딱 맞는 선택', line: short ? ('정리하면 ' + a + '에게 딱 맞는 선택이에요.') : ('정리하면 ' + a + '에게 ' + josa(n, '이', '가') + ' 딱 맞는 선택이에요. 무리해서 비싼 걸 고를 필요 없어요.') };
+      if(style === 'compare') return { sub: a + '에게 딱 맞는 선택', line: short ? ('정리하면 ' + a + '에게 딱 맞는 선택이에요.') : ('정리하면 ' + a + '에게 ' + josa(n, '이/가') + ' 딱 맞는 선택이에요. 무리해서 비싼 걸 고를 필요 없어요.') };
       return { sub: '이 가격 마지막 안내', line: short ? '오늘 지나면 이 가격은 없어요. 고민될수록 먼저 챙기세요.' : '오늘 지나면 이 가격은 다시 없어요. 재고가 떨어지면 끝이니까 고민될수록 먼저 챙기세요.' };
     }
 
     function priceScene(){
       var o = p.origText, s = p.saleText, r = p.rate;
+      var sRo = josa(s, '으로/로');
       if(p.hasO && p.hasS){
         if(style === 'honest') return { sub: r > 0 ? r + '% 할인 중' : '지금 할인가', line: '솔직히 가격도 큰 이유예요. 정가 ' + o + '인데 지금 ' + s + '이에요.' };
-        if(style === 'tip') return { sub: r > 0 ? r + '% 할인 중' : '할인 중', line: '가격은 정가 ' + o + '에서 ' + s + '으로 내려왔어요. 가성비로 챙겨 보세요.' };
-        if(style === 'compare') return { sub: r > 0 ? '정가 ' + o + ' → ' + s : '지금 ' + s, line: '가격도 정가 ' + o + '에서 ' + s + '으로 내려왔어요. 이 가격이면 비교해 볼 만하죠.' };
+        if(style === 'tip') return { sub: r > 0 ? r + '% 할인 중' : '할인 중', line: '가격은 정가 ' + o + '에서 ' + sRo + ' 내려왔어요. 가성비로 챙겨 보세요.' };
+        if(style === 'compare') return { sub: r > 0 ? ('지금 ' + s + ' (' + r + '% 할인)') : ('지금 ' + s), line: '가격도 정가 ' + o + '에서 ' + sRo + ' 내려왔어요. 이 가격이면 비교해 볼 만하죠.' };
         return { sub: s + ' · 오늘까지', line: '정가 ' + o + '인데 지금 ' + s + ', 오늘까지예요!' };
       }
       if(p.hasS){
@@ -1294,7 +1544,7 @@
       if(p.hasO){
         if(style === 'honest') return { sub: '가격 ' + o, line: '가격은 ' + o + '이에요. 써 보고 납득할 만한 가격이었어요.' };
         if(style === 'tip') return { sub: '가격 ' + o, line: '가격은 ' + o + '이에요. 한 번 써 볼 만한 구성이에요.' };
-        if(style === 'compare') return { sub: '가격 ' + o, line: '가격은 ' + o + '이에요. 같은 가격대 다른 제품과 비교해 보세요.' };
+        if(style === 'compare') return { sub: '가격 ' + o, line: '가격은 ' + o + '이에요. 같은 가격대 다른 제품이랑 비교해 보세요.' };
         return { sub: '가격 ' + o, line: '가격은 ' + o + '. 할인 혜택은 아래 설명란에서 확인하세요!' };
       }
       if(style === 'honest') return { sub: '가격·혜택은 설명란에', line: '가격과 혜택은 아래 설명란에 정리해 뒀어요.' };
@@ -1305,14 +1555,14 @@
 
     function ctaScene(long){
       if(long){
-        if(style === 'honest') return { sub: '한 번 써 보세요', line: aJ + ' 고민하지 말고 한 번 써 보세요. 저는 만족했어요. 아래에서 확인하세요!' };
+        if(style === 'honest') return { sub: '한 번 써 보세요', line: aJ + ' 고민되면 한 번 써 보세요. 저는 만족했어요. 아래에서 확인하세요!' };
         if(style === 'tip') return { sub: '저장해 두고 챙겨 보세요', line: aJ + ' 저장해 두고 하나쯤 챙겨 보세요. 자세한 정보는 아래 설명란에 정리해 뒀어요!' };
-        if(style === 'compare') return { sub: '답은 정해져 있어요', line: '정리하면 ' + a + '에게는 ' + josa(n, '이', '가') + ' 답이에요. 아래에서 직접 비교해 보세요!' };
+        if(style === 'compare') return { sub: '답은 정해져 있어요', line: '정리하면 ' + a + '에게는 ' + josa(n, '이/가') + ' 답이에요. 아래에서 직접 비교해 보세요!' };
         return { sub: '오늘 놓치면 끝이에요', line: '오늘 지나면 이 가격 없어요. 재고 떨어지면 끝나요. 지금 바로 아래에서 확인하세요!' };
       }
-      if(style === 'honest') return { sub: '고민되면 한 번 써 보세요', line: '한 번 써 보세요. 후회 없을 거예요. 아래에서 확인하세요!' };
+      if(style === 'honest') return { sub: '고민되면 한 번 써 보세요', line: '고민되면 한 번 써 보세요. 후회 없을 거예요. 아래에서 확인하세요!' };
       if(style === 'tip') return { sub: '설명란에 정리해 뒀어요', line: '자세한 정보는 아래 설명란에 정리해 뒀어요. 지금 확인해 보세요!' };
-      if(style === 'compare') return { sub: '직접 비교해 보세요', line: '제 기준에선 ' + josa(n, '이', '가') + ' 답이에요. 아래에서 직접 비교해 보세요!' };
+      if(style === 'compare') return { sub: '직접 비교해 보세요', line: '제 기준엔 ' + josa(n, '이/가') + ' 답이에요. 아래에서 직접 비교해 보세요!' };
       return { sub: '지금 바로 확인하세요', line: '재고 없어지면 끝나요. 아래에서 지금 바로 확인하세요!' };
     }
 
@@ -1337,7 +1587,7 @@
         return { sub: sub2, line: line2 };
       }
       if(style === 'compare'){
-        var sub3 = (p.hasO && p.hasS) ? (o + ' → ' + s) : (p.hasS ? '지금 ' + s : (p.hasO ? o : '아래에서 비교해 보세요'));
+        var sub3 = (p.hasO && p.hasS) ? ('지금 ' + s + ' (' + r + '% 할인)') : (p.hasS ? '지금 ' + s : (p.hasO ? o : '아래에서 비교해 보세요'));
         var line3;
         if(p.hasO && p.hasS) line3 = '정가 ' + o + '에서 ' + s + '. 아래에서 비교해 보세요!';
         else if(p.hasS) line3 = '지금 ' + s + '이에요. 아래에서 비교해 보세요!';
@@ -1391,8 +1641,8 @@
         start: t,
         end: t + sc.dur,
         phase: sc.phase,
-        sub: sc.sub,
-        line: sc.line,
+        sub: toSpokenText(sc.sub),
+        line: toSpokenText(sc.line),
         tip: sc.tip
       };
       t += sc.dur;
@@ -1404,7 +1654,7 @@
   function buildDescription(inp){
     var p = priceInfo(inp);
     var lines = [];
-    lines.push(inp.audience + '에게 추천하는 ' + inp.name);
+    lines.push(inp.audience + '에게 추천하는 ' + (spokenNameOf(inp) || inp.name));
     (inp.benefits || []).forEach(function(b){ lines.push('✔ ' + b); });
     if(p.hasO && p.hasS){
       lines.push('가격: 정가 ' + p.origText + ' → 할인가 ' + p.saleText + (p.rate > 0 ? ' (' + p.rate + '% 할인)' : ''));
@@ -1433,7 +1683,7 @@
       if(tags.indexOf(tag) === -1) tags.push(tag);
     }
     add('쇼핑쇼츠');
-    add(inp.name);
+    add(spokenNameOf(inp) || inp.name);
     if(inp.audienceRaw){
       inp.audienceRaw.split(/[,、·\/]+/).forEach(function(phrase){ add(phrase); });
     }
@@ -1460,7 +1710,7 @@
     lines.push('쇼핑 숏폼 대본 작가처럼 도와줘. 아래 상품으로 한국어 쇼츠 대본 3가지를 새로 만들어 줘.');
     lines.push('');
     lines.push('[상품 정보]');
-    lines.push('- 상품명: ' + inp.name);
+    lines.push('- 상품명: ' + (spokenNameOf(inp) || inp.name) + (inp.name && inp.name !== spokenNameOf(inp) ? (' (원래 상품명: ' + inp.name + ')') : ''));
     lines.push('- 가격: ' + priceSummary(inp));
     lines.push('- 핵심 장점:');
     if(inp.benefits && inp.benefits.length){
@@ -1623,6 +1873,7 @@
       showFormError('핵심 장점을 하나 이상 입력해 주세요.', 'benefit1');
       return;
     }
+    inp.spokenName = toSpokenText(toSpokenProductName(inp.name)) || inp.name;
     state.input = inp;
     state.hooks = hookCandidates(inp);
     state.selectedHook = 0;
@@ -1666,7 +1917,14 @@
   function renderResult(){
     var inp = state.input;
     el('resultBadge').textContent = inp.length + '초 · ' + STYLES[inp.style].label;
-    el('resultName').textContent = inp.name;
+    var nm = spokenNameOf(inp) || inp.name;
+    el('resultName').textContent = nm;
+    el('resultName').title = inp.name;
+    var rawNote = el('resultNameRaw');
+    if(rawNote){
+      if(inp.name && inp.name !== nm){ rawNote.textContent = '원래 상품명: ' + inp.name; rawNote.classList.remove('hidden'); }
+      else rawNote.classList.add('hidden');
+    }
     var metaParts = [];
     if(inp.audienceRaw) metaParts.push('추천 대상: ' + inp.audienceRaw);
     var ps = priceSummary(inp);
@@ -1896,7 +2154,7 @@
   function buildAllLines(){
     var inp = state.input;
     var out = [];
-    out.push('[쇼핑쇼츠 대본] ' + inp.name);
+    out.push('[쇼핑쇼츠 대본] ' + (spokenNameOf(inp) || inp.name));
     out.push('길이 ' + inp.length + '초 · 말투 ' + STYLES[inp.style].label);
     out.push('');
     state.scenes.forEach(function(sc){
@@ -1941,7 +2199,7 @@
   function downloadSrt(){
     if(!state.generated){ toast('먼저 대본을 만들어 주세요'); return; }
     var content = buildSrt();
-    var safeName = String(state.input.name || '쇼핑쇼츠').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 24) || '쇼핑쇼츠';
+    var safeName = String(spokenNameOf(state.input) || '쇼핑쇼츠').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 24) || '쇼핑쇼츠';
     var filename = '쇼핑쇼츠_' + safeName + '_' + state.input.length + '초.srt';
     try{
       var blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
@@ -2019,7 +2277,7 @@
 
       var name = document.createElement('p');
       name.className = 'saved-name';
-      name.textContent = inp.name || '이름 없는 상품';
+      name.textContent = spokenNameOf(inp) || inp.name || '이름 없는 상품';
       li.appendChild(name);
 
       var meta = document.createElement('p');
@@ -3180,7 +3438,7 @@
     enuri: { reader: 'firecrawl' }
   };
 
-  var finderState = { busy: false, items: [], shown: 0, meta: '', ranked: true, reqId: 0, ctrl: null };
+  var finderState = { busy: false, items: [], shown: 0, meta: '', ranked: true, reqId: 0, ctrl: null, cur: 0, scrollTarget: null };
 
   function finderMallKey(){
     var s = el('finderMall');
@@ -3257,9 +3515,13 @@
   function finderResetResults(){
     finderState.items = [];
     finderState.shown = 0;
+    finderState.cur = 0;
+    finderState.scrollTarget = null;
     finderState.meta = '';
     var list = el('finderList');
     if(list) list.innerHTML = '';
+    var chips = el('bannerChips');
+    if(chips){ chips.innerHTML = ''; chips.removeAttribute('data-active'); }
     var res = el('finderResults');
     if(res) res.classList.add('hidden');
     var more = el('finderMoreBtn');
@@ -3952,25 +4214,138 @@
     return [];
   }
 
-  /* ----- 목록 카드 그리기 ----- */
+  /* ----- 목록 카드 그리기 (한 칸 슬라이드 배너) ----- */
+  function bannerShownCount(){
+    return Math.max(0, Math.min(finderState.shown, finderState.items.length, FINDER_MAX_SHOW));
+  }
+  function bannerIndexAtScroll(){
+    var track = el('finderList');
+    if(!track || !track.children.length) return 0;
+    var sl = track.scrollLeft, best = 0, bestD = Infinity;
+    for(var i = 0; i < track.children.length; i++){
+      var d = Math.abs(track.children[i].offsetLeft - sl);
+      if(d < bestD){ bestD = d; best = i; }
+    }
+    return best;
+  }
+  function updateBannerUI(i){
+    var shown = bannerShownCount();
+    if(typeof i === 'number') finderState.cur = i;
+    var cur = Math.max(0, Math.min(Math.max(0, shown - 1), finderState.cur || 0));
+    finderState.cur = cur;
+    var pos = el('bannerPos');
+    if(pos) pos.textContent = (cur + 1) + ' / ' + shown + (finderState.ranked ? '위' : '');
+    var prev = el('bannerPrev'), next = el('bannerNext');
+    if(prev) prev.disabled = cur <= 0 || shown <= 0;
+    if(next) next.disabled = cur >= shown - 1;
+    var box = el('bannerChips');
+    var chips = document.querySelectorAll('#bannerChips .banner-chip');
+    for(var k = 0; k < chips.length; k++){
+      var on = Number(chips[k].getAttribute('data-idx')) === cur;
+      chips[k].classList.toggle('active', on);
+      chips[k].setAttribute('aria-pressed', on ? 'true' : 'false');
+      if(on && box && box.getAttribute('data-active') !== String(cur)){
+        box.setAttribute('data-active', String(cur));
+        var target = chips[k].offsetLeft - (box.clientWidth - chips[k].offsetWidth) / 2;
+        if(target < 0) target = 0;
+        try{ box.scrollTo({ left: target, behavior: reduceMotion ? 'auto' : 'smooth' }); }
+        catch(e){ box.scrollLeft = target; }
+      }
+    }
+  }
+  function bannerGo(i, smooth){
+    var track = el('finderList');
+    if(!track || !track.children.length) return;
+    i = Math.max(0, Math.min(track.children.length - 1, i));
+    var card = track.children[i];
+    var target = card.offsetLeft;
+    var animating = !!(smooth && !reduceMotion);
+    try{ track.scrollTo({ left: target, behavior: animating ? 'smooth' : 'auto' }); }
+    catch(e){ track.scrollLeft = target; animating = false; }
+    updateBannerUI(i);
+    if(bannerTargetTimer){ try{ clearTimeout(bannerTargetTimer); }catch(e){} bannerTargetTimer = null; }
+    finderState.scrollTarget = animating ? i : null;
+    if(animating){
+      // 스르륵 넘어가는 동안에는 중간 번호로 표시가 흐들리지 않게 목표 번호를 유지한다
+      bannerTargetTimer = setTimeout(function(){
+        if(finderState.scrollTarget === i){ bannerTargetTimer = null; finderState.scrollTarget = null; updateBannerUI(bannerIndexAtScroll()); }
+      }, 1000);
+    }
+  }
+  var bannerScrollRaf = 0;
+  var bannerTargetTimer = null;
+  function bannerCancelTarget(){
+    if(bannerTargetTimer){ try{ clearTimeout(bannerTargetTimer); }catch(e){} bannerTargetTimer = null; }
+    finderState.scrollTarget = null;
+  }
+  function onBannerScroll(){
+    if(bannerScrollRaf) return;
+    bannerScrollRaf = requestAnimationFrame(function(){
+      bannerScrollRaf = 0;
+      var idx = bannerIndexAtScroll();
+      if(finderState.scrollTarget != null){
+        if(idx === finderState.scrollTarget){
+          bannerCancelTarget();
+          updateBannerUI(idx);
+        }
+        return;
+      }
+      updateBannerUI(idx);
+    });
+  }
+
   function renderFinderResults(){
     var items = finderState.items;
     var maxShow = Math.min(items.length, FINDER_MAX_SHOW);
     var shown = Math.min(finderState.shown, maxShow);
+    var keepCur = finderState.cur || 0;
     finderState.shown = shown;
     var list = el('finderList');
     list.innerHTML = '';
     for(var i = 0; i < shown; i++){
       var it = items[i];
       var li = document.createElement('li');
-      li.className = 'finder-item';
+      li.className = 'finder-item banner-card';
+      li.setAttribute('data-idx', String(i));
+
+      // 대표 사진 한 장 (없거나 못 불러오면 순위 뱃지)
+      var thumb = document.createElement('div');
+      thumb.className = 'finder-thumb';
+      var imgUrl = it.image ? normImgUrl(it.image) : '';
+      var badge = document.createElement('span');
+      badge.className = 'finder-thumb-badge';
+      var fire = document.createElement('span');
+      fire.className = 'tb-fire';
+      fire.setAttribute('aria-hidden', 'true');
+      fire.textContent = finderState.ranked ? '🔥' : '🛍️';
+      var bigRank = document.createElement('strong');
+      bigRank.textContent = finderState.ranked ? ((i + 1) + '위') : ('#' + (i + 1));
+      var small = document.createElement('small');
+      small.textContent = finderState.ranked ? '인기 상품' : '검색 결과';
+      badge.appendChild(fire);
+      badge.appendChild(bigRank);
+      badge.appendChild(small);
+      if(imgUrl){
+        var im = document.createElement('img');
+        im.alt = '';
+        im.loading = 'lazy';
+        im.decoding = 'async';
+        im.referrerPolicy = 'no-referrer';
+        im.addEventListener('error', function(){ if(this.parentNode) this.parentNode.classList.add('no-img'); });
+        im.src = imgUrl;
+        thumb.appendChild(im);
+      } else {
+        thumb.classList.add('no-img');
+      }
+      thumb.appendChild(badge);
+      li.appendChild(thumb);
 
       var top = document.createElement('div');
       top.className = 'finder-item-top';
       var rk = document.createElement('span');
       rk.className = 'finder-rank';
       if(finderState.ranked){
-        rk.textContent = (i + 1) + '위';
+        rk.textContent = '🔥 ' + (i + 1) + '위';
         rk.setAttribute('aria-label', '인기 ' + (i + 1) + '위');
       } else {
         rk.textContent = String(i + 1);
@@ -4007,7 +4382,8 @@
       a.href = it.url;
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
-      a.textContent = '🔗 상품 페이지 열기 — ' + it.url;
+      a.textContent = '🔗 상품 페이지 열기';
+      a.title = it.url;
       li.appendChild(a);
 
       var btn = document.createElement('button');
@@ -4018,6 +4394,21 @@
       li.appendChild(btn);
 
       list.appendChild(li);
+    }
+    // 빠른 이동 번호 칩
+    var chips = el('bannerChips');
+    if(chips){
+      chips.innerHTML = '';
+      chips.removeAttribute('data-active');
+      for(var c = 0; c < shown; c++){
+        var ch = document.createElement('button');
+        ch.type = 'button';
+        ch.className = 'banner-chip';
+        ch.setAttribute('data-idx', String(c));
+        ch.setAttribute('aria-label', (c + 1) + (finderState.ranked ? '위' : '번째') + ' 상품 보기');
+        ch.textContent = String(c + 1);
+        chips.appendChild(ch);
+      }
     }
     var head = (finderState.ranked ? '🔥 실시간 인기상품 — ' : '🔎 키워드 검색 결과 — ') + finderState.meta + ' · 실제 상품 ' + items.length + '개';
     if(items.length > maxShow && shown >= maxShow) head += ' 중 상위 ' + maxShow + '개';
@@ -4036,6 +4427,12 @@
       more.classList.add('hidden');
     }
     el('finderResults').classList.remove('hidden');
+    // 다시 그린 뒤에도 보던 순번을 유지한다
+    bannerCancelTarget();
+    var target = Math.max(0, Math.min(Math.max(0, shown - 1), keepCur));
+    finderState.cur = target;
+    try{ list.scrollLeft = list.children[target] ? list.children[target].offsetLeft : 0; }catch(e){}
+    updateBannerUI(target);
   }
 
   /* 목록에서 이미 읽은 상품명·가격과 상세 페이지에서 읽은 정보를 합친다.
@@ -4194,6 +4591,8 @@
   var rec = { active: false, finalized: false, recorder: null, stream: null, chunks: [], t0: 0, raf: 0, duration: 5, scale: 1, quick: false, cancelled: false, requestedMime: '', resultUrl: '', resultExt: '', resultBlob: null };
   var studioCanvas = null, studioCtx = null;
   var ttsOn = false;
+  var ttsTimer = null;
+  var ttsVoice = null;
 
   var audio = {
     ctx: null, master: null, synthGain: null, fileGain: null, dest: null, monitor: null,
@@ -4724,6 +5123,40 @@
   }
 
   /* ----- 한국어 음성 미리듣기 (speechSynthesis · 영상 파일에는 합쳐지지 않음) ----- */
+  function pickKoreanVoice(){
+    try{
+      if(!window.speechSynthesis || typeof window.speechSynthesis.getVoices !== 'function') return null;
+      var vs = window.speechSynthesis.getVoices() || [];
+      if(!vs.length) return null;
+      var ko = vs.filter(function(v){
+        var lang = String(v.lang || '').toLowerCase();
+        return lang === 'ko' || lang.indexOf('ko-') === 0 || lang.indexOf('ko_') === 0 || /korean|한국어/i.test(String(v.name || ''));
+      });
+      if(!ko.length) return null;
+      // 폰에 설치된 한국어 음성을 우선, 그다음 ko-KR
+      var local = ko.filter(function(v){ return v.localService; });
+      var pool = local.length ? local : ko;
+      var kr = pool.filter(function(v){ return String(v.lang || '').toLowerCase().indexOf('ko-kr') === 0; });
+      return (kr.length ? kr : pool)[0] || null;
+    }catch(e){ return null; }
+  }
+  // 토스한 문장을 쉼표·마침표 단위로 나눠 호흡을 준다
+  function splitSpeechChunks(text){
+    var s = toSpokenText(text);
+    if(!s) return [];
+    var out = [];
+    var sentences = s.match(/[^.!?]+[.!?]*/g) || [s];
+    sentences.forEach(function(sent){
+      sent = stripSpace(sent);
+      if(!sent) return;
+      var segs = sent.match(/[^,]+[,]*/g) || [sent];
+      segs.forEach(function(seg){
+        seg = stripSpace(seg);
+        if(seg) out.push(seg);
+      });
+    });
+    return out.slice(0, 40);
+  }
   function setTtsBtn(on){
     var b = el('ttsBtn'); if(!b) return;
     b.textContent = on ? '⏹ 음성 미리듣기 멈추기' : '🗣️ 대사 음성으로 미리듣기';
@@ -4731,6 +5164,7 @@
   }
   function stopTts(){
     ttsOn = false;
+    if(ttsTimer){ try{ clearTimeout(ttsTimer); }catch(e){} ttsTimer = null; }
     try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
     setTtsBtn(false);
   }
@@ -4742,23 +5176,35 @@
     if(!state.generated || !state.scenes.length){ toast('먼저 대본을 만들어 주세요'); return; }
     previewPause();
     ttsOn = true; setTtsBtn(true);
+    ttsVoice = pickKoreanVoice();
     var scenes = state.scenes.slice();
-    var idx = 0;
+    var idx = 0, chunks = null, chunkIdx = 0;
     try{ window.speechSynthesis.cancel(); }catch(e){}
-    function next(){
+    function finishAll(){ stopTts(); toast('음성 미리듣기가 끝났어요'); }
+    function speakNext(){
       if(!ttsOn) return;
-      if(idx >= scenes.length){ stopTts(); toast('음성 미리듣기가 끝났어요'); return; }
+      if(idx >= scenes.length){ finishAll(); return; }
       var sc = scenes[idx];
-      jumpToScene(idx);
+      if(!chunks){
+        chunks = splitSpeechChunks(sc.line || sc.sub || '');
+        chunkIdx = 0;
+        jumpToScene(idx);
+        if(!chunks.length){ idx++; chunks = null; ttsTimer = setTimeout(speakNext, 120); return; }
+      }
+      if(chunkIdx >= chunks.length){ idx++; chunks = null; ttsTimer = setTimeout(speakNext, 180); return; }
+      var chunk = chunks[chunkIdx++];
+      var tail = chunk.charAt(chunk.length - 1);
+      var pause = /[.!?]/.test(tail) ? 260 : (tail === ',' ? 150 : 100);
       try{
-        var u = new SpeechSynthesisUtterance(String(sc.line || sc.sub || ''));
-        u.lang = 'ko-KR'; u.rate = 1.05; u.pitch = 1;
-        u.onend = function(){ idx++; if(ttsOn) setTimeout(next, 120); };
-        u.onerror = function(){ idx++; if(ttsOn) setTimeout(next, 120); };
+        var u = new SpeechSynthesisUtterance(chunk);
+        u.lang = 'ko-KR'; u.rate = 1.02; u.pitch = 1;
+        if(ttsVoice){ try{ u.voice = ttsVoice; }catch(e){} }
+        u.onend = function(){ if(!ttsOn) return; ttsTimer = setTimeout(speakNext, pause); };
+        u.onerror = function(){ if(!ttsOn) return; ttsTimer = setTimeout(speakNext, 90); };
         window.speechSynthesis.speak(u);
       }catch(e){ stopTts(); toast('음성 읽기를 시작하지 못했어요'); }
     }
-    next();
+    speakNext();
   }
 
   /* ----- 미리보기 ----- */
@@ -5006,7 +5452,7 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = theme.accent; ctx.font = font(800, 28);
     ctx.fillText('쇼핑쇼츠 · ' + (PHASE_LABEL[sc.phase] || ''), W / 2, 198);
-    var nf = fitWrapped(ctx, inp.name || '상품', 600, 3, 62, 36, 900);
+    var nf = fitWrapped(ctx, spokenNameOf(inp) || inp.name || '상품', 600, 3, 62, 36, 900);
     var lineH = nf.size * 1.2;
     var topY = 238;
     ctx.font = font(900, nf.size);
@@ -5259,7 +5705,7 @@
     rec.resultBlob = blob;
     var isMp4 = /mp4/i.test(mimeOut);
     rec.resultExt = isMp4 ? 'mp4' : 'webm';
-    var safeName = String((state.input && state.input.name) || '쇼핑쇼츠').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 22) || '쇼핑쇼츠';
+    var safeName = String((state.input && spokenNameOf(state.input)) || '쇼핑쇼츠').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 22) || '쇼핑쇼츠';
     var fname = '쇼핑쇼츠_' + safeName + '_' + (state.input ? state.input.length : Math.round(totalDuration())) + '초' + (rec.quick ? '_빠른확인' : '') + '.' + rec.resultExt;
     var ve = el('resultVideo');
     var posterUrl = '';
@@ -5339,12 +5785,44 @@
       if(!btn) return;
       pickFinderItem(Number(btn.getAttribute('data-idx')));
     });
+    el('bannerPrev').addEventListener('click', function(){ bannerGo((finderState.cur || 0) - 1, true); });
+    el('bannerNext').addEventListener('click', function(){ bannerGo((finderState.cur || 0) + 1, true); });
+    el('bannerChips').addEventListener('click', function(e){
+      var chip = e.target && e.target.closest ? e.target.closest('button.banner-chip') : null;
+      if(!chip) return;
+      bannerGo(Number(chip.getAttribute('data-idx')), true);
+    });
+    el('finderList').addEventListener('scroll', onBannerScroll, { passive: true });
+    el('finderList').addEventListener('touchstart', function(){ bannerCancelTarget(); }, { passive: true });
+    el('finderList').addEventListener('pointerdown', function(){ bannerCancelTarget(); }, { passive: true });
+    el('finderBanner').addEventListener('keydown', function(e){
+      if(e.key === 'ArrowLeft'){ e.preventDefault(); bannerGo((finderState.cur || 0) - 1, true); }
+      else if(e.key === 'ArrowRight'){ e.preventDefault(); bannerGo((finderState.cur || 0) + 1, true); }
+    });
+    window.addEventListener('resize', function(){
+      var track = el('finderList');
+      if(track && track.children.length){
+        bannerCancelTarget();
+        var cur = Math.max(0, Math.min(track.children.length - 1, finderState.cur || 0));
+        try{ track.scrollLeft = track.children[cur].offsetLeft; }catch(e){}
+        updateBannerUI(cur);
+      }
+    });
     el('finderMoreBtn').addEventListener('click', function(){
       finderState.shown = Math.min(finderState.shown + FINDER_PAGE_SIZE, finderState.items.length, FINDER_MAX_SHOW);
       renderFinderResults();
     });
     el('finderRetryBtn').addEventListener('click', function(){ handleFinder(); });
     try{ if(isRestrictedViewer() && el('viewerNotice')) el('viewerNotice').classList.remove('hidden'); }catch(e){}
+    // 한국어 음성 목록이 늦게 올라오면 다시 골라 둔다
+    try{
+      if(window.speechSynthesis){
+        ttsVoice = pickKoreanVoice();
+        if(typeof window.speechSynthesis.addEventListener === 'function'){
+          window.speechSynthesis.addEventListener('voiceschanged', function(){ ttsVoice = pickKoreanVoice(); });
+        }
+      }
+    }catch(e){}
     // 화면을 열자마자 기본 선택된 쇼핑몰·카테고리의 실시간 인기상품을 바로 불러온다.
     // (오프라인 안내는 finderAutoLoad 안에서 외부 요청 없이 처리된다)
     finderAutoLoad();
