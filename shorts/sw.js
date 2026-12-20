@@ -1,9 +1,10 @@
 /* 쇼핑쇼츠 메이커 — 홈 화면에 앱처럼 설치했을 때 오프라인에서도 열리도록 돕는 서비스 워커 */
-var CACHE_NAME = 'shopping-shorts-maker-v6';
+var CACHE_NAME = 'shopping-shorts-maker-v7';
 var CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
   './actors/soojin.webp', './actors/jiyeon.webp', './actors/yuna.webp', './actors/seoyeon.webp', './actors/hayoung.webp',
   './actors/donghyun.webp', './actors/minjun.webp', './actors/taehyun.webp', './actors/chaeyoung.webp', './actors/junho.webp', './actors/youngho.webp',
-  './actors/soojin.mp4', './actors/jiyeon.mp4', './actors/yuna.mp4', './actors/donghyun.mp4', './actors/minjun.mp4', './actors/youngho.mp4'];
+  './actors/soojin.mp4', './actors/jiyeon.mp4', './actors/yuna.mp4', './actors/donghyun.mp4', './actors/minjun.mp4', './actors/youngho.mp4',
+  './actors/soojin_food.mp4', './actors/yuna_food.mp4', './actors/minjun_use.mp4', './actors/donghyun_use.mp4'];
 
 self.addEventListener('install', function(event){
   event.waitUntil(

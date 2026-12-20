@@ -683,6 +683,10 @@
   .theme-box.theme-cinema{background:linear-gradient(135deg,#070a12 0%,#1c2436 55%,#3a2a12 100%);color:#fff;}
   .theme-box.theme-cinema strong{color:#f0cd86;}
   .theme-box.theme-cinema span{color:#e6dcc6;}
+  .theme-box.theme-drama{background:linear-gradient(135deg,#04050a 0%,#141b29 52%,#3b2a12 100%);color:#fff;border-color:#e8c478;}
+  .theme-box.theme-drama strong{color:#f3d391;}
+  .theme-box.theme-drama span{color:#e9dfca;}
+  .style-grid .style-option.wide{grid-column:1 / -1;}
   .seg.two{grid-template-columns:repeat(2,minmax(0,1fr));}
   .bgm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;}
   .bgm-grid .style-box{min-height:60px;}
@@ -953,6 +957,10 @@
     <div class="field">
       <span class="field-label" id="styleLabel"><span>말투 스타일</span></span>
       <div class="style-grid" role="radiogroup" aria-labelledby="styleLabel">
+        <label class="style-option wide">
+          <input class="sr-radio" type="radio" name="style" value="drama">
+          <span class="style-box"><strong>🎬 드라마 상황극형</strong><span>일상 속 짧은 상황극·대화 도입 → 고민과 반전 → 자연스러운 상품 해결 → 마지막 한 줄 안내</span></span>
+        </label>
         <label class="style-option">
           <input class="sr-radio" type="radio" name="style" value="honest" checked>
           <span class="style-box"><strong>솔직 후기형</strong><span>직접 써 본 느낌 그대로</span></span>
@@ -1059,10 +1067,10 @@
       <h3>출연 배우 고르기</h3>
       <span class="studio-count" id="modelBadge">유나</span>
     </div>
-    <p class="sub-note">실사 한국인 배우 11명 — 반복 재생 영상이 아니라 상품 사진(모델)에 준비된 대본의 발음·장면을 맞춰 입모양과 손동작이 실시간으로 움직여요. 말하는 글자(모음)에 따라 입이 벌어지고 오므라지며, 쉬는 구간·대사가 멈추면 입과 손동작도 멈춰요.</p>
+    <p class="sub-note">실사 한국인 배우 11명 — 수진·지연·유나·동현·민준·영호 6명은 실제로 움직이는 실사 영상이 기본으로 재생되고, 나머지 5명은 사진 위에 대본 발음에 맞춘 입모양·눈 깜빡임으로 살아 움직여요. 음식·물건 시연 장면에서는 배우가 직접 맛보고 쓰는 시연 영상 클립이 함께 재생돼요.</p>
     <button type="button" class="btn btn-soft actor-auto-btn" id="actorAutoBtn">✨ 상품에 맞는 배우 자동 추천</button>
     <p class="actor-auto-note" id="actorAutoNote">상품명을 넣고 대본을 만들면 상품에 가장 어울리는 실사 배우를 자동으로 골라 드려요.</p>
-    <div class="actor-grid" id="actorGrid" role="radiogroup" aria-label="실사 배우 11명(대본 발음 동기화 모델) 중 고르기"></div>
+    <div class="actor-grid" id="actorGrid" role="radiogroup" aria-label="실사 배우 11명(영상 배우 6명 · 대본 동기화 배우 5명) 중 고르기"></div>
     <div class="chips model-chips" id="modelChips" role="radiogroup" aria-label="다른 출연 모델 선택">
       <button type="button" class="chip model-chip" data-model="custom" role="radio" aria-checked="false" aria-pressed="false">📸 내 사진·영상 넣기</button>
       <button type="button" class="chip model-chip" data-model="illus" role="radio" aria-checked="false" aria-pressed="false">🎨 일러스트 캐릭터(유나·민준)</button>
@@ -1073,7 +1081,7 @@
       <button type="button" class="chip illus-chip" data-illus="minjun" role="radio" aria-checked="false" aria-pressed="false">🧑 민준</button>
     </div>
     <input type="file" id="modelFileInput" class="sr-only" accept="image/*,video/*" aria-label="내 사진 또는 영상 모델 넣기">
-    <p class="hint" id="modelHint">기본은 상품에 어울리는 실사 배우가 자동으로 골라져요. 배우 사진 위에 대본 발음 그대로 입모양과 손동작을 그려 말하는 연기를 보여 줘요.</p>
+    <p class="hint" id="modelHint">기본은 상품에 어울리는 실사 배우가 자동으로 골라져요. 영상 배우 6명은 실제로 살아 움직이는 영상으로, 나머지 5명은 사진 위에 대본 발음 그대로 입모양을 그려 말하는 연기를 보여 줘요.</p>
 
     <!-- 화면 옵션 -->
     <div class="sub-head">
@@ -1100,7 +1108,11 @@
       <span class="field-label" id="themeLabel"><span>화면 스타일</span></span>
       <div class="theme-grid" role="radiogroup" aria-labelledby="themeLabel">
         <label class="theme-option wide">
-          <input class="sr-radio" type="radio" name="vidTheme" value="cinema" checked>
+          <input class="sr-radio" type="radio" name="vidTheme" value="cinemaDrama" checked>
+          <span class="theme-box theme-drama"><strong>🎬 순수 영화 드라마</strong><span>네이버 클립 드라마처럼 깊은 레터박스·영화 프레임·깔끔한 자막만 (앱 표시 없음)</span></span>
+        </label>
+        <label class="theme-option wide">
+          <input class="sr-radio" type="radio" name="vidTheme" value="cinema">
           <span class="theme-box theme-cinema"><strong>🎬 시네마 필름</strong><span>영화관 같은 색감·대비·상하 레터박스·빛 번짐</span></span>
         </label>
         <label class="theme-option">
@@ -1117,8 +1129,9 @@
         </label>
       </div>
     </div>
-    <div class="field studio-field">
+    <div class="field studio-field" id="badgeField">
       <button type="button" class="chip toggle-chip" id="badgeToggle" aria-pressed="true">🏷️ 가격·할인율 배지 <span id="badgeSample"></span></button>
+      <p class="hint" id="badgeDramaHint">🎬 순수 영화 드라마 모드에서는 상단 배지 대신 마지막 엔딩 컷에 가격·구매 안내를 단정하게 한 번 보여 줘요.</p>
     </div>
 
     <!-- 배경음악 -->
@@ -1294,6 +1307,7 @@
   var MAX_RECORDS = 30;
 
   var STYLES = {
+    drama:   { label: '드라마 상황극형', desc: '일상 속 짧은 상황극처럼 이어지는 대본' },
     honest:  { label: '솔직 후기형', desc: '직접 써 본 느낌 그대로' },
     tip:     { label: '생활 꿀팁형', desc: '알아 두면 좋은 정보처럼' },
     compare: { label: '비교 추천형', desc: '다른 제품과 견줘서 추천' },
@@ -2019,6 +2033,36 @@
           line: (food ? '여러 개 먹어 봤는데' : '여러 개 써 봤는데') + ', 결국 ' + dSubj + ' 답이더라고요.' },
         { sub: '가성비로 고른다면', line: '가성비로 고른다면 ' + d + '도 넣어 보세요.' }
       ];
+    } else if(inp.style === 'drama'){
+      // 🎬 드라마 상황극형: 첫 장면부터 팔지 않고, 일상 속 짧은 상황극·대화 한 마디로 시작한다
+      var isDrinkH = /(커피|음료|주스|생수|탄소|스무디|밀크티|우유)/.test(hay);
+      if(food){
+        if(isFruit){
+          hooks = [
+            { sub: '그날 저녁, 식탁 위', line: '잠깐, ' + d + ' 어디서 났어?' },
+            { sub: '한 입 베어 문 순간', line: '이거 한 입 먹어 보더니 표정이 바뀌었어요.' },
+            { sub: '가족이 먼저 찾는 이유', line: '어제 ' + d + ' 사 왔더니 오늘 또 사 오래요.' }
+          ];
+        } else if(isDrinkH){
+          hooks = [
+            { sub: '어느 날의 한 모금', line: '잠깐, ' + d + ' 어디서 났어?' },
+            { sub: '한 모금 마신 순간', line: '이거 한 모금 마셔 보더니 표정이 바뀌었어요.' },
+            { sub: '이제는 이것부터 찾아요', line: '이제는 아침마다 ' + d + '부터 찾게 돼요.' }
+          ];
+        } else {
+          hooks = [
+            { sub: '그날 저녁, 식탁 위', line: '잠깐, ' + d + ' 어디서 났어?' },
+            { sub: '한 입 먹어 본 순간', line: '이거 한 입 먹어 보고 말문이 막혔어요.' },
+            { sub: '또 사 오라는 한 마디', line: '어제 먹어 봤더니 오늘 또 사 오래요.' }
+          ];
+        }
+      } else {
+        hooks = [
+          { sub: '그날 저녁, 현관 앞', line: '잠깐, ' + d + ' 어디서 났어?' },
+          { sub: '며칠 써 보고 난 뒤', line: '며칠 써 봤더니 생각이 완전히 바뀌었어요.' },
+          { sub: '집이 달라진 한 가지', line: '이제는 ' + d + ' 없이는 못 살 것 같아요.' }
+        ];
+      }
     } else {
       // flash (마감 특가형)
       hooks = [
@@ -2122,7 +2166,8 @@
       : '직접 써 보면 바로 느껴지죠.';
     var lead1 = style === 'honest' ? '근데 봐요, '
       : (style === 'tip' ? '여기서 봐요, '
-        : (style === 'compare' ? '비싼 거랑 견줘 봐요, ' : '일단 보세요, '));
+        : (style === 'compare' ? '비싼 거랑 견줘 봐요, '
+          : (style === 'drama' ? '그런데 이건 달라요, ' : '일단 보세요, ')));
     var tail1 = style === 'tip' ? '이것만 기억하면 돼요.' : react1;
     var demo2Core = food
       ? (isDrink ? '남은 건 뚜껑 꼭 닫아 냉장고에 쏙 넣어 두세요.' : '남은 건 밀봉해서 냉장고에 쏙 넣어 두세요.')
@@ -2138,7 +2183,8 @@
       : (machineWash ? '다음 날 바로 또 덮을 수 있죠.' : '다음 날 또 꺼내 쓰기 편해요.');
     var styleTail2 = style === 'tip' ? '이게 진짜 꿀팁이죠.'
       : (style === 'compare' ? '이래서 비교해 볼 만하죠.'
-        : (style === 'flash' ? '오늘 안에 정하세요.' : ''));
+        : (style === 'flash' ? '오늘 안에 정하세요.'
+          : (style === 'drama' ? '이게 진짜 반전이죠.' : '')));
     var demoStep1 = food ? '사용 시연 1 · 포장 열고 한 입' : '사용 시연 1 · 꺼내서 바로 쓰기';
     var demoStep2 = food ? '사용 시연 2 · 보관하고 즐기기'
       : (machineWash ? '사용 시연 2 · 세탁기 툭 마무리' : (easyWash ? '사용 시연 2 · 3초 세척 마무리' : '사용 시연 2 · 손쉬운 정리'));
@@ -2239,6 +2285,10 @@
           : ['지금 ' + p.saleText + ', 비교해 볼 만하죠.', p.saleText + ', 비교해 볼 만하죠.'];
       } else if(style === 'tip'){
         out = ['가격도 ' + p.saleText + '이래요. 충분히 챙겨 볼 만하죠.', '가격도 ' + p.saleText + '이래요.'];
+      } else if(style === 'drama'){
+        out = hasBoth
+          ? ['정가 ' + p.origText + '인데 오늘 ' + p.saleText + '이래요.', '오늘 ' + p.saleText + '이래요.']
+          : ['오늘 ' + p.saleText + '이래요.', p.saleText + '이래요!'];
       } else {
         out = ['오늘 ' + p.saleText + '이래요. 이 정도면 ' + who + ' 만하죠?', '오늘 ' + p.saleText + '이래요.'];
       }
@@ -2255,7 +2305,8 @@
             : ('오늘 ' + p.saleText + '이래요.');
           var tailP = style === 'compare' ? '비싼 거랑 견줘도 안 밀리죠.'
             : (style === 'tip' ? '이 가격이면 하나 챙겨 둘 만하죠?'
-              : ('이 정도면 ' + who + ' 만하죠?'));
+              : (style === 'drama' ? '이 가격이면 반전이죠.'
+                : ('이 정도면 ' + who + ' 만하죠?')));
           longLine = stripSpace(head + ' ' + ratePart + ' ' + tailP);
         }
         out = [longLine, out[0], out[1]];
@@ -2273,8 +2324,10 @@
       if(style === 'tip') base = '저장해 두고 아래 링크에서 확인해 보세요!';
       else if(style === 'compare') base = '궁금하면 아래에서 직접 비교해 보세요!';
       else if(style === 'flash') base = '오늘 안에 아래 링크 눌러 보세요!';
+      else if(style === 'drama') base = '궁금하면 아래 링크에서 확인해 보세요.';
       else base = '궁금하면 아래 링크 한 번 슬쩍 눌러 보세요.';
       if(dur <= 2){
+        if(style === 'drama') return ['아래 링크에서 확인해 보세요!', base];
         if(style === 'tip') return ['아래 링크에서 확인해 보세요!', base];
         if(style === 'compare') return ['아래에서 직접 비교해 보세요!', base];
         if(style === 'flash') return ['오늘 안에 아래 링크 눌러 보세요!', base];
@@ -2334,6 +2387,18 @@
         (T >= 60 ? cp60 : cp30),
         (T >= 45 ? cp30 + ' 그래서 직접 견줘 봤어요. 결론은 이쪽이 낫더라고요.' : cp30), cp30, cp15[0]
       ], TIP.pain, '', '🤨 미간 찌푸렸다가 고개 끄덕');
+    } else if(style === 'drama'){
+      // 🎬 드라마 상황극형: 고민·반전 — “그동안은 속았는데, 이번엔 달랐다”
+      var dr15 = [food ? '그동안 사 먹다 속았잖아요.' : '그동안 사다가 속았잖아요.'];
+      var dr30 = food
+        ? ('그동안 ' + n + ' 살 때마다 속았어요. 겉만 번지르르하고 속은 밍밍할 때가 많았거든요.')
+        : ('그동안 ' + n + ' 살 때마다 속았어요. 비싼 돈 주고 샀는데 금방 숨이 죽는 것도 많았거든요.');
+      var dr45 = dr30 + ' 이번에도 큰 기대 안 했거든요. 그런데 이번엔 달랐어요.';
+      var dr60 = dr45 + ' 솔직히 반신반의했어요. 그런데 막상 ' + (food ? '먹어' : '써') + ' 보니까 얘기가 완전히 달라지더라고요.';
+      beat('pain', '그동안의 고민', T === 15 ? dr15 : [
+        (T >= 60 ? dr60 : dr30),
+        (T >= 45 ? dr45 : dr30), dr30, dr15[0]
+      ], TIP.pain, '', '😮‍💨 회상하듯 고개를 살짝 저으며');
     } else {
       var fp15 = ['이 가격 다시는 안 와요.'];
       var fp30 = '이 가격 다시 안 오거든요. 오늘 지나면 다음엔 없어요. 지금 챙겨야 해요.';
@@ -2360,7 +2425,7 @@
           : (style === 'tip' ? '😊 고개 끄덕이며 엄지 척' : '😲 가격 듣고 놀란 눈으로 엄지 척')));
 
     // ---------- 6) 행동 유도 (다정하고 가볍게) ----------
-    beat('cta', style === 'flash' ? '오늘 안에 확인!' : '아래 링크 확인', ctaLines(durs[5]), TIP.cta, '',
+    beat('cta', style === 'flash' ? '오늘 안에 확인!' : (style === 'drama' ? '이야기의 끝, 한 줄 안내' : '아래 링크 확인'), ctaLines(durs[5]), TIP.cta, '',
       style === 'flash' ? '👉 서둘러 아래 링크를 가리키며' : '👉 아래 링크 가리키며 환하게 미소');
 
     var t = 0;
@@ -2395,6 +2460,7 @@
       lines.push('가격: ' + p.origText);
     }
     var styleLine = {
+      drama: (foodDesc ? '한 편의 일상 드라마처럼 풀어낸 ' : '한 편의 일상 드라마처럼 풀어낸 ') + '추천 이야기예요.',
       honest: foodDesc ? '직접 먹어 보고 느낀 점만 솔직하게 담았어요.' : '직접 써 보고 느낀 점만 솔직하게 담았어요.',
       tip: foodDesc ? '한 끼·간식에 바로 써먹는 꿀팁으로 정리했어요.' : '일상에 바로 써먹는 꿀팁으로 정리했어요.',
       compare: '다른 제품과 비교해 고른 이유를 담았어요.',
@@ -2419,6 +2485,7 @@
       inp.audienceRaw.split(/[,、·\/]+/).forEach(function(phrase){ add(phrase); });
     }
     var styleTags = {
+      drama: ['드라마쇼츠', '상황극추천'],
       honest: ['솔직후기', '내돈내산'],
       tip: ['생활꿀팁', '꿀템추천'],
       compare: ['비교추천', '가성비템'],
@@ -5413,6 +5480,7 @@
   var S_W = 720, S_H = 1280;
   var FONT_STACK = '"Noto Sans CJK KR","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
   var THEMES = {
+    cinemaDrama:{ key:'cinemaDrama', film:true, drama:true, bg1:'#05060b', bg2:'#171d2b', ink:'#ffffff', soft:'#ffe9c2', textStroke:'rgba(0,0,0,0.96)', box:'rgba(0,0,0,0)', border:'rgba(232,196,120,0)', accent:'#e8c478', badgeBg:'#e8c478', badgeInk:'#1a1206', deco:'#e8c478' },
     cinema:{ key:'cinema', film:true, bg1:'#070a12', bg2:'#1c2436', ink:'#ffffff', soft:'#ffe9c2', textStroke:'rgba(3,5,10,0.94)', box:'rgba(6,9,16,0.66)', border:'rgba(232,196,120,0.74)', accent:'#e8c478', badgeBg:'#e8c478', badgeInk:'#1a1206', deco:'#e8c478' },
     dark:  { key:'dark',  bg1:'#171120', bg2:'#3a2410', ink:'#ffffff', soft:'#ffe7b3', textStroke:'rgba(10,7,14,0.88)', box:'rgba(16,11,22,0.82)', border:'rgba(255,209,92,0.78)', accent:'#ffd15c', badgeBg:'#ffd15c', badgeInk:'#23160a', deco:'#ffd15c' },
     white: { key:'white', bg1:'#fffaf6', bg2:'#ffe2d8', ink:'#1d1724', soft:'#43364d', textStroke:'rgba(255,255,255,0.95)', box:'rgba(255,255,255,0.95)', border:'rgba(255,59,92,0.55)', accent:'#ff3b5c', badgeBg:'#ff3b5c', badgeInk:'#ffffff', deco:'#ff3b5c' },
@@ -5420,18 +5488,18 @@
   };
 
   var studio = {
-    pos: 'bottom', theme: 'cinema', badge: true, bgm: 'none', recMode: 'full',
+    pos: 'bottom', theme: 'cinemaDrama', badge: true, bgm: 'none', recMode: 'full',
     audioBuffer: null, audioName: '',
     voiceBuffer: null, voiceName: '', voiceSource: '',
     model: 'actor', actorId: 'yuna', illusWho: 'yuna', actorManual: false, actorManualName: '', customModel: null,
-    actorMotion: 'script' // 'script' = 대본 발음·장면 동기화 실사 모델(기본) / 'video' = 4초 루프 mp4 보조(비활성)
+    actorMotion: 'cinema' // 'cinema'/'auto' = 실사 영상이 있는 6명은 실제 영상 재생 + 나머지 5명은 사진 픽셀 워핑 입모양·눈깜빡임 / 'script' = 전원 사진+발음 동기화
   };
   var MODEL_LABEL = { actor: '실사 배우', illus: '일러스트 캐릭터', custom: '내 사진·영상 모델', off: '배우 끄기' };
 
   /* ===== 실사 한국인 배우 11명 (사진 actors/<id>.webp · 540×720) — 대본 발음 동기화 실사 모델이 기본 ===== */
   /* mouth: 사진 속 입술 중앙·크기를 540×720 기준 픽셀에서 정밀 측정(OpenCV YuNet 입꼬리 랜드마크 + LAB 밝기·적색도 행 프로파일)해 0~1 정규화한 값 {cx, cy, w, h} — cy·h 는 720 기준, cx·w 는 540 기준 */
   /* tone: 입 주변 피부·윗입술·아랫입술·입안 어두운 색·치아 색을 사진 픽셀에서 직접 샘플링한 값 */
-  /* video:true 는 보조용 4초 루프 mp4 가 있는 배우 표시(기본 동작은 대본 발음 동기화 모델이라 mp4 를 반복 재생하지 않는다) */
+  /* video:true 는 실사 움직임 영상(actors/<id>.mp4, 540×960 · 4초 루프)이 있는 배우 표시 — 기본(actorMotion:'cinema')은 이 영상을 실제로 재생한다 */
   var ACTOR_CDN_BASE = 'https://ddakdagury80-crypto.github.io/shorts/actors/';
   var ACTORS = [
     { id:'soojin', name:'수진', age:'30대', emoji:'🍳', role:'주방·식품', outfit:'린넨 앞치마', short:'앞치마', tone:'#e08a3c', video:true,
@@ -5485,8 +5553,9 @@
   }
   function actorImagePath(a){ return 'actors/' + a.id + '.webp'; }
   function hasVideoFile(a){ return !!(a && a.video); }
-  // 기본(actorMotion:'script')은 반복 재생 mp4 를 쓰지 않고, 사진 + 대본 발음 동기화 입모양·손동작으로 움직인다
-  function isVideoActor(a){ return !!(a && a.video) && studio.actorMotion === 'video'; }
+  // 기본(actorMotion:'cinema')은 실사 영상이 있는 6명(수진·지연·유나·동현·민준·영호)은 실제 영상(actors/<id>.mp4)을 재생하고,
+  // 영상이 없는 5명은 사진 + 대본 발음 동기화 입모양·눈 깜빡임·부드러운 카메라 호흡으로 살아 움직인다.
+  function isVideoActor(a){ return !!(a && a.video) && studio.actorMotion !== 'script'; }
   function actorVideoPath(a){ return 'actors/' + a.id + '.mp4'; }
 
   /* ----- 실사 배우 이미지 로더 (상대경로 → CDN 절대경로 → CORS 없이 순서로 안전 폴백) ----- */
@@ -5628,6 +5697,102 @@
     if(rec && rec.el){ try{ rec.el.currentTime = 0; }catch(e){} }
   }
 
+  /* ----- 시연 영상 클립 로더 (actors/<clip>.mp4 · 540×960 · 4초 루프) ----- */
+  // 음식 시연: soojin_food · yuna_food / 물건 시연: minjun_use · donghyun_use — demo1·demo2 장면에서 상품 유형에 맞춰 자동 재생
+  var DEMO_VID = {};
+  var lastDemoClipId = '';
+  var DEMO_CLIP_MAP = {
+    food: [{ actor: 'soojin', clip: 'soojin_food' }, { actor: 'yuna', clip: 'yuna_food' }],
+    item: [{ actor: 'minjun', clip: 'minjun_use' }, { actor: 'donghyun', clip: 'donghyun_use' }]
+  };
+  function demoClipListFor(food){ return food ? DEMO_CLIP_MAP.food : DEMO_CLIP_MAP.item; }
+  function demoClipIdFor(actor, food){
+    var list = demoClipListFor(food);
+    if(actor){ for(var i = 0; i < list.length; i++){ if(list[i].actor === actor.id) return list[i].clip; } }
+    return list[0] ? list[0].clip : '';
+  }
+  function loadDemoClip(clipId){
+    if(!clipId) return null;
+    var rec = DEMO_VID[clipId];
+    if(rec) return rec;
+    var v = document.createElement('video');
+    rec = { el: v, state: 'loading', url: '', waiters: [] };
+    DEMO_VID[clipId] = rec;
+    var isFile = false;
+    try{ isFile = (typeof location !== 'undefined' && location.protocol === 'file:'); }catch(e){}
+    try{
+      v.muted = true; v.setAttribute('muted', '');
+      v.loop = true; v.setAttribute('loop', '');
+      v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+      v.preload = 'auto'; v.setAttribute('preload', 'auto');
+      v.crossOrigin = 'anonymous';
+      try{ v.disablePictureInPicture = true; }catch(e){}
+      v.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;';
+      v.setAttribute('aria-hidden', 'true');
+      v.setAttribute('data-demo-clip', clipId);
+    }catch(e){}
+    var stage = -1;
+    function finish(ok){
+      if(rec.state !== 'loading') return;
+      rec.state = ok ? 'ok' : 'error';
+      var ws = rec.waiters || []; rec.waiters = [];
+      for(var i = 0; i < ws.length; i++){ try{ ws[i](ok); }catch(e){} }
+      try{ if(ok && state.generated) refreshStudioPreviewSoon(); }catch(e){}
+    }
+    function tryStage(n){
+      if(n > 1){ finish(false); return; }
+      stage = n;
+      try{
+        try{ v.crossOrigin = 'anonymous'; }catch(e){}
+        rec.url = (n === 0) ? ('actors/' + clipId + '.mp4') : (ACTOR_CDN_BASE + clipId + '.mp4');
+        v.src = rec.url;
+        try{ v.load(); }catch(e){}
+      }catch(e){ tryStage(n + 1); }
+    }
+    function onReady(){
+      try{
+        if(v.videoWidth > 0 && v.videoHeight > 0) finish(true);
+        else if(stage < 1) tryStage(stage + 1);
+        else finish(false);
+      }catch(e){ finish(false); }
+    }
+    v.addEventListener('loadeddata', onReady);
+    v.addEventListener('canplay', function(){ try{ if(v.readyState >= 2 && v.videoWidth > 0) finish(true); }catch(e){} });
+    v.addEventListener('error', function(){ if(stage < 1) tryStage(stage + 1); else finish(false); });
+    try{ actorVideoHost().appendChild(v); }catch(e){}
+    tryStage(isFile ? 1 : 0);
+    return rec;
+  }
+  function pauseDemoClips(){
+    for(var k in DEMO_VID){ var r = DEMO_VID[k]; if(r && r.el && !r.el.paused){ try{ r.el.pause(); }catch(e){} } }
+  }
+  function resetDemoVideos(){
+    lastDemoClipId = '';
+    for(var k in DEMO_VID){ var r = DEMO_VID[k]; if(r && r.el){ try{ r.el.currentTime = 0; }catch(e){} } }
+  }
+  function currentDemoClipInfo(){
+    if(!state.input) return null;
+    var a = actorById(studio.actorId) || ACTORS[0];
+    var food = false;
+    try{ food = productIsFood(); }catch(e){ food = false; }
+    var id = demoClipIdFor(a, food);
+    return id ? { id: id, food: food, rec: loadDemoClip(id) } : null;
+  }
+  function syncDemoClipPlay(play, activeId){
+    for(var k in DEMO_VID){
+      var r = DEMO_VID[k]; if(!r || !r.el || r.state !== 'ok') continue;
+      try{
+        if(play && k === activeId){
+          if(r.el.paused){
+            r.el.muted = true;
+            var pr = r.el.play();
+            if(pr && pr.catch) pr.catch(function(){});
+          }
+        } else if(!r.el.paused){ r.el.pause(); }
+      }catch(e){}
+    }
+  }
+
   /* ----- 상품에 맞는 배우 자동 추천 (상품명·장점·카테고리·쇼핑몰·음식/물건 여부) ----- */
   function actorCountHits(text, key){
     if(!text || !key) return 0;
@@ -5754,7 +5919,8 @@
       else if(studio.model === 'illus') h.textContent = '일러스트 캐릭터 ' + (studio.illusWho === 'minjun' ? '민준' : '유나') + '이(가) 화면에 나와 장면마다 표정·손짓을 바꿔요.';
       else {
         var a = actorById(studio.actorId) || actorById('yuna');
-        h.textContent = '🎬 대본 동기화 배우 ' + a.name + '(' + a.age + ' · ' + a.outfit + ') — 준비된 배우 사진 위에 대본 발음을 따라 입모양·손동작이 실시간으로 움직여요. 다른 배우를 누르면 바로 바뀌어요.';
+        if(isVideoActor(a)) h.textContent = '🎬 영상 배우 ' + a.name + '(' + a.age + ' · ' + a.outfit + ') — 실제로 살아 움직이는 실사 영상으로 고개·표정·상반신이 자연스럽게 움직여요. 시연 장면에서는 직접 맛보고 쓰는 시연 영상이 함께 재생돼요. 다른 배우를 누르면 바로 바뀌어요.';
+        else h.textContent = '🎬 대본 동기화 배우 ' + a.name + '(' + a.age + ' · ' + a.outfit + ') — 준비된 배우 사진 위에 대본 발음을 따라 입모양·눈 깜빡임이 실시간으로 움직여요. 다른 배우를 누르면 바로 바뀌어요.';
       }
     }
   }
@@ -6952,6 +7118,8 @@
   function updateBadgeUI(){
     var b = el('badgeToggle'); if(b) b.setAttribute('aria-pressed', studio.badge ? 'true' : 'false');
     var s = el('badgeSample'); if(s) s.textContent = badgeLabel() || '가격 정보 없음';
+    var bt = el('badgeToggle'); if(bt) bt.classList.toggle('hidden', isDramaTheme());
+    var bh = el('badgeDramaHint'); if(bh) bh.classList.toggle('hidden', !isDramaTheme());
   }
   function renderPreviewControls(){
     var box = el('sceneJump'); if(!box) return;
@@ -7022,6 +7190,7 @@
       try{ studio.customModel.el.pause(); }catch(e){}
     }
     syncActorVideoPlay(false); // 🎬 영상 배우도 멈춘다
+    pauseDemoClips(); // 🎬 시연 영상 클립도 멈춘다
   }
   function syncCustomModelVideo(play){
     if(!(studio.customModel && studio.customModel.kind === 'video' && studio.customModel.el)) return;
@@ -7034,6 +7203,16 @@
     var active = resolveSceneMedia(idx);
     syncCustomModelVideo(true);
     syncActorVideoPlay(true); // 🎬 영상 배우: 미리보기·녹화 중 실제 재생
+    // 🎬 순수 영화 드라마 모드: 시연 장면(demo1·demo2)에서는 상품 유형에 맞는 시연 클립을 재생한다
+    var demoId = '';
+    var sc = state.scenes[idx];
+    if(isDramaTheme() && sc && isDemoScene(sc)){
+      var info = currentDemoClipInfo();
+      if(info && info.rec && info.rec.state === 'ok' && info.rec.el && info.rec.el.readyState >= 2 && info.rec.el.videoWidth > 0) demoId = info.id;
+    }
+    if(demoId && demoId !== lastDemoClipId){ var dr = DEMO_VID[demoId]; if(dr && dr.el){ try{ dr.el.currentTime = 0; }catch(e){} } }
+    lastDemoClipId = demoId;
+    syncDemoClipPlay(!!demoId, demoId);
     for(var i = 0; i < media.items.length; i++){
       var it = media.items[i];
       if(it.kind !== 'video' || !it.el) continue;
@@ -7112,7 +7291,7 @@
     if(!state.generated || !state.scenes.length || rec.active) return;
     stopTts();
     var total = totalDuration();
-    if(preview.t >= total - 0.05){ preview.t = 0; resetActorVideo(); }
+    if(preview.t >= total - 0.05){ preview.t = 0; resetActorVideo(); resetDemoVideos(); }
     setModelVideoPlay(true);
     preview.playing = true;
     preview.last = performance.now();
@@ -7134,6 +7313,7 @@
     stopTts();
     preview.t = 0;
     resetActorVideo();
+    resetDemoVideos();
     drawFrame(0, false);
     updatePreviewUI();
   }
@@ -9503,9 +9683,520 @@
     return cs;
   }
 
+  /* ============================================================
+     🎬 순수 영화 드라마 모드 (cinemaDrama · 기본 화면 스타일)
+     - 네이버 클립 AI 드라마처럼 상·하단 깊은 다크 레터박스 + 중앙 영화 프레임
+     - 앱/광고 UI(할인 배지·장면 칩·STEP 카드·말풍선·포인터 링·이모지 스티커·이름표) 없음
+     - 하단 레터박스 경계 위, 네모 박스 없는 굵고 선명한 드라마 자막(두꺼운 검은 외곽선+그림자, 최대 2줄)
+     - 6장면: 인물 클로즈업 ↔ 아웃포커싱 상품 인서트 ↔ 모델+상품 투샷 → 엔딩 타이틀(가격·구매 안내는 cta에서만)
+     - 실사 영상 배우 6명은 실제 영상 재생, 시연 장면은 음식/물건 유형에 맞는 시연 클립이 함께 흐른다
+     ============================================================ */
+  var DRAMA_LB_TOP = 104, DRAMA_LB_BOT = 172;
+  function isDramaTheme(){ var th = THEMES[studio.theme]; return !!(th && th.drama); }
+
+  // 같은 반을 가진 임시 캔버스(부드러운 마스크 합성용)
+  var dramaTmpCanvas = null;
+  function dramaTmpCtx(){
+    if(!dramaTmpCanvas || dramaTmpCanvas.width !== S_W || dramaTmpCanvas.height !== S_H){
+      dramaTmpCanvas = document.createElement('canvas'); dramaTmpCanvas.width = S_W; dramaTmpCanvas.height = S_H;
+    }
+    return dramaTmpCanvas.getContext('2d');
+  }
+  // 임시 캔버스에 레이어를 그린 뒤 그라디언트 마스크로 부드럽게 잘라 본 화면에 합성 (호출자의 globalAlpha 유지)
+  function dramaCompositeMasked(ctx, drawLayer, makeMask){
+    var tc = dramaTmpCtx();
+    tc.save();
+    tc.setTransform(1, 0, 0, 1, 0, 0);
+    tc.globalAlpha = 1; tc.globalCompositeOperation = 'source-over';
+    try{ tc.filter = 'none'; }catch(e){}
+    tc.clearRect(0, 0, S_W, S_H);
+    drawLayer(tc);
+    tc.globalCompositeOperation = 'destination-in';
+    makeMask(tc);
+    tc.restore();
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    try{ ctx.filter = 'none'; }catch(e){}
+    try{ ctx.drawImage(tc.canvas, 0, 0); }catch(e){}
+    ctx.restore();
+  }
+  // 상품 사진·영상을 아웃포커싱(흐림+어둡게)으로 꽉 채워 그린다 — 영화 렌즈의 얕은 심도 배경
+  function dramaBlurDraw(ctx, item, x, y, w, h, zoom, fx, fy, panX, panY, blurPx, dim){
+    if(!item || !item.el) return false;
+    if(item.kind === 'video' && item.el.readyState < 2) return false;
+    var iw = item.el.videoWidth || item.el.naturalWidth || item.el.width || 0;
+    var ih = item.el.videoHeight || item.el.naturalHeight || item.el.height || 0;
+    if(!iw || !ih) return false;
+    var cs = Math.max(w / iw, h / ih) * (zoom || 1);
+    var dw = iw * cs, dh = ih * cs;
+    var dx = x + (w - dw) * (fx == null ? 0.5 : fx) + (panX || 0);
+    var dy = y + (h - dh) * (fy == null ? 0.5 : fy) + (panY || 0);
+    ctx.save();
+    try{ ctx.filter = 'blur(' + Math.round(blurPx || 0) + 'px)' + (dim && dim < 1 ? (' brightness(' + dim + ')') : ''); }catch(e){}
+    try{ ctx.drawImage(item.el, dx, dy, dw, dh); }catch(e){ ctx.restore(); return false; }
+    ctx.restore();
+    return true;
+  }
+  function dramaAmbientBg(ctx, theme, item, t, blurPx, dim, zoom, panX){
+    var W = S_W, H = S_H;
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#070912'); g.addColorStop(0.55, theme.bg2); g.addColorStop(1, '#140e09');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if(item && item.el && dramaBlurDraw(ctx, item, -70, -70, W + 140, H + 140, zoom || 1.32, 0.5, 0.5, panX || 0, 0, blurPx == null ? 28 : blurPx, dim == null ? 0.5 : dim)) return true;
+    return false;
+  }
+  // 상품 사진이 없을 때: 영화 프레임 안에 상품명을 단정하게
+  function drawDramaTitleBg(ctx, theme, sc, p){
+    var W = S_W, H = S_H, e = cineEaseOut(p);
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#0a0d16'); g.addColorStop(0.55, theme.bg2); g.addColorStop(1, '#1c130a');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    try{ ctx.globalCompositeOperation = 'lighter'; }catch(err){}
+    var rg = ctx.createRadialGradient(W * 0.5, H * 0.40, 60, W * 0.5, H * 0.40, W * 0.78);
+    rg.addColorStop(0, 'rgba(255,196,110,' + (0.20 + 0.06 * e).toFixed(3) + ')');
+    rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+    var inp = state.input || {};
+    var nm = spokenNameOf(inp) || inp.name || '상품';
+    var nf = fitWrapped(ctx, nm, 560, 2, 60, 36, 900);
+    var lh = Math.round(nf.size * 1.18);
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = font(900, nf.size);
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 6;
+    var cy = H * 0.40;
+    nf.lines.forEach(function(ln, i){ ctx.fillText(ln, W / 2, cy - (nf.lines.length - 1) * lh / 2 + i * lh); });
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.fillStyle = theme.accent;
+    roundRect(ctx, W / 2 - 42, cy + (nf.lines.length * lh) / 2 + 8, 84, 7, 3.5); ctx.fill();
+    ctx.restore();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  }
+  // 배우 한 컷을 부드럽게 그린다 (영상 배우는 실제 영상, 사진 배우는 픽셀 워핑 입모양+눈 깜박임)
+  function dramaActorLayer(ctx, actor, rec, lip, zoom, fx, fy, panX, panY){
+    var geo = cineDrawActorPhoto(ctx, actor, rec, 0, 0, S_W, S_H, zoom, fx, fy, panX, panY);
+    if(geo && !geo.video) paintActorMouth(ctx, actor, geo, lip);
+    return geo;
+  }
+  function dramaWarmRim(ctx, cx, cy, r, a){
+    var W = S_W, H = S_H;
+    ctx.save();
+    try{ ctx.globalCompositeOperation = 'lighter'; }catch(err){}
+    var rg = ctx.createRadialGradient(cx, cy, 40, cx, cy, r);
+    rg.addColorStop(0, 'rgba(255,224,168,' + Math.max(0, a).toFixed(3) + ')');
+    rg.addColorStop(0.55, 'rgba(255,200,120,0.05)');
+    rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+
+  // 1·5장면: 인물 클로즈업 컷 (대사하는 모델)
+  function drawDramaCloseup(ctx, theme, sc, idx, p, t, lip, nowSec, actor, rec, mot, level, variant){
+    var W = S_W, H = S_H, e = cineEaseOut(p);
+    var bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, theme.bg1); bg.addColorStop(1, theme.bg2);
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    var z, fx, fy, drift;
+    if(variant === 2){
+      z = (1.10 + 0.10 * e) * (1 + 0.006 * Math.sin(nowSec * 1.7));
+      fx = 0.44; fy = 0.30;
+      drift = (0.5 - p) * 18 + Math.sin(nowSec * 0.65) * 6;
+    } else {
+      z = (1.05 + 0.14 * e) * (1 + 0.006 * Math.sin(nowSec * 1.85));
+      fx = 0.5; fy = 0.32;
+      drift = (p - 0.5) * 20 + Math.sin(nowSec * 0.72) * 7;
+    }
+    ctx.save();
+    ctx.translate(W * 0.5, H * 0.40); ctx.rotate(Math.sin(nowSec * 0.55 + (variant || 0) * 1.7) * 0.007); ctx.translate(-W * 0.5, -H * 0.40);
+    dramaActorLayer(ctx, actor, rec, lip, z, fx, fy, -drift + mot.dx, 4 + mot.dy);
+    ctx.restore();
+    dramaWarmRim(ctx, W * 0.5, H * 0.30, W * 0.80, 0.16 + 0.14 * level);
+    cineTopFade(ctx, 190, 0.52);
+    cineBottomFade(ctx, theme, 0.58, 1);
+    drawCineRays(ctx, t, W * 0.24, '255,224,160', 0.32 + 0.14 * level + 0.05 * Math.sin(nowSec * 1.25));
+    drawCineBokeh(ctx, t, { count: 8, seed: idx + 2.2, color: '255,216,150', color2: '160,200,255', scale: 1.2 });
+  }
+
+  // 2장면: 모델과 상품이 한 프레임에 자연스럽게 어우러진 투샷 (상품은 얕은 심도 배경+선명한 오른쪽)
+  function drawDramaTwoShot(ctx, theme, sc, idx, p, t, lip, nowSec, actor, rec, item, mot, level){
+    var W = S_W, H = S_H, e = cineEaseOut(p);
+    var panBg = (p - 0.5) * -30;
+    // 1) 상품을 크게 흐린 앰비언트 배경
+    dramaAmbientBg(ctx, theme, item, t, 28, 0.5, 1.32, panBg);
+    // 2) 오른쪽에 상품 선명하게(영화 프레임 안)
+    var panP = (p - 0.5) * -16 + Math.sin(nowSec * 0.8) * 6;
+    var drewP = false;
+    if(item && item.el && (item.kind !== 'video' || item.el.readyState >= 2)){
+      drewP = cineMediaDraw(ctx, item, 360, 30, W - 360 + 60, H - 60, 1.14 + 0.08 * e + 0.012 * Math.sin(nowSec * 1.4), 0.5, 0.5, panP, Math.sin(nowSec * 1.6) * 6);
+    }
+    if(!drewP){
+      // 상품 사진이 없을 때: 오른쪽에 상품명 타이포
+      var inpP = state.input || {};
+      var nmP = spokenNameOf(inpP) || inpP.name || '상품';
+      ctx.save();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      var nfP = fitWrapped(ctx, nmP, 250, 3, 42, 26, 900);
+      var lhP = Math.round(nfP.size * 1.2);
+      ctx.font = font(900, nfP.size); ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 16;
+      var yP = H * 0.40 - (nfP.lines.length - 1) * lhP / 2;
+      nfP.lines.forEach(function(ln, i){ ctx.fillText(ln, 530, yP + i * lhP); });
+      ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
+      ctx.fillStyle = theme.accent;
+      roundRect(ctx, 530 - 34, yP + (nfP.lines.length - 1) * lhP / 2 + lhP * 0.7, 68, 6, 3); ctx.fill();
+      ctx.restore();
+    }
+    // 3) 상품 왼쪽 가장자리를 흐린 배경으로 부드럽게 페이드
+    if(drewP){
+      dramaCompositeMasked(ctx, function(c){ dramaAmbientBg(c, theme, item, t, 28, 0.5, 1.32, panBg); }, function(m){
+        var g = m.createLinearGradient(300, 0, 470, 0);
+        g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        m.fillStyle = g; m.fillRect(0, 0, W, H);
+      });
+    }
+    // 4) 왼쪽에 배우 클로즈업(짧은 페이드로 자연스럽게 합성)
+    var az = 1.02 + 0.06 * e + 0.006 * Math.sin(nowSec * 1.5);
+    dramaCompositeMasked(ctx, function(c){
+      var geo = cineDrawActorPhoto(c, actor, rec, -40, 0, 600, H, az, 0.52, 0.33, -10 + mot.dx * 0.5, 4 + mot.dy * 0.5);
+      if(geo && !geo.video) paintActorMouth(c, actor, geo, lip);
+    }, function(m){
+      var g = m.createLinearGradient(0, 0, 560, 0);
+      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.58, 'rgba(0,0,0,1)'); g.addColorStop(0.92, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      m.fillStyle = g; m.fillRect(0, 0, W, H);
+    });
+    // 5) 이음매에 은은한 빛을 앉혀 두 컷이 한 장면처럼 보이게
+    ctx.save();
+    var sg = ctx.createLinearGradient(360, 0, 560, 0);
+    sg.addColorStop(0, 'rgba(8,8,14,0)'); sg.addColorStop(0.5, 'rgba(8,8,14,0.22)'); sg.addColorStop(1, 'rgba(8,8,14,0)');
+    ctx.fillStyle = sg; ctx.fillRect(340, 0, 240, H);
+    ctx.restore();
+    dramaWarmRim(ctx, W * 0.30, H * 0.28, W * 0.70, 0.13 + 0.10 * level);
+    cineTopFade(ctx, 180, 0.50);
+    cineBottomFade(ctx, theme, 0.62, 1);
+    drawCineBokeh(ctx, t, { count: 10, seed: idx + 4.4, color: '255,214,150', color2: '150,190,255', scale: 1.0 });
+  }
+
+  // 3·4장면: 영화 렌즈 아웃포커싱 상품 인서트 컷 (얕은 심도·감성 패닝·줌)
+  function drawDramaProductMacro(ctx, theme, sc, idx, p, t, item, nowSec, variant){
+    var W = S_W, H = S_H, e = cineEaseOut(p);
+    var food = productIsFood();
+    var panBg = (p - 0.5) * (variant ? 26 : -26);
+    // 배경: 같은 상품을 크게 흐린 앰비언트
+    dramaAmbientBg(ctx, theme, item, t, 30, 0.5, 1.4, panBg);
+    if(!item || !item.el || (item.kind === 'video' && item.el.readyState < 2)){
+      drawDramaTitleBg(ctx, theme, sc, p);
+      return false;
+    }
+    var z = variant ? (1.30 - 0.14 * e) : (1.14 + 0.14 * e);
+    z += 0.016 * Math.sin(nowSec * 1.5);
+    var panX = variant ? ((0.5 - p) * 34 + Math.sin(nowSec * 0.9) * 7) : ((p - 0.5) * 26 + Math.sin(nowSec * 1.1) * 7);
+    var panY = (variant ? 1 : -1) * (p - 0.5) * 20 + Math.sin(nowSec * 1.7) * 5;
+    var cx = W * 0.5 + (variant ? 10 : -6), cy = H * 0.40 + Math.sin(nowSec * 0.7) * 6;
+    var rIn = 250 + 20 * e, rOut = 440;
+    var gt = lipClock.t;
+    dramaCompositeMasked(ctx, function(c){
+      cineMediaDraw(c, item, 0, 0, W, H, z, 0.5, 0.46, panX, panY);
+      c.save();
+      try{ c.globalCompositeOperation = 'lighter'; }catch(err){}
+      if(food){
+        // 먹는 음식: 따뜻한 글로우 + 은은하게 피어오르는 김
+        var wa = 0.16 + 0.06 * Math.sin(gt * 1.7) * 0.5 + 0.06;
+        var warm = c.createRadialGradient(cx, cy - 40, 40, cx, cy, 420);
+        warm.addColorStop(0, 'rgba(255,214,140,' + wa.toFixed(3) + ')');
+        warm.addColorStop(0.6, 'rgba(255,170,90,' + (wa * 0.35).toFixed(3) + ')');
+        warm.addColorStop(1, 'rgba(255,150,70,0)');
+        c.fillStyle = warm; c.fillRect(0, 0, W, H);
+        c.restore(); c.save();
+        c.lineCap = 'round';
+        for(var si = 0; si < 3; si++){
+          var sp = ((nowSec * 0.22 + si * 0.3) % 1);
+          var sxp = cx + (si - 1) * 86 + Math.sin(nowSec * 1.1 + si * 1.7) * 22;
+          var syb = cy + 120 - sp * 260;
+          var sa = Math.sin(Math.PI * sp) * 0.17;
+          c.strokeStyle = 'rgba(255,246,228,' + sa.toFixed(3) + ')';
+          c.lineWidth = 5;
+          c.beginPath(); c.moveTo(sxp, syb);
+          c.bezierCurveTo(sxp + 20, syb - 28, sxp - 20, syb - 56, sxp + 6, syb - 86);
+          c.stroke();
+        }
+      } else {
+        // 쓰는 물건: 차가운 하이라이트가 천천히 스치는 시네마 조명
+        var sw = ((nowSec * 0.28 + idx * 0.17) % 1);
+        var hl = c.createLinearGradient(cx - 420, cy - 420, cx + 420, cy + 420);
+        hl.addColorStop(Math.max(0, sw - 0.16), 'rgba(180,225,255,0)');
+        hl.addColorStop(sw, 'rgba(190,232,255,0.20)');
+        hl.addColorStop(Math.min(1, sw + 0.16), 'rgba(180,225,255,0)');
+        c.fillStyle = hl; c.fillRect(0, 0, W, H);
+      }
+      c.restore();
+    }, function(m){
+      var g = m.createRadialGradient(cx, cy, rIn * 0.5, cx, cy, rOut);
+      g.addColorStop(0, 'rgba(0,0,0,1)');
+      g.addColorStop(0.78, 'rgba(0,0,0,0.96)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      m.fillStyle = g; m.fillRect(0, 0, W, H);
+    });
+    // 맛보기/사용 느낌의 은은한 포인트 라이트
+    dramaWarmRim(ctx, cx - 80, cy - 80, 430, food ? 0.12 : 0.06);
+    cineTopFade(ctx, 180, 0.50);
+    cineBottomFade(ctx, theme, 0.62, 0.95);
+    drawCineBokeh(ctx, t, { count: 12, seed: idx + 6.3, color: food ? '255,214,150' : '170,210,255', color2: '255,190,120', scale: 1.15 });
+    return true;
+  }
+
+  // 시연 클립 컷: 배우가 직접 맛보거나 쓰는 실사 움직임 영상(_food.mp4 / _use.mp4)
+  function drawDramaDemoClip(ctx, theme, sc, idx, p, t, nowSec, clipRec, variant){
+    var W = S_W, H = S_H, e = cineEaseOut(p);
+    ctx.fillStyle = '#06070c'; ctx.fillRect(0, 0, W, H);
+    if(!(clipRec && clipRec.state === 'ok' && clipRec.el && clipRec.el.readyState >= 2 && clipRec.el.videoWidth > 0)) return false;
+    var v = clipRec.el;
+    // 배경: 같은 클립을 크게 흐리게
+    ctx.save();
+    try{ ctx.filter = 'blur(26px) brightness(0.5)'; }catch(err){}
+    try{ cineDrawPhoto(ctx, v, -70, -70, W + 140, H + 140, 1.3, 0.5, 0.5, (p - 0.5) * (variant ? 28 : -28), 0); }catch(err){}
+    ctx.restore();
+    // 선명한 클립: 중심(얼굴·손)은 선명하게, 가장자리는 부드러운 초점 흐림
+    var z = variant ? (1.14 - 0.08 * e) : (1.05 + 0.10 * e);
+    z += 0.008 * Math.sin(nowSec * 1.6);
+    var fx = variant ? 0.44 : 0.5, fy = 0.36;
+    var panX = (variant ? (0.5 - p) : (p - 0.5)) * 22 + Math.sin(nowSec * 0.8) * 6;
+    var panY = Math.sin(nowSec * 1.3) * 5 - 6 * e;
+    var cx = W * 0.5, cy = H * 0.38;
+    dramaCompositeMasked(ctx, function(c){
+      cineDrawPhoto(c, v, 0, 0, W, H, z, fx, fy, panX, panY);
+    }, function(m){
+      var g = m.createRadialGradient(cx, cy, 210, cx, cy, 480);
+      g.addColorStop(0, 'rgba(0,0,0,1)');
+      g.addColorStop(0.80, 'rgba(0,0,0,0.96)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      m.fillStyle = g; m.fillRect(0, 0, W, H);
+    });
+    dramaWarmRim(ctx, W * 0.44, H * 0.26, W * 0.76, 0.14);
+    cineTopFade(ctx, 180, 0.50);
+    cineBottomFade(ctx, theme, 0.60, 1);
+    drawCineBokeh(ctx, t, { count: 9, seed: idx + 8.1, color: '255,214,150', color2: '170,205,255', scale: 1.15 });
+    return true;
+  }
+
+  // 마지막 엔딩 컷(cta): 영화 엔딩 크레딧/타이틀처럼 — 상품 가격·구매 안내는 여기서만 단정하게 한 번
+  function drawDramaEndTitle(ctx, theme, sc, idx, p, t, nowSec, item, clipRec){
+    var W = S_W, H = S_H, e = cineEaseOut(p);
+    ctx.fillStyle = '#05060b'; ctx.fillRect(0, 0, W, H);
+    var v = (clipRec && clipRec.state === 'ok' && clipRec.el && clipRec.el.readyState >= 2 && clipRec.el.videoWidth > 0) ? clipRec.el : null;
+    if(v){
+      ctx.save();
+      try{ ctx.filter = 'blur(22px) brightness(0.42)'; }catch(err){}
+      try{ cineDrawPhoto(ctx, v, -70, -70, W + 140, H + 140, 1.3, 0.5, 0.38, Math.sin(nowSec * 0.6) * 14, 0); }catch(err){}
+      ctx.restore();
+    } else if(item && item.el && (item.kind !== 'video' || item.el.readyState >= 2)){
+      dramaBlurDraw(ctx, item, -70, -70, W + 140, H + 140, 1.3, 0.5, 0.5, Math.sin(nowSec * 0.6) * 14, 0, 24, 0.42);
+    }
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, 'rgba(4,5,10,0.74)'); g.addColorStop(0.45, 'rgba(6,7,13,0.56)'); g.addColorStop(1, 'rgba(18,11,4,0.86)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    drawCineBokeh(ctx, t, { count: 12, seed: idx + 5.1, color: '255,210,140', color2: '170,200,255', scale: 1.25 });
+
+    var inp = state.input || {};
+    var pI = priceInfo(inp);
+    var name = spokenNameOf(inp) || inp.name || '상품';
+    var enter = cineClamp01(p / 0.16); 
+    var ee = 1 - Math.pow(1 - enter, 3);
+    var lift = Math.round((1 - ee) * 22);
+    var cx = W / 2;
+    var cy0 = 300 + lift;
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.globalAlpha = ee;
+    // 작은 머리말
+    ctx.font = font(800, 22);
+    ctx.fillStyle = hexToRgba(theme.accent, 0.94);
+    ctx.fillText('오늘의 추천', cx, cy0);
+    ctx.fillStyle = hexToRgba(theme.accent, 0.9);
+    roundRect(ctx, cx - 32, cy0 + 28, 64, 3, 1.5); ctx.fill();
+    // 상품명
+    var nf = fitWrapped(ctx, name, 560, 2, 56, 34, 900);
+    var nlh = Math.round(nf.size * 1.2);
+    var ny = cy0 + 86;
+    ctx.font = font(900, nf.size);
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 6;
+    nf.lines.forEach(function(ln, i){ ctx.fillText(ln, cx, ny + i * nlh); });
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    var y = ny + nf.lines.length * nlh + 6;
+    // 가격 (cta 엔딩 타이틀에서만)
+    if(pI.hasS || pI.hasO){
+      var priceMain = pI.hasS ? pI.saleText : pI.origText;
+      ctx.font = font(900, 60);
+      ctx.fillStyle = theme.accent;
+      ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 5;
+      ctx.fillText(priceMain, cx, y + 30);
+      ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      y += 78;
+      var parts = [];
+      if(pI.hasO && pI.hasS && pI.rate > 0) parts.push(pI.rate + '% 할인');
+      if(pI.hasO && pI.hasS) parts.push('정가 ' + pI.origText);
+      if(parts.length){
+        var subTxt = parts.join('  ·  ');
+        ctx.font = font(700, 24);
+        var sw = ctx.measureText(subTxt).width;
+        ctx.fillStyle = 'rgba(255,255,255,0.80)';
+        ctx.fillText(subTxt, cx, y);
+        if(pI.hasO && pI.hasS){
+          var origTxt = '정가 ' + pI.origText;
+          var ow = ctx.measureText(origTxt).width;
+          var ox = cx + sw / 2 - ow;
+          ctx.strokeStyle = 'rgba(255,255,255,0.72)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(ox - 2, y + 1); ctx.lineTo(ox + ow + 2, y + 1); ctx.stroke();
+        }
+        y += 40;
+      }
+      ctx.font = font(700, 22);
+      ctx.fillStyle = 'rgba(255,255,255,0.86)';
+      ctx.fillText('구매 안내 · 아래 링크에서 확인하세요', cx, y + 6);
+    } else {
+      ctx.font = font(700, 23);
+      ctx.fillStyle = 'rgba(255,255,255,0.86)';
+      ctx.fillText('가격·구매 안내는 아래 링크에서 확인하세요', cx, y + 14);
+    }
+    ctx.restore();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  }
+
+  // 장면별 드라마 카메라 워크 (실사 영상 배우 모드)
+  function drawDramaScene(ctx, theme, sc, idx, p, t, lip, layoutT){
+    var W = S_W, H = S_H;
+    var actor = actorById(studio.actorId) || ACTORS[0];
+    var rec = loadActorImage(actor);
+    var vrec0 = isVideoActor(actor) ? loadActorVideo(actor) : null;
+    var vState = vrec0 ? { state: vrec0.state, readyState: vrec0.el.readyState, paused: vrec0.el.paused, currentTime: Math.round((vrec0.el.currentTime || 0) * 100) / 100, w: vrec0.el.videoWidth, h: vrec0.el.videoHeight, source: 'video' } : { state: 'none', source: 'photo' };
+    if(vrec0 && !(vrec0.state === 'ok' && vrec0.el.readyState >= 2 && vrec0.el.videoWidth > 0)) vState.source = 'poster';
+    var nowSec = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
+    var speaking = !!(lip && lip.speaking);
+    var lipOpen = speaking ? studioClamp(lip.open || 0, 0, 1) : 0;
+    var level = speaking ? studioClamp(0.42 + lipOpen * 0.58, 0, 1) : 0;
+    var e = studioEase(p);
+    var ph = sc.phase;
+    var item = resolveSceneMedia(idx);
+    var mot = actorMotion(lip, nowSec, sc, p);
+    lastMouthInfo = null; lastGestureInfo = null;
+    var food = false;
+    try{ food = productIsFood(); }catch(err){ food = false; }
+    var clipId = demoClipIdFor(actor, food);
+    var clipRec = clipId ? loadDemoClip(clipId) : null;
+    var clipOk = !!(clipRec && clipRec.state === 'ok' && clipRec.el && clipRec.el.readyState >= 2 && clipRec.el.videoWidth > 0);
+    var shot = '', layout = '', layoutLabel = '';
+
+    if(ph === 'hook'){
+      // 1장면: 인물 클로즈업 컷
+      shot = 'actor_closeup'; layout = 'drama_closeup'; layoutLabel = '1장면 · 인물 클로즈업';
+      drawDramaCloseup(ctx, theme, sc, idx, p, t, lip, nowSec, actor, rec, mot, level, 1);
+    } else if(ph === 'pain'){
+      // 2장면: 모델 + 상품 투샷
+      shot = 'two_shot'; layout = 'drama_two_shot'; layoutLabel = '2장면 · 모델과 상품 투샷';
+      drawDramaTwoShot(ctx, theme, sc, idx, p, t, lip, nowSec, actor, rec, item, mot, level);
+    } else if(isDemoScene(sc)){
+      // 3·4장면: 시연 클립 컷 ↔ 아웃포커싱 상품 인서트 컷 크로스 디졸브
+      layout = 'drama_demo_insert'; layoutLabel = '시연 · 시연 클립 컷 + 아웃포커싱 상품 인서트 컷';
+      if(ph === 'demo2'){
+        // 4장면: 상품 인서트 컷 → 시연 클립/배우
+        var q2 = cineSmooth(0.36, 0.52, p);
+        if(q2 < 1){
+          var okA = drawDramaProductMacro(ctx, theme, sc, idx, p, t, item, nowSec, 1);
+          shot = okA ? 'product_macro' : 'title_bg';
+        }
+        if(q2 > 0){
+          ctx.save(); ctx.globalAlpha = q2;
+          if(clipOk) drawDramaDemoClip(ctx, theme, sc, idx, p, t, nowSec, clipRec, 1);
+          else drawDramaCloseup(ctx, theme, sc, idx, p, t, lip, nowSec, actor, rec, mot, level, 2);
+          ctx.restore();
+          if(q2 >= 0.5) shot = clipOk ? 'demo_clip' : 'actor_closeup';
+        }
+      } else {
+        // 3장면: 시연 클립/배우 → 상품 인서트 컷
+        var q1 = cineSmooth(0.44, 0.58, p);
+        if(clipOk){ drawDramaDemoClip(ctx, theme, sc, idx, p, t, nowSec, clipRec, 0); shot = 'demo_clip'; }
+        else { drawDramaCloseup(ctx, theme, sc, idx, p, t, lip, nowSec, actor, rec, mot, level, 1); shot = 'actor_closeup'; }
+        if(q1 > 0){
+          ctx.save(); ctx.globalAlpha = q1;
+          var okB = drawDramaProductMacro(ctx, theme, sc, idx, p, t, item, nowSec, 0);
+          ctx.restore();
+          if(q1 >= 0.5) shot = okB ? 'product_macro' : 'title_bg';
+        }
+      }
+    } else if(ph === 'benefit'){
+      // 5장면: 인물 클로즈업 (가격·혜택은 자막으로)
+      shot = 'actor_closeup'; layout = 'drama_closeup_benefit'; layoutLabel = '5장면 · 인물 클로즈업(혜택)';
+      drawDramaCloseup(ctx, theme, sc, idx, p, t, lip, nowSec, actor, rec, mot, level, 2);
+    } else {
+      // 6장면(cta): 엔딩 크레딧/타이틀
+      shot = 'end_title'; layout = 'drama_end_title'; layoutLabel = '엔딩 · 타이틀 크레딧(가격·구매 안내)';
+      drawDramaEndTitle(ctx, theme, sc, idx, p, t, nowSec, item, clipRec);
+    }
+
+    var cs = {
+      drama: true, layout: layout, layoutLabel: layoutLabel, shot: shot, phase: ph, sceneIdx: idx,
+      p: Math.round(p * 1000) / 1000, t: Math.round(t * 1000) / 1000,
+      actor: actor.id, actorName: actor.name, actorImg: rec.state, actorVideo: vState,
+      clip: clipId || '', clipState: clipRec ? clipRec.state : 'none', clipPlaying: !!(clipOk && clipRec.el && !clipRec.el.paused),
+      actorCoverage: 1, productMedia: !!(item && item.el), speaking: speaking, speakingLevel: Math.round(level * 100) / 100,
+      subLines: 0, transition: null
+    };
+    var frame = { x: 0, y: 0, w: W, h: H, s: 1 };
+    var zoomState = 1;
+    var gestureInfo = null;
+    lastModelState = {
+      model: 'actor', who: actor.id, actor: actor.id, actorName: actor.name, actorImg: rec.state, actorVideo: vState,
+      pose: poseForScene(sc, idx), lipOpen: lip.speaking ? lip.open : 0, speaking: speaking, src: lip.src,
+      blink: typeof lastBlinkAmt === 'number' ? lastBlinkAmt : 0, sceneIdx: idx, phase: ph, demo: isDemoScene(sc), t: t,
+      cx: frame.x + frame.w / 2, cy: frame.y + frame.h / 2, sc: 1, frame: frame,
+      sceneZoom: zoomState, speakingLevel: level, actingNote: sc.actingNote || '',
+      layout: layout, actorCoverage: 1, insetAlpha: 0,
+      mouth: lastMouthInfo, gesture: gestureInfo, gestT: Math.round(lipClock.t * 1000) / 1000,
+      motion: { dx: Math.round(mot.dx * 100) / 100, dy: Math.round(mot.dy * 100) / 100 },
+      demoStep: '', demoActive: -1, demoSteps: [],
+      dramaShot: shot, dramaClip: clipId || ''
+    };
+    lastCinemaState = cs;
+    if(typeof window !== 'undefined'){ window.__shortsModelState = lastModelState; window.__shortsCinemaState = cs; }
+    return cs;
+  }
+
   // 영화 마감: 컬러 그레이딩 · 비네팅 · 필름 그레인 · 레터박스 · 엔딩 페이드
   function drawFilmFinish(ctx, theme, sc, p, t){
     var W = S_W, H = S_H;
+    if(theme.drama){
+      // 🎬 순수 영화 드라마 마감: 따뜻한 필름 색보정 + 부드러운 비네팅 + 필름 그레인 + 깊은 상·하단 다크 레터박스
+      ctx.save();
+      try{ ctx.globalCompositeOperation = 'soft-light'; }catch(e){}
+      var dg = ctx.createLinearGradient(0, 0, 0, H);
+      dg.addColorStop(0, 'rgba(20,54,104,0.40)');
+      dg.addColorStop(0.45, 'rgba(0,0,0,0)');
+      dg.addColorStop(1, 'rgba(255,142,48,0.42)');
+      ctx.fillStyle = dg; ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      var dv = ctx.createRadialGradient(W / 2, H * 0.43, H * 0.24, W / 2, H * 0.46, H * 0.70);
+      dv.addColorStop(0, 'rgba(0,0,0,0)'); dv.addColorStop(0.66, 'rgba(0,0,0,0.16)'); dv.addColorStop(1, 'rgba(0,0,0,0.62)');
+      ctx.fillStyle = dv; ctx.fillRect(0, 0, W, H);
+      drawFilmGrain(ctx, t, 0.13);
+      var lg = ctx.createLinearGradient(0, 0, 0, DRAMA_LB_TOP);
+      lg.addColorStop(0, '#020307'); lg.addColorStop(1, '#05070d');
+      ctx.fillStyle = lg; ctx.fillRect(0, 0, W, DRAMA_LB_TOP);
+      var lg2 = ctx.createLinearGradient(0, H - DRAMA_LB_BOT, 0, H);
+      lg2.addColorStop(0, '#05070d'); lg2.addColorStop(1, '#020307');
+      ctx.fillStyle = lg2; ctx.fillRect(0, H - DRAMA_LB_BOT, W, DRAMA_LB_BOT);
+      ctx.fillStyle = 'rgba(232,196,120,0.22)';
+      ctx.fillRect(0, DRAMA_LB_TOP - 1.5, W, 1.5);
+      ctx.fillRect(0, H - DRAMA_LB_BOT, W, 1.5);
+      if(sc.phase === 'cta'){
+        var dfa = cineSmooth(0.90, 1.0, p);
+        if(dfa > 0){ ctx.fillStyle = 'rgba(0,0,0,' + Math.min(1, dfa * dfa).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
+      }
+      return;
+    }
     if(theme.film){
       ctx.save();
       try{ ctx.globalCompositeOperation = 'soft-light'; }catch(e){}
@@ -9595,10 +10286,33 @@
     try{ ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; }catch(e){}
     ctx.fillStyle = theme.bg1; ctx.fillRect(0, 0, W, H);
     var layoutT = sceneTextLayout(ctx, sc);
-    if(cinemaActor){
+    var drama = isDramaTheme();
+    if(cinemaActor && !drama){
       drawCinemaScene(ctx, theme, sc, idx, p, t, lip, layoutT);
       drawTopBadge(ctx, theme);
       if(modelOn) drawStoryChip(ctx, theme, sc, idx);
+      drawSceneText(ctx, theme, sc, idx, p);
+      drawFilmFinish(ctx, theme, sc, p, t);
+      ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fillRect(0, H - 10, W, 10);
+      ctx.fillStyle = theme.accent; ctx.fillRect(0, H - 10, Math.round(W * (t / total)), 10);
+    } else if(drama){
+      // 🎬 순수 영화 드라마 모드: 앱/광고 UI(배지·장면 칩·STEP 카드·말풍선·포인터·스티커) 없이 영화 프레임·레터박스·드라마 자막만
+      if(cinemaActor){
+        drawDramaScene(ctx, theme, sc, idx, p, t, lip, layoutT);
+      } else {
+        lastCinemaState = null;
+        if(typeof window !== 'undefined') window.__shortsCinemaState = null;
+        drawBackdrop(ctx, theme, sc, idx, p, modelOn);
+        var dscrim = ctx.createLinearGradient(0, 0, 0, H);
+        dscrim.addColorStop(0, 'rgba(0,0,0,0.30)');
+        dscrim.addColorStop(0.24, 'rgba(0,0,0,0)');
+        dscrim.addColorStop(0.64, 'rgba(0,0,0,0)');
+        dscrim.addColorStop(1, 'rgba(0,0,0,0.50)');
+        ctx.fillStyle = dscrim; ctx.fillRect(0, 0, W, H);
+        if(modelOn) drawModelLayer(ctx, theme, sc, idx, p, t, lip, layoutT);
+        drawCineBokeh(ctx, t, { count: 12, seed: idx + 0.7 });
+      }
+      drawFilmFinish(ctx, theme, sc, p, t);
       drawSceneText(ctx, theme, sc, idx, p);
     } else {
       lastCinemaState = null;
@@ -9617,10 +10331,10 @@
       if(theme.film) drawCineBokeh(ctx, t, { count: 14, seed: idx + 0.7 });
       drawDemoOverlay(ctx, theme, sc, idx, p, t, layoutT);
       drawSceneText(ctx, theme, sc, idx, p);
+      drawFilmFinish(ctx, theme, sc, p, t);
+      ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fillRect(0, H - 10, W, 10);
+      ctx.fillStyle = theme.accent; ctx.fillRect(0, H - 10, Math.round(W * (t / total)), 10);
     }
-    drawFilmFinish(ctx, theme, sc, p, t);
-    ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fillRect(0, H - 10, W, 10);
-    ctx.fillStyle = theme.accent; ctx.fillRect(0, H - 10, Math.round(W * (t / total)), 10);
     ctx.restore();
   }
 
@@ -9819,7 +10533,78 @@
     ctx.fillText(label, W / 2, by + bh / 2 + 2);
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   }
+  /* ----- 🎬 순수 영화 드라마 자막: 네모 박스 없이 두꺼운 검은 외곽선 + 부드러운 그림자, 하단 레터박스 경계 위 최대 2줄 ----- */
+  // 긴 대사를 문장 단위로 나눠 장면 시간에 맞춰 순서대로 보여 준다 (실제 드라마 자막처럼)
+  function dramaSubtitleChunks(sc){
+    var line = String(sc.line || '').trim();
+    if(!line) return [];
+    var parts = line.match(/[^.!?…]+(?:[.!?…]+["'”’]?|$)/g) || [line];
+    var chunks = [], totalW = 0;
+    for(var i = 0; i < parts.length; i++){
+      var s = parts[i].trim();
+      if(!s) continue;
+      var w = Math.max(0.6, estimateSpeechSec(s) + 0.12);
+      chunks.push({ text: s, w: w }); totalW += w;
+    }
+    var acc = 0;
+    for(var k = 0; k < chunks.length; k++){ chunks[k].a = acc / totalW; acc += chunks[k].w; chunks[k].b = acc / totalW; }
+    if(chunks.length) chunks[chunks.length - 1].b = 1.0001;
+    return chunks;
+  }
+  function drawDramaSubtitle(ctx, theme, sc, p){
+    var W = S_W, H = S_H;
+    var chunks = dramaSubtitleChunks(sc);
+    if(!chunks.length){
+      var fb = String(sc.sub || '').trim();
+      if(!fb) return;
+      chunks = [{ text: fb, a: 0, b: 1.0001 }];
+    }
+    var cur = chunks[chunks.length - 1];
+    for(var i = 0; i < chunks.length; i++){ if(p >= chunks[i].a && p < chunks[i].b){ cur = chunks[i]; break; } }
+    var tLocal = Math.max(0, (p - cur.a) * (sc.end - sc.start));
+    var enter = cineClamp01(tLocal / 0.12);
+    var ee = 1 - Math.pow(1 - enter, 3);
+    var lift = Math.round((1 - ee) * 14);
+    var fit = fitWrapped(ctx, cur.text, 636, 2, 50, 30, 900);
+    var lh = Math.round(fit.size * 1.28);
+    var blockH = fit.lines.length * lh;
+    var bottom = H - DRAMA_LB_BOT - 22; // 하단 레터박스 경계 위
+    var yTop = bottom - blockH + lift;
+    // 자막 뒤 은은한 아래쪽 어둡기 그라디언트 (가독성 확보, 박스는 없음)
+    var yScr0 = yTop - 46;
+    var scr = ctx.createLinearGradient(0, yScr0 - 70, 0, H - DRAMA_LB_BOT);
+    scr.addColorStop(0, 'rgba(0,0,0,0)');
+    scr.addColorStop(0.62, 'rgba(0,0,0,0.32)');
+    scr.addColorStop(1, 'rgba(0,0,0,0.50)');
+    ctx.save();
+    ctx.fillStyle = scr;
+    ctx.fillRect(0, Math.max(0, yScr0 - 70), W, (H - DRAMA_LB_BOT) - Math.max(0, yScr0 - 70));
+    ctx.globalAlpha = ee;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = font(900, fit.size);
+    ctx.lineJoin = 'round'; ctx.miterLimit = 2;
+    // 1) 두꺼운 검은 외곽선 + 부드러운 그림자
+    ctx.lineWidth = Math.max(10, fit.size * 0.26);
+    ctx.strokeStyle = 'rgba(0,0,0,0.97)';
+    ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 5;
+    fit.lines.forEach(function(ln, i){
+      ctx.strokeText(ln, W / 2, yTop + i * lh + lh / 2 + 1);
+    });
+    // 2) 선명한 흰 글씨 (살짝 따뜻한 영화 자막 톤)
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    fit.lines.forEach(function(ln, i){
+      var yy = yTop + i * lh + lh / 2 + 1;
+      var tg = ctx.createLinearGradient(0, yy - fit.size * 0.55, 0, yy + fit.size * 0.55);
+      tg.addColorStop(0, '#ffffff'); tg.addColorStop(0.62, '#fffaf0'); tg.addColorStop(1, '#ffeccb');
+      ctx.fillStyle = tg;
+      ctx.fillText(ln, W / 2, yy);
+    });
+    ctx.restore();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    if(typeof window !== 'undefined'){ window.__shortsDramaSub = { lines: fit.lines, size: fit.size, chunk: cur.text, yTop: yTop, bottom: bottom }; }
+  }
   function drawSceneText(ctx, theme, sc, idx, p){
+    if(theme.drama){ drawDramaSubtitle(ctx, theme, sc, p); return; }
     var W = S_W;
     var L = sceneTextLayout(ctx, sc);
     if(!L) return;
@@ -9918,6 +10703,13 @@
     if(recA.state === 'loading'){ pending++; recA.waiters.push(function(){ pending--; if(pending <= 0) go(); }); }
     // 🎬 영상 배우는 실제 영상이 재생 준비될 때까지 기다렸다가 녹화를 시작한다 (최대 2.6초)
     if(recV && recV.state === 'loading'){ pending++; recV.waiters.push(function(){ pending--; if(pending <= 0) go(); }); }
+    // 🎬 순수 영화 드라마 모드: 시연 클립도 준비될 때까지 기다린다
+    try{
+      if(state.generated && isDramaTheme()){
+        var dinfo = currentDemoClipInfo();
+        if(dinfo && dinfo.rec && dinfo.rec.state === 'loading'){ pending++; dinfo.rec.waiters.push(function(){ pending--; if(pending <= 0) go(); }); }
+      }
+    }catch(e){}
     if(pending <= 0){ go(); return; }
     setTimeout(go, 2600);
   }
@@ -9994,6 +10786,7 @@
     }
     startBgmPlayback(0);
     resetActorVideo();
+    resetDemoVideos();
     setModelVideoPlay(true); // 🎬 영상 배우를 녹화 시작과 함께 실제 재생
     // 내 목소리 녹음·음성 파일이 있으면 배경음악과 함께 녹화 스트림에 섞는다 (빠른 확인은 같은 비율로 빠르게)
     if(rec.voiceInFile && studio.voiceBuffer) startVoiceBuffer(0, quick ? Math.min(2.5, scale) : 1);
@@ -10069,7 +10862,7 @@
     var fname = '쇼핑쇼츠_' + safeName + '_' + (state.input ? state.input.length : Math.round(totalDuration())) + '초' + (rec.quick ? '_빠른확인' : '') + '.' + rec.resultExt;
     var ve = el('resultVideo');
     var posterUrl = '';
-    try{ resetActorVideo(); drawFrame(0, false); preview.t = 0; updatePreviewUI(); posterUrl = studioCanvas.toDataURL('image/jpeg', 0.82); }catch(e){ posterUrl = ''; }
+    try{ resetActorVideo(); resetDemoVideos(); drawFrame(0, false); preview.t = 0; updatePreviewUI(); posterUrl = studioCanvas.toDataURL('image/jpeg', 0.82); }catch(e){ posterUrl = ''; }
     if(ve){
       if(posterUrl) ve.poster = posterUrl;
       ve.src = rec.resultUrl;
@@ -10555,7 +11348,7 @@
       r.addEventListener('change', function(){ if(r.checked){ studio.pos = r.value; refreshStudioPreviewSoon(); } });
     });
     Array.prototype.slice.call(document.querySelectorAll('input[name="vidTheme"]')).forEach(function(r){
-      r.addEventListener('change', function(){ if(r.checked){ studio.theme = r.value; refreshStudioPreviewSoon(); } });
+      r.addEventListener('change', function(){ if(r.checked){ studio.theme = r.value; updateBadgeUI(); refreshStudioPreviewSoon(); } });
     });
     // 출연 배우 11명 · 다른 출연 모델 선택
     renderActorGrid();
@@ -10669,8 +11462,13 @@
         return { t: preview.t, total: total, model: window.__shortsModelState || null, cinema: window.__shortsCinemaState || null };
       },
       scenes: function(){ return (state.scenes || []).map(function(s){ return { phase: s.phase, start: s.start, end: s.end, sub: s.sub, line: s.line, actingNote: s.actingNote || '', demoStep: s.demoStep || '' }; }); },
-      state: function(){ return { theme: studio.theme, model: studio.model, pos: studio.pos, themeFilm: !!(THEMES[studio.theme] && THEMES[studio.theme].film), transDur: CINE_TRANS, layouts: CINE_LAYOUT_LABEL, actorMotion: studio.actorMotion, lipClockT: Math.round(lipClock.t * 1000) / 1000 }; },
-      setTheme: function(k){ if(THEMES[k]){ studio.theme = k; refreshStudioPreviewSoon(); } return studio.theme; },
+      state: function(){ return { theme: studio.theme, model: studio.model, pos: studio.pos, themeFilm: !!(THEMES[studio.theme] && THEMES[studio.theme].film), themeDrama: isDramaTheme(), transDur: CINE_TRANS, layouts: CINE_LAYOUT_LABEL, actorMotion: studio.actorMotion, lipClockT: Math.round(lipClock.t * 1000) / 1000 }; },
+      drama: function(){
+        var o = {};
+        for(var k in DEMO_VID){ var r = DEMO_VID[k]; o[k] = { state: r.state, readyState: r.el.readyState, paused: r.el.paused, currentTime: Math.round((r.el.currentTime || 0) * 100) / 100, w: r.el.videoWidth, h: r.el.videoHeight, url: r.url }; }
+        return { subtitle: (typeof window !== 'undefined' ? window.__shortsDramaSub || null : null), demoClips: o };
+      },
+      setTheme: function(k){ if(THEMES[k]){ studio.theme = k; updateBadgeUI(); refreshStudioPreviewSoon(); } return studio.theme; },
       preview: function(){ return { playing: preview.playing, t: preview.t, recActive: rec.active }; }
     };
     window.__shortsActorAPI = {
