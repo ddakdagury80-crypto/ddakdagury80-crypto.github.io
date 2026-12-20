@@ -75,6 +75,11 @@
     border:1px solid rgba(255,255,255,.22);
     padding:4px 9px;border-radius:999px;white-space:nowrap;
   }
+  .badge-pill.version-badge{
+    background:#fff;color:var(--brand-deep);border-color:#fff;
+    font-weight:900;font-size:12px;letter-spacing:-.01em;
+    box-shadow:0 2px 8px rgba(80,10,30,.18);
+  }
 
   /* 본문 */
   .wrap{
@@ -783,6 +788,7 @@
       </div>
     </div>
     <div class="header-badges">
+      <span class="badge-pill version-badge" id="appVersionBadge">버전 12.21 · 순수 영화·입술 동기화</span>
       <span class="badge-pill">📴 인터넷 없이도 대본·영상 작동</span>
       <span class="badge-pill">🎬 세로 9:16 영상 저장</span>
       <span class="badge-pill">🔗 링크 완성은 인터넷 필요</span>
@@ -11345,7 +11351,22 @@
     // 서비스 워커는 깃허브 페이지(shorts)처럼 웹으로 열었을 때만 등록한다 (오프라인 단일 파일은 외부 파일 없이 동작)
     try{
       if(/^https?:$/i.test(location.protocol) && /\/shorts\//.test(location.pathname) && ('serviceWorker' in navigator)){
-        try{ navigator.serviceWorker.register('sw.js').catch(function(){}); }catch(e){}
+        try{
+          var hadController = !!navigator.serviceWorker.controller;
+          navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function(reg){
+            try{ reg.update(); }catch(e){}
+          }).catch(function(){});
+          // 새 서비스 워커로 바뀌면 딱 한 번 자동 새로고침 (sessionStorage 시간 가드로 무한 반복 방지)
+          navigator.serviceWorker.addEventListener('controllerchange', function(){
+            if(!hadController) return;
+            try{
+              var last = Number(sessionStorage.getItem('ssm-sw-reloaded') || 0);
+              if(Date.now() - last < 15000) return;
+              sessionStorage.setItem('ssm-sw-reloaded', String(Date.now()));
+            }catch(e){}
+            location.reload();
+          });
+        }catch(e){}
       }
     }catch(e){}
   }
