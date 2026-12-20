@@ -5380,6 +5380,18 @@
   /* ----- 살아 움직이는 실사 영상 배우 로더 (actors/<id>.mp4 · 540×960 · 4초 루프 · muted/loop/playsInline/crossOrigin=anonymous/preload=auto) ----- */
   // 숨겨진 <video> 를 하나씩 만들어 캔버스에 실시간으로 그린다. 영상이 준비되기 전에는 포스터 사진(webp)이 즉시 대신 그려진다.
   var ACTOR_VID = {};
+  function actorVideoHost(){
+    var host = null;
+    try{ host = document.getElementById('actorVideoStage'); }catch(e){}
+    if(!host){
+      host = document.createElement('div');
+      host.id = 'actorVideoStage';
+      host.setAttribute('aria-hidden', 'true');
+      host.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;z-index:-1;';
+      try{ document.body.appendChild(host); }catch(e){}
+    }
+    return host;
+  }
   function loadActorVideo(a){
     if(!isVideoActor(a)) return null;
     var rec = ACTOR_VID[a.id];
@@ -5396,7 +5408,7 @@
       v.preload = 'auto'; v.setAttribute('preload', 'auto');
       v.crossOrigin = 'anonymous';
       try{ v.disablePictureInPicture = true; }catch(e){}
-      v.style.cssText = 'position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;';
+      v.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;';
       v.setAttribute('aria-hidden', 'true');
       v.setAttribute('data-actor-video', a.id);
     }catch(e){}
@@ -5428,7 +5440,7 @@
     v.addEventListener('loadeddata', onReady);
     v.addEventListener('canplay', function(){ try{ if(v.readyState >= 2 && v.videoWidth > 0) finish(true); }catch(e){} });
     v.addEventListener('error', function(){ if(stage < 1) tryStage(stage + 1); else finish(false); });
-    try{ document.body.appendChild(v); }catch(e){}
+    try{ actorVideoHost().appendChild(v); }catch(e){}
     // file:// 로 연 단일 HTML 파일은 옆에 actors 폴더가 없으니 곧바로 깃허브 페이지 절대 주소에서 불러온다
     tryStage(isFile ? 1 : 0);
     return rec;
