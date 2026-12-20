@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ff3b5c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="쇼핑쇼츠 메이커">
+<link rel="manifest" href="manifest.webmanifest">
 <title>쇼핑쇼츠 메이커</title>
 <style>
   :root{
@@ -697,6 +701,15 @@
   .video-result video{display:block;width:100%;max-width:268px;margin:0 auto;border-radius:18px;background:#000;aspect-ratio:9 / 16;}
   .download-btn{width:100%;margin-top:10px;text-decoration:none;}
 
+  .speed-chips{gap:8px;}
+  .speed-chips .speed-chip{flex:1 1 80px;min-width:80px;padding-left:8px;padding-right:8px;}
+  .share-url-box{margin-top:12px;padding:11px 12px;border-radius:14px;background:#f7f3f1;border:1px solid #efe2dd;min-width:0;}
+  .share-url-label{display:block;font-size:11.5px;font-weight:800;color:#9a8d9d;letter-spacing:.01em;}
+  .share-url{margin-top:2px;font-size:13.4px;font-weight:800;color:#2b2235;line-height:1.45;overflow-wrap:anywhere;word-break:break-all;}
+  .share-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;}
+  .share-grid .export-btn{min-height:56px;}
+  .share-grid .export-btn.wide{grid-column:1 / -1;}
+  .share-status{margin-top:10px;}
   @media (max-width:360px){
     .wrap{padding-left:10px;padding-right:10px;gap:12px;}
     .card{padding:14px;border-radius:18px;}
@@ -1066,6 +1079,19 @@
     <input type="file" id="audioFileInput" class="sr-only" accept="audio/*,.mp3,.m4a,.wav" aria-label="내 음악 파일 올리기">
     <button type="button" class="btn btn-plain tts-btn" id="audioFileBtn">🎵 내 폰의 음악 파일 고르기 (.mp3/.m4a/.wav)</button>
     <div class="link-status info" id="audioStatus">배경음악: 음소거 — 영상에 소리가 없어요.</div>
+    <div class="field studio-field">
+      <label class="field-label" for="ttsVoiceSelect"><span>🗣️ 목소리 고르기</span><span class="opt">기기에 설치된 한국어 음성</span></label>
+      <select class="select-input" id="ttsVoiceSelect" aria-describedby="ttsVoiceHint"></select>
+      <p class="hint" id="ttsVoiceHint">기기에 설치된 한국어 목소리를 불러오는 중이에요…</p>
+    </div>
+    <div class="field studio-field">
+      <span class="field-label" id="ttsSpeedLabel"><span>말하기 속도</span><span class="opt">목소리에 맞게 골라 보세요</span></span>
+      <div class="chips speed-chips" id="ttsSpeedChips" role="radiogroup" aria-labelledby="ttsSpeedLabel">
+        <button type="button" class="chip speed-chip" data-speed="calm" role="radio" aria-checked="false" aria-pressed="false">차분히</button>
+        <button type="button" class="chip speed-chip" data-speed="natural" role="radio" aria-checked="true" aria-pressed="true">자연스럽게</button>
+        <button type="button" class="chip speed-chip" data-speed="bright" role="radio" aria-checked="false" aria-pressed="false">경쾌하게</button>
+      </div>
+    </div>
     <button type="button" class="btn btn-soft tts-btn" id="ttsBtn">🗣️ 대사 음성으로 미리듣기</button>
     <p class="hint" id="ttsNote">이제 <strong>▶ 재생</strong>을 누르면 배경음악과 함께 장면마다 대사가 한국어 음성으로 자동으로 읽혀요. 브라우저 읽기 음성은 영상 파일 안에는 직접 들어가지 않아요. 파일 안에 목소리를 넣고 싶으면 아래 <strong>내 목소리 녹음·음성 파일 넣기</strong>를 이용하세요.</p>
 
@@ -1143,6 +1169,30 @@
     <ul class="saved-list" id="savedList"></ul>
   </section>
 
+  <!-- 5. 다른 기기에서도 쓰기 -->
+  <section class="card" id="shareCard" aria-labelledby="shareTitle">
+    <div class="card-head">
+      <span class="step-num step-num-folder" aria-hidden="true">📲</span>
+      <h2 id="shareTitle">다른 기기에서도 쓰기 (공유 · 내려받기 · 앱 설치)</h2>
+    </div>
+    <p class="lead">이 도구를 <strong>다른 폰·태블릿·PC</strong>에서도 똑같이 쓸 수 있어요. 링크를 보내거나, 설치용 파일을 내려받거나, 홈 화면에 <strong>앱처럼 설치</strong>해 보세요.</p>
+
+    <div class="share-url-box">
+      <span class="share-url-label">웹 주소</span>
+      <p class="share-url" id="shareUrlText">https://ddakdagury80-crypto.github.io/shorts/</p>
+    </div>
+
+    <div class="share-grid">
+      <button type="button" class="export-btn accent" id="shareBtn"><span class="ico" aria-hidden="true">📤</span><span>공유하기 (카톡·메모·다른 기기로)</span></button>
+      <button type="button" class="export-btn" id="copyUrlBtn"><span class="ico" aria-hidden="true">🔗</span><span>웹 주소 복사</span></button>
+      <button type="button" class="export-btn wide" id="downloadHtmlBtn"><span class="ico" aria-hidden="true">📥</span><span>설치용 파일 내려받기 (쇼핑쇼츠메이커.html)</span></button>
+      <button type="button" class="export-btn wide" id="installAppBtn"><span class="ico" aria-hidden="true">📱</span><span>홈 화면에 앱처럼 설치</span></button>
+    </div>
+    <div class="link-status info share-status" id="shareStatus" role="status" aria-live="polite">📱 홈 화면에 앱처럼 설치: 크롬 메뉴 ⋮ → 홈 화면에 추가 / 사파리 공유 → 홈 화면에 추가</div>
+    <p class="hint" id="installHint">안드로이드 크롬에서는 위 <strong>홈 화면에 앱처럼 설치</strong> 버튼을 누르면 설치 창이 바로 떠요. 아이폰 사파리는 아래쪽 <strong>공유</strong> 버튼을 누른 뒤 <strong>홈 화면에 추가</strong>를 고르면 돼요.</p>
+    <p class="hint">내려받은 <strong>쇼핑쇼츠메이커.html</strong> 파일 하나만 있으면 인터넷 없이도 어느 기기에서나 열려요. 내려받은 파일에는 입력한 내용이 들어가지 않아요.</p>
+  </section>
+
 </main>
 
 <footer class="app-foot">대본 만들기·세로 쇼츠 영상 제작·저장은 인터넷 연결 없이 이 폰 안에서만 작동해요.<br>상품 찾기와 상품 링크 자동 완성(상품 사진 자동 불러오기 포함)만 인터넷이 필요하고, 입력한 내용은 이 기기 브라우저에만 저장됩니다.</footer>
@@ -1163,6 +1213,9 @@
 <script>
 (function(){
   'use strict';
+
+  // 내려받기용 깨끗한 원본 HTML 스냅샷 (init이 화면을 바꾸기 전 상태 그대로 · 입력값이 파일에 박히지 않음)
+  var ORIGINAL_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 
   /* ========== 기본 상수 ========== */
   var STORAGE_KEY = 'shoppingShortsMaker.records.v1';
@@ -1667,41 +1720,41 @@
     if(style === 'honest'){
       hooks = [
         { sub: hasA ? a + (food ? ' 솔직 먹어 본 후기' : ' 솔직 후기') : (food ? '직접 먹어 본 솔직 후기' : '직접 써 본 솔직 후기'),
-          line: (hasA ? aJ + ' 잠깐만요! ' : '잠깐만요! ') + '요즘 제일 많이 찾는 ' + n + ', 제가 직접 ' + (food ? '먹어 봤어요.' : '써 봤어요.') },
+          line: (hasA ? aJ + ' 이거 꼭 보세요! ' : '잠깐, 이거 보세요! ') + '요즘 많이 찾는 ' + n + ', 제가 직접 ' + (food ? '먹어 봤는데' : '써 봤는데') + ' 생각보다 진짜 괜찮더라고요.' },
         { sub: food ? '먹기 전에 3초만 보세요' : '사기 전 3초만 보세요',
-          line: n + ', 사기 전에 딱 3초만 보세요. ' + (food ? '먹어 보고' : '써 보고') + ' 알게 된 진짜 후기 알려드릴게요.' },
+          line: n + ', ' + (food ? '먹어 보기 전에' : '사기 전에') + ' 딱 하나만 알려 드릴게요. ' + (food ? '먹어 보고 놀랐던 포인트부터' : '써 보고 놀랐던 포인트부터') + ' 말해 볼게요.' },
         { sub: '광고 빼고 솔직하게',
-          line: '광고처럼 안 해 볼게요. ' + n + ', 직접 ' + (food ? '먹어 보고' : '써 보고') + ' 느낀 점만 말씀드릴게요.' }
+          line: '광고처럼 예쁘게 안 감을게요. ' + n + (food ? ', 먹어 보고 느낀 그대로 말씀드려요.' : ', 써 보고 느낀 그대로 말씀드려요.') }
       ];
     } else if(style === 'tip'){
       hooks = [
         { sub: '아직 모르는 사람 많아요',
-          line: (hasA ? aJ + ' ' : '') + '이거 아직 모르는 사람 많아요. ' + n + ', 꼭 알아 두세요.' },
+          line: (hasA ? aJ + ' ' : '') + '이거 아직 모르는 분들 많더라고요. ' + n + ', 한번 알아 두면 진짜 유용해요.' },
         { sub: '이거 하나로 끝났어요',
-          line: food ? ('은근히 고민했던 한 끼·간식이 ' + n + ' 하나로 끝났어요. 꿀팁, 지금 알려드릴게요.')
-                     : ('은근히 불편했던 일이 ' + n + ' 하나로 끝났어요. 꿀팁, 지금 알려드릴게요.') },
-        { sub: hasA ? a + ' 꼭 보세요' : '꿀팁 하나 알려드릴게요',
-          line: aJ + ' 꼭 알아야 할 ' + n + ' 꿀팁, 지금 알려드릴게요.' }
+          line: food ? ('은근히 고민되던 한 끼 고민이 ' + n + ' 하나로 끝났어요. 꿀팁, 바로 알려 드릴게요!')
+                     : ('은근히 신경 쓰이던 게 ' + n + ' 하나로 끝났어요. 꿀팁, 바로 알려 드릴게요!') },
+        { sub: hasA ? a + ' 꼭 보세요' : '꿀팁 하나 알려 드릴게요',
+          line: (hasA ? aJ + ' ' : '') + '알아 두면 좋은 ' + n + ' 꿀팁, 지금부터 풀어 볼게요!' }
       ];
     } else if(style === 'compare'){
       hooks = [
         { sub: '비싼 것보다 나은 이유',
-          line: n + ', 대체 뭐가 다를까요? 비싼 제품이랑 직접 비교해 봤어요.' },
+          line: n + ', 대체 뭐가 다를까요? 비싼 제품이랑 직접 견줘 봤어요.' },
         { sub: food ? '여러 개 먹어 본 결과' : '여러 개 써 본 결과',
-          line: (food ? '여러 개 먹어 본 제가' : '여러 개 써 본 제가') + ' 결국 고른 건 ' + nJ + '.' },
+          line: (food ? '여러 개 먹어 봤는데 결국 다시 찾게 되더라고요. 제 선택은 ' : '여러 개 써 봤는데 결국 다시 찾게 되더라고요. 제 선택은 ') + nJ + '.' },
         { sub: hasA ? a + '에게는 이게 정답' : '이게 정답인 이유',
-          line: (hasA ? aJ + ' ' : '') + nEul + ' 추천하는 이유, 지금부터 하나씩 보여 드릴게요.' }
+          line: (hasA ? aJ + ' ' : '') + nEul + ' 추천하는 이유, 지금부터 하나씩 짚어 드릴게요.' }
       ];
     } else {
       // flash (마감 특가형)
       var subPrice = p.hasS ? '오늘까지 ' + p.saleText : '오늘까지 이 가격';
       var line1 = (p.hasO && p.hasS)
-        ? ('정가 ' + p.origText + '인데 지금 ' + p.saleText + ', 오늘까지예요! ' + n + ', 이 가격이면 놓치면 아깝죠.')
-        : (n + ', 이 가격 오늘까지예요! 놓치면 아까워요.');
+        ? ('정가 ' + p.origText + '인데 지금 ' + p.saleText + ', 오늘까지예요! ' + n + ', 이 가격이면 그냥 지나치기 아깝잖아요.')
+        : (n + ', 이 가격 오늘까지예요! 그냥 지나치기 아깝잖아요.');
       hooks = [
         { sub: subPrice, line: line1 },
-        { sub: '놓치면 후회해요', line: n + ', 이 가격에 놓치면 진짜 후회해요. 지금 확인하세요.' },
-        { sub: '지금 안 보면 놓쳐요', line: '지금 안 보면 놓치는 ' + n + ', 오늘의 특가 3초 만에 알려드릴게요.' }
+        { sub: '놓치면 후회해요', line: n + ', 이 가격에 그냥 지나가면 진짜 아까워요. 오늘 안에 확인해 보세요!' },
+        { sub: '지금 안 보면 놓쳐요', line: '지금 안 보면 놓치는 ' + n + ', 오늘의 특가 3초 안에 핵심만 정리해 볼게요!' }
       ];
     }
     return hooks.map(function(h){ return { sub: toSpokenText(h.sub), line: toSpokenText(h.line) }; });
@@ -1713,7 +1766,9 @@
     var a = stripSpace(inp.audience) || '이런 게 필요한 분';
     var n = spokenNameOf(inp) || inp.name;
     var aJ = josa(a, '이라면/라면');
+    var hasAud = !!(inp.audienceRaw && inp.audienceRaw.length);
     var nEul = josa(n, '을/를');
+    var nIga = josa(n, '이/가');
     var b = (inp.benefits || []).map(function(x){ return toSpokenText(x); }).filter(Boolean).slice(0, 3);
     var p = priceInfo(inp);
     var food = inp.kind === 'food';
@@ -1739,24 +1794,24 @@
     // 1) 시선 끌기 (항상 0~3초)
     add(3, 'hook', hook.sub, hook.line, T <= 15 ? TIP.hookShort : TIP.hook);
 
-    // 공감/문제 문구
+    // 공감/문제 문구 — 밝고 당찬 구어체로, 앞 장면과 같은 어미가 겹치지 않게
     var painSub, painShort, painLong;
     if(style === 'honest'){
       painSub = '이런 적 있으세요?';
-      painShort = aJ + ' 한 번쯤 공감하실 거예요. ' + (food ? '먹어 봤는데 왠지 아쉬웠잖아요.' : '쓰던 게 왠지 아쉬웠잖아요.');
-      painLong = painShort + ' 그래서 ' + nEul + ' 직접 ' + (food ? '먹어 봤어요.' : '써 봤어요.');
+      painShort = aJ + ' 한 번쯤 공감하실 거예요. ' + (food ? '먹어 봤는데 왠지 아쉬웠죠.' : '쓰던 게 왠지 아쉬웠죠.');
+      painLong = painShort + ' 그래서 ' + nEul + ' 직접 ' + (food ? '먹어 봤는데, 이게 생각보다 꽤 괜찮았어요.' : '써 봤는데, 이게 생각보다 꽤 괜찮았어요.');
     } else if(style === 'tip'){
-      painSub = '다들 이걸 넘기고 있어요';
-      painShort = aJ + ' 꼭 알아 두세요. 의외로 다들 이걸 그냥 넘기고 있거든요.';
-      painLong = painShort + (food ? ' 알면 한 끼·간식 고르기가 훨씬 쉬워져요.' : ' 알면 일상이 훨씬 편해져요.');
+      painSub = '다들 이걸 모르고 지나쳐요';
+      painShort = aJ + ' 이건 꼭 알아 두세요. 의외로 모르고 넘기는 분들이 많더라고요.';
+      painLong = painShort + (food ? ' 알면 한 끼나 간식 고르기가 훨씬 수월해지거든요.' : ' 알면 일상이 한결 편해지거든요.');
     } else if(style === 'compare'){
       painSub = '비싼 게 다 좋을까요?';
-      painShort = '비싼 제품이 다 좋은 줄 알았는데, 막상 ' + (food ? '먹어 보면' : '써 보면') + ' 꼭 그렇지도 않더라고요.';
-      painLong = painShort + ' 그래서 ' + a + '에게 딱 맞는 걸 직접 골라 봤어요.';
+      painShort = '비싸다고 다 좋은 줄 알았는데, 막상 ' + (food ? '먹어 보면' : '써 보면') + ' 꼭 그렇지만도 않더라고요.';
+      painLong = painShort + ' 그래서 ' + a + '한테 딱 맞는 걸 직접 골라 봤거든요.';
     } else {
-      painSub = '왜 지금이어야 할까요?';
-      painShort = '이런 가격 다시 안 와요. 왜 지금 봐야 하는지 알려드릴게요.';
-      painLong = painShort + ' 오늘 놓치면 다음엔 없어요.';
+      painSub = '왜 지금 봐야 할까요?';
+      painShort = '이 가격 다시 안 오거든요. 왜 지금 챙겨야 하는지 알려 드릴게요.';
+      painLong = '이 가격 다시 안 오거든요. 왜 지금 챙겨야 하는지 알려 드릴게요. 오늘 지나면 다음엔 없어요.';
     }
 
     function solve(which, short){
@@ -1764,57 +1819,57 @@
       var hasB = !!bn;
 
       if(which === 1){
-        if(style === 'honest') return { sub: bn, line: short ? ('첫 번째 장점은 ' + bn + '. 직접 ' + (food ? '먹어 보니' : '써 보니') + ' 이게 제일 좋더라고요.') : ('첫 번째 장점은 ' + bn + '. 직접 ' + (food ? '먹어 보니' : '써 보니') + ' 진짜 차이가 나요. 과장 하나도 없이 말씀드려요.') };
-        if(style === 'tip') return { sub: bn, line: short ? ('핵심은 ' + bn + '. ' + a + '에게 이 하나만으로도 충분해요.') : ('핵심은 바로 ' + bn + '. ' + a + '에게 왜 좋은지 직접 보여 드릴게요.') };
-        if(style === 'compare') return { sub: bn, line: short ? (nEul + ' 고른 첫 번째 이유는 ' + josa(bn, '이에요/예요') + '.') : (nEul + ' 고른 첫 번째 이유, 바로 ' + bn + '. 다른 제품이랑 비교해도 밀리지 않아요.') };
+        if(style === 'honest') return { sub: bn, line: short ? ('직접 ' + (food ? '먹어 보니' : '써 보니') + ' 제일 먼저 눈에 들어온 건 ' + josa(bn, '이에요/예요') + '. 이건 진짜 마음에 들더라고요.') : ('솔직히 제일 좋았던 건 바로 ' + josa(bn, '이에요/예요') + '. 직접 ' + (food ? '먹어 보니' : '써 보니') + ' 진짜 차이가 나요.') };
+        if(style === 'tip') return { sub: bn, line: short ? ('핵심은 ' + josa(bn, '이에요/예요') + '. ' + a + '한테는 이 하나만으로도 충분해요.') : ('핵심부터 말하면 ' + josa(bn, '이에요/예요') + '. ' + a + '한테 왜 좋은지 직접 보여 드릴게요.') };
+        if(style === 'compare') return { sub: bn, line: short ? (nEul + ' 고른 첫 번째 이유는 ' + josa(bn, '이에요/예요') + '.') : (nEul + ' 고른 첫 번째 이유는 바로 ' + josa(bn, '이에요/예요') + '. 다른 제품이랑 견줘도 밀리지 않아요.') };
         return { sub: bn, line: short ? ('게다가 ' + bn + '. 가격은 오히려 더 낮아요.') : ('게다가 ' + bn + '. 이 가격에 이것까지 챙겨 준다고요?') };
       }
 
       if(which === 2){
         if(hasB){
-          if(style === 'honest') return { sub: bn, line: short ? ('두 번째는 ' + bn + '. ' + (food ? '먹어 보면서 이게 제일 만족스럽다고 느꼈어요.' : '써 보면서 이게 제일 편하다고 느꼈어요.')) : ('두 번째 장점은 ' + bn + '. ' + (food ? '먹어 보면서 이 부분이 제일 만족스럽다고 느꼈어요.' : '써 보면서 이 부분이 제일 편하다고 느꼈어요.')) };
-          if(style === 'tip') return { sub: bn, line: short ? ('또 하나는 ' + bn + '. 바쁜 ' + a + '에게 특히 좋아요.') : ('또 하나, ' + bn + '. 바쁜 ' + a + '에게 특히 잘 맞아요.') };
-          if(style === 'compare') return { sub: bn, line: short ? ('두 번째 이유는 ' + bn + '. 이건 비싼 제품 부럽지 않아요.') : ('두 번째 이유는 ' + bn + '. 이 부분은 비싼 제품이랑 비교해도 부럽지 않아요.') };
+          if(style === 'honest') return { sub: bn, line: short ? ('또 하나는 ' + bn + '. ' + (food ? '먹으면서 이게 제일 만족스러웠어요.' : '쓰면서 이게 제일 편했어요.')) : ('두 번째로 좋았던 건 ' + josa(bn, '이에요/예요') + '. ' + (food ? '먹어 보면서 이 부분이 제일 만족스럽더라고요.' : '써 보면서 이 부분이 제일 편하더라고요.')) };
+          if(style === 'tip') return { sub: bn, line: short ? ('또 하나는 ' + bn + '. ' + (hasAud ? '바쁜 ' + a : a) + '한테 특히 좋아요.') : ('또 하나, ' + bn + '. ' + (hasAud ? '바쁜 ' + a : a) + '한테 특히 잘 맞더라고요.') };
+          if(style === 'compare') return { sub: bn, line: short ? ('두 번째 이유는 ' + bn + '. 이건 비싼 제품 부럽지 않아요.') : ('두 번째 이유는 ' + bn + '. 이 부분은 비싼 제품이랑 비교해도 부럽지 않더라고요.') };
           return { sub: bn, line: short ? ('게다가 ' + bn + '. 이것도 그냥 안 넘어가요.') : ('게다가 ' + bn + '. 이것까지 챙겨 주는데 가격은 더 낮아요.') };
         }
-        if(style === 'honest') return { sub: food ? '직접 먹어 본 후기' : '직접 써 본 사용감', line: short ? (food ? '실제로 먹어 보니 자꾸 손이 가더라고요.' : '실제로 써 보니 손이 자연스럽게 가더라고요.') : (food ? ('매일 챙겨 먹어 보니 자꾸 생각나더라고요. ' + a + '에게 더 와닿을 거예요.') : ('실제로 매일 써 보니 손이 자연스럽게 가더라고요. ' + a + '에게 더 와닿을 거예요.')) };
-        if(style === 'tip') return { sub: food ? '매일 챙겨 먹기 좋은 이유' : '매일 쓰기 좋은 이유', line: short ? (food ? ('매일 챙겨 먹기 좋은 먹거리라 ' + a + '에게 딱 좋아요.') : ('매일 쓰는 물건이라 ' + a + '에게 딱 좋아요.')) : (food ? ('매일 챙겨 먹을 수 있어 ' + a + '에게 딱 좋아요. 먹어 볼수록 자꾸 생각나요.') : ('매일 꺼내 쓰는 물건이라 ' + a + '에게 딱 좋아요. 써 볼수록 손이 가는 게 느껴져요.')) };
+        if(style === 'honest') return { sub: food ? '직접 먹어 본 후기' : '직접 써 본 사용감', line: short ? (food ? '실제로 먹어 보니 자꾸 손이 가더라고요.' : '실제로 써 보니 손이 자연스럽게 가더라고요.') : (food ? ('매일 챙겨 먹어 보니 자꾸 생각나더라고요. ' + a + '한테 더 와닿을 거예요.') : ('매일 써 보니 손이 자연스럽게 가더라고요. ' + a + '한테 더 와닿을 거예요.')) };
+        if(style === 'tip') return { sub: food ? '매일 챙겨 먹기 좋은 이유' : '매일 쓰기 좋은 이유', line: short ? (food ? ('매일 챙겨 먹기 좋은 먹거리라 ' + a + '한테 딱 좋아요.') : ('매일 쓰는 물건이라 ' + a + '한테 딱 좋아요.')) : (food ? ('매일 챙겨 먹을 수 있어서 ' + a + '한테 딱 좋아요. 먹을수록 자꾸 생각나거든요.') : ('매일 꺼내 쓰는 물건이라 ' + a + '한테 딱 좋아요. 쓸수록 손이 가더라고요.')) };
         if(style === 'compare') return { sub: food ? '먹어 보고 느낀 점' : '써 보고 느낀 점', line: short ? (food ? '막상 먹어 보면 자꾸 생각나는 게 제일 큰 장점이에요.' : '막상 써 보면 손이 먼저 가는 게 제일 큰 장점이에요.') : ((food ? '여러 제품을 먹어 봤지만 결국 다시 찾게 되는 건 ' : '여러 제품을 써 봤지만 결국 손이 먼저 가는 건 ') + josa(n, '이었어요/였어요') + '.') };
-        return { sub: food ? '실제 먹어 본 느낌' : '실제 사용감', line: short ? (food ? '이 가격인데 먹어 보면 만족도가 생각보다 높아요.' : '이 가격인데 써 보면 만족도가 생각보다 높아요.') : (food ? '이 가격인데 먹어 보면 만족도가 생각보다 훨씬 높아요. 가격 때문에 망설였다면 한 번 먹어 보세요.' : '이 가격인데 써 보면 만족도가 생각보다 훨씬 높아요. 가격 때문에 망설였다면 한 번 써 보세요.') };
+        return { sub: food ? '실제 먹어 본 느낌' : '실제 사용감', line: short ? (food ? '이 가격인데 먹어 보면 만족도가 생각보다 높아요.' : '이 가격인데 써 보면 만족도가 생각보다 높아요.') : (food ? '이 가격인데 먹어 보면 만족도가 훨씬 높더라고요. 가격 때문에 망설였다면 한 번 먹어 보세요.' : '이 가격인데 써 보면 만족도가 훨씬 높더라고요. 가격 때문에 망설였다면 한 번 써 보세요.') };
       }
 
       // which === 3
       if(hasB){
-        if(style === 'honest') return { sub: bn, line: short ? ('마지막으로 ' + bn + '. 이것까지 되니까 정말 든든해요.') : ('마지막 장점은 ' + bn + '. 이것까지 챙겨 주니까 정말 든든하더라고요.') };
-        if(style === 'tip') return { sub: bn, line: short ? ('세 번째는 ' + bn + '. ' + (food ? '알면 알수록 챙길 이유가 많아요.' : '알면 알수록 쓸모가 많아요.')) : ('세 번째는 ' + bn + '. ' + (food ? '하나씩 알아 갈수록 챙길 이유가 많은 먹거리예요.' : '하나씩 알아 갈수록 쓸모가 많은 제품이에요.')) };
+        if(style === 'honest') return { sub: bn, line: ('마지막으로 ' + bn + '. 이것까지 챙겨 주니까 정말 든든해요.') };
+        if(style === 'tip') return { sub: bn, line: short ? ('세 번째는 ' + bn + '. ' + (food ? '알면 알수록 챙길 이유가 많아요.' : '알면 알수록 쓸모가 많아요.')) : ('그리고 ' + bn + '. 하나씩 알아 갈수록 ' + (food ? '챙길 이유가 많은 먹거리예요.' : '쓸모가 많은 물건이에요.')) };
         if(style === 'compare') return { sub: bn, line: short ? ('마지막 이유는 ' + bn + '. 이건 ' + (food ? '먹어 본' : '써 본') + ' 사람만 알아요.') : ('마지막 이유는 ' + bn + '. 이건 직접 ' + (food ? '먹어 본' : '써 본') + ' 사람만 아는 차이예요.') };
         return { sub: bn, line: short ? ('게다가 ' + bn + '. 이 가격이 더 이상해 보일 정도예요.') : ('게다가 ' + bn + '. 이 정도면 이 가격이 오히려 궁금할 정도예요.') };
       }
-      if(style === 'honest') return { sub: a + '에게 특히 추천', line: short ? (a + '에게 특히 추천해요. 선물로 챙겨 줘도 좋아요.') : (a + '에게 특히 추천하고 싶어요. 제가 직접 ' + (food ? '먹어 보고' : '써 보고') + ' 확신이 들었거든요.') };
-      if(style === 'tip') return { sub: '이런 분께 추천해요', line: short ? (a + '에게 특히 추천해요. 하나만 있어도 ' + (food ? '매일 찾게 돼요.' : '매일 쓰게 돼요.')) : (a + '에게 특히 추천해요. 저장해 두고 필요할 때 하나쯤 챙겨 보세요.') };
-      if(style === 'compare') return { sub: a + '에게 딱 맞는 선택', line: short ? ('정리하면 ' + a + '에게 딱 맞는 선택이에요.') : ('정리하면 ' + a + '에게 ' + josa(n, '이/가') + ' 딱 맞는 선택이에요. 무리해서 비싼 걸 고를 필요 없어요.') };
-      return { sub: '이 가격 마지막 안내', line: short ? '오늘 지나면 이 가격은 없어요. 고민될수록 먼저 챙기세요.' : '오늘 지나면 이 가격은 다시 없어요. 재고가 떨어지면 끝이니까 고민될수록 먼저 챙기세요.' };
+      if(style === 'honest') return { sub: a + '에게 특히 추천', line: short ? (a + '한테 특히 추천해요. 선물로 챙겨 줘도 좋아요.') : (a + '한테 특히 추천하고 싶어요. 제가 직접 ' + (food ? '먹어 보고' : '써 보고') + ' 확신이 들었거든요.') };
+      if(style === 'tip') return { sub: '이런 분께 추천해요', line: short ? (a + '한테 특히 추천해요. 하나만 있어도 ' + (food ? '매일 찾게 돼요.' : '매일 쓰게 돼요.')) : (a + '한테 특히 추천해요. 저장해 두고 필요할 때 하나쯤 챙겨 보세요.') };
+      if(style === 'compare') return { sub: a + '에게 딱 맞는 선택', line: short ? ('정리하면 ' + a + '한테 딱 맞는 선택이에요.') : ('정리하면 ' + a + '한테 ' + nIga + ' 딱 맞는 선택이에요. 무리해서 비싼 걸 고를 필요 없어요.') };
+      return { sub: '이 가격 마지막 안내', line: short ? '오늘 지나면 이 가격은 없어요. 고민될수록 먼저 챙기세요.' : '오늘 지나면 이 가격은 다시 없어요. 재고 떨어지면 끝이니까 고민될수록 먼저 챙기세요.' };
     }
 
     function priceScene(){
       var o = p.origText, s = p.saleText, r = p.rate;
       var sRo = josa(s, '으로/로');
       if(p.hasO && p.hasS){
-        if(style === 'honest') return { sub: r > 0 ? r + '% 할인 중' : '지금 할인가', line: '솔직히 가격도 큰 이유예요. 정가 ' + o + '인데 지금 ' + s + '이에요.' };
-        if(style === 'tip') return { sub: r > 0 ? r + '% 할인 중' : '할인 중', line: '가격은 정가 ' + o + '에서 ' + sRo + ' 내려왔어요. 가성비로 챙겨 보세요.' };
-        if(style === 'compare') return { sub: r > 0 ? ('지금 ' + s + ' (' + r + '% 할인)') : ('지금 ' + s), line: '가격도 정가 ' + o + '에서 ' + sRo + ' 내려왔어요. 이 가격이면 비교해 볼 만하죠.' };
+        if(style === 'honest') return { sub: r > 0 ? r + '% 할인 중' : '지금 할인가', line: '솔직히 가격 보고 더 놀랐어요. 정가 ' + o + '인데 지금 ' + josa(s, '이에요/예요') + '.' };
+        if(style === 'tip') return { sub: r > 0 ? r + '% 할인 중' : '할인 중', line: '가격은 정가 ' + o + '에서 ' + sRo + ' 내려왔어요. 가성비로 챙겨 볼 만해요!' };
+        if(style === 'compare') return { sub: r > 0 ? ('지금 ' + s + ' (' + r + '% 할인)') : ('지금 ' + s), line: '가격도 정가 ' + o + '에서 ' + sRo + ' 내려왔어요. 이 가격이면 충분히 비교해 볼 만하죠.' };
         return { sub: s + ' · 오늘까지', line: '정가 ' + o + '인데 지금 ' + s + ', 오늘까지예요!' };
       }
       if(p.hasS){
-        if(style === 'honest') return { sub: '지금 ' + s, line: '솔직히 가격도 큰 이유예요. 지금 ' + s + '에 만나볼 수 있어요.' };
-        if(style === 'tip') return { sub: '지금 ' + s, line: '지금 ' + s + '에 만나볼 수 있어요. 가성비로 챙겨 보세요.' };
-        if(style === 'compare') return { sub: '지금 ' + s, line: '가격은 지금 ' + s + '이에요. 이 가격이면 충분히 비교해 볼 만하죠.' };
+        if(style === 'honest') return { sub: '지금 ' + s, line: '솔직히 가격도 큰 이유예요. 지금 ' + s + '에 만나볼 수 있거든요.' };
+        if(style === 'tip') return { sub: '지금 ' + s, line: '지금 ' + s + '에 만나볼 수 있어요. 가성비로 챙겨 볼 만해요!' };
+        if(style === 'compare') return { sub: '지금 ' + s, line: '가격은 지금 ' + josa(s, '이에요/예요') + '. 이 가격이면 충분히 비교해 볼 만하죠.' };
         return { sub: s + ' · 오늘까지', line: '지금 ' + s + '에 만나볼 수 있어요. 이 가격 오늘까지예요!' };
       }
       if(p.hasO){
-        if(style === 'honest') return { sub: '가격 ' + o, line: '가격은 ' + o + '. ' + (food ? '먹어 보고 납득할 만한 가격이었어요.' : '써 보고 납득할 만한 가격이었어요.') };
+        if(style === 'honest') return { sub: '가격 ' + o, line: '가격은 ' + o + '. ' + (food ? '먹어 보고 충분히 납득할 만했어요.' : '써 보고 충분히 납득할 만했어요.') };
         if(style === 'tip') return { sub: '가격 ' + o, line: '가격은 ' + o + '. ' + (food ? '한 번 먹어 볼 만한 구성이에요.' : '한 번 써 볼 만한 구성이에요.') };
-        if(style === 'compare') return { sub: '가격 ' + o, line: '가격은 ' + o + '이에요. 같은 가격대 다른 제품이랑 비교해 보세요.' };
+        if(style === 'compare') return { sub: '가격 ' + o, line: '가격은 ' + josa(o, '이에요/예요') + '. 같은 가격대 다른 제품이랑 비교해 보세요.' };
         return { sub: '가격 ' + o, line: '가격은 ' + o + '. 할인 혜택은 아래 설명란에서 확인하세요!' };
       }
       if(style === 'honest') return { sub: '가격·혜택은 설명란에', line: '가격과 혜택은 아래 설명란에 정리해 뒀어요.' };
@@ -1825,14 +1880,14 @@
 
     function ctaScene(long){
       if(long){
-        if(style === 'honest') return { sub: food ? '한 번 먹어 보세요' : '한 번 써 보세요', line: aJ + ' 고민되면 한 번 ' + (food ? '먹어 보세요.' : '써 보세요.') + ' 저는 만족했어요. 아래에서 확인하세요!' };
+        if(style === 'honest') return { sub: food ? '한 번 먹어 보세요' : '한 번 써 보세요', line: aJ + ' 고민되면 한 번 ' + (food ? '먹어 보세요.' : '써 보세요.') + ' 저는 만족했어요! 아래에서 확인해 보세요.' };
         if(style === 'tip') return { sub: '저장해 두고 챙겨 보세요', line: aJ + ' 저장해 두고 하나쯤 챙겨 보세요. 자세한 정보는 아래 설명란에 정리해 뒀어요!' };
-        if(style === 'compare') return { sub: '답은 정해져 있어요', line: '정리하면 ' + a + '에게는 ' + josa(n, '이/가') + ' 답이에요. 아래에서 직접 비교해 보세요!' };
-        return { sub: '오늘 놓치면 끝이에요', line: '오늘 지나면 이 가격 없어요. 재고 떨어지면 끝나요. 지금 바로 아래에서 확인하세요!' };
+        if(style === 'compare') return { sub: '답은 정해져 있어요', line: '정리하면 ' + a + '한테는 ' + nIga + ' 답이에요. 아래에서 직접 비교해 보세요!' };
+        return { sub: '오늘 놓치면 끝이에요', line: '오늘 지나면 이 가격 없어요. 재고 떨어지면 끝나니까 지금 바로 아래에서 확인하세요!' };
       }
-      if(style === 'honest') return { sub: food ? '고민되면 한 번 먹어 보세요' : '고민되면 한 번 써 보세요', line: '고민되면 한 번 ' + (food ? '먹어 보세요.' : '써 보세요.') + ' 후회 없을 거예요. 아래에서 확인하세요!' };
+      if(style === 'honest') return { sub: food ? '고민되면 한 번 먹어 보세요' : '고민되면 한 번 써 보세요', line: '고민되면 한 번 ' + (food ? '먹어 보세요.' : '써 보세요.') + ' 후회 없을 거예요. 아래에서 확인해 보세요!' };
       if(style === 'tip') return { sub: '설명란에 정리해 뒀어요', line: '자세한 정보는 아래 설명란에 정리해 뒀어요. 지금 확인해 보세요!' };
-      if(style === 'compare') return { sub: '직접 비교해 보세요', line: '제 기준엔 ' + josa(n, '이/가') + ' 답이에요. 아래에서 직접 비교해 보세요!' };
+      if(style === 'compare') return { sub: '직접 비교해 보세요', line: '제 기준엔 ' + nIga + ' 답이에요. 아래에서 직접 비교해 보세요!' };
       return { sub: '지금 바로 확인하세요', line: '재고 없어지면 끝나요. 아래에서 지금 바로 확인하세요!' };
     }
 
@@ -1841,8 +1896,8 @@
       if(style === 'honest'){
         var sub = p.hasS ? '지금 ' + s : (p.hasO ? o : '아래 설명란 확인');
         var line;
-        if(p.hasO && p.hasS) line = '솔직히 가격도 좋아요. ' + s + ', 아래에서 확인하세요!';
-        else if(p.hasS) line = '지금 ' + s + '이에요. 아래에서 확인하세요!';
+        if(p.hasO && p.hasS) line = '솔직히 가격도 좋아요. ' + s + ', 아래에서 확인해 보세요!';
+        else if(p.hasS) line = '지금 ' + josa(s, '이에요/예요') + '. 아래에서 확인해 보세요!';
         else if(p.hasO) line = o + ', 아래에서 확인해 보세요!';
         else line = '자세한 건 아래 설명란에서 확인하세요!';
         return { sub: sub, line: line };
@@ -1860,8 +1915,8 @@
         var sub3 = (p.hasO && p.hasS) ? ('지금 ' + s + ' (' + r + '% 할인)') : (p.hasS ? '지금 ' + s : (p.hasO ? o : '아래에서 비교해 보세요'));
         var line3;
         if(p.hasO && p.hasS) line3 = '정가 ' + o + '에서 ' + s + '. 아래에서 비교해 보세요!';
-        else if(p.hasS) line3 = '지금 ' + s + '이에요. 아래에서 비교해 보세요!';
-        else if(p.hasO) line3 = o + '이에요. 아래에서 비교해 보세요!';
+        else if(p.hasS) line3 = '지금 ' + josa(s, '이에요/예요') + '. 아래에서 비교해 보세요!';
+        else if(p.hasO) line3 = josa(o, '이에요/예요') + '. 아래에서 비교해 보세요!';
         else line3 = '아래에서 직접 비교해 보세요!';
         return { sub: sub3, line: line3 };
       }
@@ -5482,38 +5537,173 @@
   }
 
   /* ----- 한국어 음성 미리듣기 (speechSynthesis · 영상 파일에는 합쳐지지 않음) ----- */
-  function pickKoreanVoice(){
+  // 말하기 속도 3단계 (차분히 / 자연스럽게 / 경쾌하게)
+  var SPEED_PRESETS = {
+    calm:    { label: '차분히',     rate: 0.90 },
+    natural: { label: '자연스럽게', rate: 1.02 },
+    bright:  { label: '경쾌하게',   rate: 1.18 }
+  };
+  var TTS_PREF_KEY = 'shoppingShortsMaker.ttsPrefs.v1';
+  var ttsSpeed = 'natural';
+  var ttsPrefs = { voiceName: '', speed: 'natural' };
+
+  function loadTtsPrefs(){
     try{
-      if(!window.speechSynthesis || typeof window.speechSynthesis.getVoices !== 'function') return null;
+      var raw = localStorage.getItem(TTS_PREF_KEY);
+      if(raw){
+        var o = JSON.parse(raw) || {};
+        if(typeof o.voiceName === 'string') ttsPrefs.voiceName = o.voiceName;
+        if(o.speed && SPEED_PRESETS[o.speed]) ttsPrefs.speed = o.speed;
+      }
+    }catch(e){}
+    ttsSpeed = SPEED_PRESETS[ttsPrefs.speed] ? ttsPrefs.speed : 'natural';
+  }
+  function saveTtsPrefs(){
+    try{
+      ttsPrefs.speed = ttsSpeed;
+      localStorage.setItem(TTS_PREF_KEY, JSON.stringify({ voiceName: ttsPrefs.voiceName || '', speed: ttsSpeed }));
+    }catch(e){}
+  }
+  // 기기에 설치된 한국어 목소리만 추린다
+  function koreanVoices(){
+    try{
+      if(!window.speechSynthesis || typeof window.speechSynthesis.getVoices !== 'function') return [];
       var vs = window.speechSynthesis.getVoices() || [];
-      if(!vs.length) return null;
-      var ko = vs.filter(function(v){
+      return vs.filter(function(v){
         var lang = String(v.lang || '').toLowerCase();
         return lang === 'ko' || lang.indexOf('ko-') === 0 || lang.indexOf('ko_') === 0 || /korean|한국어/i.test(String(v.name || ''));
       });
-      if(!ko.length) return null;
-      // 폰에 설치된 한국어 음성을 우선, 그다음 ko-KR
-      var local = ko.filter(function(v){ return v.localService; });
-      var pool = local.length ? local : ko;
-      var kr = pool.filter(function(v){ return String(v.lang || '').toLowerCase().indexOf('ko-kr') === 0; });
-      return (kr.length ? kr : pool)[0] || null;
-    }catch(e){ return null; }
+    }catch(e){ return []; }
   }
-  // 토스한 문장을 쉼표·마침표 단위로 나눠 호흡을 준다
+  // 자연스러운 목소리 우선순위 점수: ko-KR · 고품질(자연/뉴럴) · Google/Samsung · 로컬(오프라인) 음성 우선
+  function voiceScore(v){
+    var name = String(v && v.name || ''), lang = String(v && v.lang || '').toLowerCase();
+    var score = 0;
+    if(lang.indexOf('ko-kr') === 0) score += 40;
+    else if(lang.indexOf('ko') === 0) score += 20;
+    if(/natural|neural|premium|enhanced|고품질|자연/i.test(name)) score += 30;
+    if(/google/i.test(name)) score += 25;
+    if(/samsung|삼성/i.test(name)) score += 20;
+    if(v && v.localService) score += 10;
+    if(/espeak|festival|flite|sample|robot/i.test(name)) score -= 40;
+    return score;
+  }
+  function sortedKoreanVoices(){
+    return koreanVoices().slice().sort(function(a, b){
+      var d = voiceScore(b) - voiceScore(a);
+      if(d) return d;
+      return String(a.name || '').localeCompare(String(b.name || ''));
+    });
+  }
+  function pickKoreanVoice(){
+    var list = sortedKoreanVoices();
+    return list[0] || null;
+  }
+  // 사용자가 고른 목소리가 있으면 그 목소리, 없으면 자동 추천
+  function resolveTtsVoice(){
+    var all = koreanVoices();
+    if(ttsPrefs.voiceName){
+      for(var i = 0; i < all.length; i++){
+        if(String(all[i].name || '') === ttsPrefs.voiceName) return all[i];
+      }
+    }
+    return pickKoreanVoice();
+  }
+  function voiceLabelOf(v){
+    var tag = [];
+    if(/google/i.test(v.name || '')) tag.push('Google');
+    else if(/samsung|삼성/i.test(v.name || '')) tag.push('Samsung');
+    if(v.localService) tag.push('오프라인');
+    return String(v.name || '한국어 음성') + (tag.length ? ' (' + tag.join(' · ') + ')' : '');
+  }
+  function populateVoiceSelect(){
+    var sel = el('ttsVoiceSelect');
+    if(!sel) return;
+    var list = sortedKoreanVoices();
+    var autoVoice = list[0] || null;
+    sel.innerHTML = '';
+    var auto = document.createElement('option');
+    auto.value = '';
+    auto.textContent = autoVoice ? ('자동 추천 — ' + voiceLabelOf(autoVoice)) : '기기에 한국어 음성이 없어요';
+    sel.appendChild(auto);
+    list.forEach(function(v){
+      var o = document.createElement('option');
+      o.value = String(v.name || '');
+      o.textContent = voiceLabelOf(v);
+      sel.appendChild(o);
+    });
+    var cur = ttsVoice ? String(ttsVoice.name || '') : '';
+    var found = false;
+    for(var i = 0; i < sel.options.length; i++){ if(sel.options[i].value === cur){ found = true; break; } }
+    sel.value = found ? cur : '';
+    sel.disabled = list.length === 0;
+    var hint = el('ttsVoiceHint');
+    if(hint){
+      if(list.length){
+        hint.className = 'hint';
+        hint.textContent = '기기에 설치된 한국어 목소리 ' + list.length + '개를 찾았어요. 마음에 드는 목소리를 고르면 미리듣기와 재생에 바로 적용돼요.';
+      } else {
+        hint.className = 'hint';
+        hint.textContent = '기기에 한국어 음성이 아직 안 보여요. 크롬은 잠시 뒤 자동으로 나타나고, 계속 안 보이면 폰 설정(언어 및 입력 → 텍스트 음성 변환)에서 한국어 음성을 받아 주세요.';
+      }
+    }
+  }
+  function syncSpeedChips(){
+    var chips = document.querySelectorAll('#ttsSpeedChips .speed-chip');
+    for(var i = 0; i < chips.length; i++){
+      var on = chips[i].getAttribute('data-speed') === ttsSpeed;
+      chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      chips[i].setAttribute('aria-checked', on ? 'true' : 'false');
+    }
+  }
+  function setTtsSpeed(speed){
+    if(!SPEED_PRESETS[speed]) speed = 'natural';
+    ttsSpeed = speed;
+    syncSpeedChips();
+    saveTtsPrefs();
+    stopTts();
+    toast('말하기 속도를 ' + SPEED_PRESETS[speed].label + '로 맞췄어요');
+  }
+  function speakVoiceSample(){
+    if(!speechSupported()) return;
+    speakAloud('안녕하세요! 이 목소리로 쇼츠 대사를 매끄럽게 읽어 드릴게요.', 1.02, { scene: -1, mode: 'sample' });
+  }
+  function onVoiceSelectChange(){
+    var sel = el('ttsVoiceSelect');
+    if(!sel) return;
+    var name = sel.value;
+    ttsPrefs.voiceName = name;
+    if(!name) ttsVoice = pickKoreanVoice();
+    else {
+      var all = koreanVoices();
+      ttsVoice = null;
+      for(var i = 0; i < all.length; i++){ if(String(all[i].name || '') === name){ ttsVoice = all[i]; break; } }
+      if(!ttsVoice) ttsVoice = pickKoreanVoice();
+    }
+    saveTtsPrefs();
+    stopTts();
+    toast('목소리를 바꿨어요: ' + (ttsVoice ? String(ttsVoice.name || '') : '자동 추천'));
+    speakVoiceSample();
+  }
+  // 토스한 문장을 문장 단위로 나눈다 (쉼표마다 끊지 않고 한 문장을 매끄럽게 이어 읽는다)
   function splitSpeechChunks(text){
     var s = toSpeechText(text);
     if(!s) return [];
-    var out = [];
-    var sentences = s.match(/[^.!?]+[.!?]*/g) || [s];
-    sentences.forEach(function(sent){
-      sent = stripSpace(sent);
-      if(!sent) return;
-      var segs = sent.match(/[^,]+[,]*/g) || [sent];
-      segs.forEach(function(seg){
-        seg = stripSpace(seg);
-        if(seg) out.push(seg);
-      });
-    });
+    var out = [], buf = '';
+    for(var i = 0; i < s.length; i++){
+      var ch = s.charAt(i);
+      buf += ch;
+      if(ch === '.' || ch === '!' || ch === '?' || ch === '…'){
+        var next = s.charAt(i + 1);
+        if(next === '' || /\s/.test(next)){
+          var t = stripSpace(buf);
+          if(t) out.push(t);
+          buf = '';
+        }
+      }
+    }
+    var rest = stripSpace(buf);
+    if(rest) out.push(rest);
     return out.slice(0, 40);
   }
   function setTtsBtn(on){
@@ -5535,9 +5725,10 @@
     if(!state.generated || !state.scenes.length){ toast('먼저 대본을 만들어 주세요'); return; }
     previewPause();
     ttsOn = true; setTtsBtn(true);
-    ttsVoice = pickKoreanVoice();
+    if(ttsVoice == null) ttsVoice = resolveTtsVoice();
     var scenes = state.scenes.slice();
     var idx = 0, chunks = null, chunkIdx = 0;
+    var speakRate = SPEED_PRESETS[ttsSpeed] ? SPEED_PRESETS[ttsSpeed].rate : 1.02;
     try{ window.speechSynthesis.cancel(); }catch(e){}
     function finishAll(){ stopTts(); toast('음성 미리듣기가 끝났어요'); }
     function speakNext(){
@@ -5548,17 +5739,16 @@
         chunks = splitSpeechChunks(sc.line || sc.sub || '');
         chunkIdx = 0;
         jumpToScene(idx);
-        if(!chunks.length){ idx++; chunks = null; ttsTimer = setTimeout(speakNext, 120); return; }
+        if(!chunks.length){ idx++; chunks = null; ttsTimer = setTimeout(speakNext, 0); return; }
       }
-      if(chunkIdx >= chunks.length){ idx++; chunks = null; ttsTimer = setTimeout(speakNext, 180); return; }
+      if(chunkIdx >= chunks.length){ idx++; chunks = null; ttsTimer = setTimeout(speakNext, 0); return; }
       var chunk = chunks[chunkIdx++];
-      var tail = chunk.charAt(chunk.length - 1);
-      var pause = /[.!?]/.test(tail) ? 260 : (tail === ',' ? 150 : 100);
       try{
         var u = new SpeechSynthesisUtterance(chunk);
-        u.lang = 'ko-KR'; u.rate = 1.02; u.pitch = 1;
+        u.lang = 'ko-KR'; u.rate = speakRate; u.pitch = 1;
         if(ttsVoice){ try{ u.voice = ttsVoice; }catch(e){} }
-        u.onend = function(){ if(!ttsOn) return; ttsTimer = setTimeout(speakNext, pause); };
+        // 문장 사이 숨 고르기만 가볍게 (약 140ms) 두어 끊김 없이 이어 읽는다
+        u.onend = function(){ if(!ttsOn) return; ttsTimer = setTimeout(speakNext, 140); };
         u.onerror = function(){ if(!ttsOn) return; ttsTimer = setTimeout(speakNext, 90); };
         window.speechSynthesis.speak(u);
       }catch(e){ stopTts(); toast('음성 읽기를 시작하지 못했어요'); }
@@ -5586,10 +5776,11 @@
     if(!clean) return false;
     try{ window.speechSynthesis.cancel(); }catch(e){}
     try{
-      if(ttsVoice == null) ttsVoice = pickKoreanVoice();
+      if(ttsVoice == null) ttsVoice = resolveTtsVoice();
+      var preset = SPEED_PRESETS[ttsSpeed] || SPEED_PRESETS.natural;
       var u = new SpeechSynthesisUtterance(clean);
       u.lang = 'ko-KR';
-      u.rate = studioClamp(Number(rate) || 1.04, 0.8, 2.0);
+      u.rate = studioClamp((Number(rate) || 1.04) * (preset.rate / 1.02), 0.8, 2.0);
       u.pitch = 1;
       if(ttsVoice){ try{ u.voice = ttsVoice; }catch(e){} }
       u.onend = function(){ speechBusy = false; };
@@ -5615,6 +5806,7 @@
     var sc = state.scenes[idx];
     return speakAloud(sc.line || sc.sub || '', speechRateForScene(idx, factor), { scene: idx, mode: mode || '' });
   }
+
   function updateVoiceToggleUI(){
     var b = el('voiceToggle');
     if(b){
@@ -6344,6 +6536,159 @@
     v.addEventListener('ended', stopVideoVoice);
   }
 
+  /* ========== 다른 기기에서도 쓰기 (공유 · 내려받기 · 앱 설치) ========== */
+  var SHARE_FALLBACK_URL = 'https://ddakdagury80-crypto.github.io/shorts/';
+  var APP_HTML_FILENAME = '쇼핑쇼츠메이커.html';
+  var SHARE_TEXT = '상품만 넣으면 장면별 대본과 세로 쇼츠 영상까지 뚝딱 만들어 주는 무료 도구예요.';
+  var deferredInstallPrompt = null;
+
+  function currentShareUrl(){
+    try{
+      if(location && /^https?:$/i.test(location.protocol)){
+        var u = String(location.href || '').split('#')[0];
+        if(u) return u;
+      }
+    }catch(e){}
+    return SHARE_FALLBACK_URL;
+  }
+  function setShareStatus(kind, msg){
+    var box = el('shareStatus'); if(!box) return;
+    box.className = 'link-status share-status ' + (kind || 'info');
+    box.textContent = msg;
+  }
+  function updateInstallUI(){
+    var btn = el('installAppBtn');
+    if(btn){
+      var label = btn.querySelector('span:last-child') || btn;
+      label.textContent = deferredInstallPrompt ? '홈 화면에 앱처럼 설치 (바로 설치)' : '홈 화면에 앱처럼 설치';
+    }
+    if(deferredInstallPrompt){
+      setShareStatus('ok', '📱 이 브라우저는 홈 화면에 앱처럼 설치할 수 있어요. 위 「홈 화면에 앱처럼 설치」 버튼을 눌러 주세요.');
+    }
+  }
+  function shareApp(){
+    var url = currentShareUrl();
+    var data = { title: '쇼핑쇼츠 메이커', text: SHARE_TEXT, url: url };
+    if(navigator.share && typeof navigator.share === 'function'){
+      var p;
+      try{ p = navigator.share(data); }catch(e){ p = null; }
+      if(p && typeof p.then === 'function'){
+        p.then(function(){
+          setShareStatus('ok', '공유 창으로 링크를 보냈어요. 다른 기기에서 열어 보세요!');
+          toast('공유 창으로 링크를 보냈어요');
+        }, function(err){
+          if(err && err.name === 'AbortError') return;
+          copyText(url).then(function(ok){
+            toast(ok ? '공유 창을 열 수 없어서 주소를 복사했어요. 카톡·메모에 붙여넣어 보내세요!' : '공유 창을 열지 못했어요');
+          });
+        });
+        return;
+      }
+    }
+    // 공유 기능이 없는 브라우저: 주소 복사 + 안내
+    copyText(url).then(function(ok){
+      if(ok){
+        setShareStatus('ok', '이 브라우저는 공유 창이 없어서 웹 주소를 복사했어요. 카톡·메모에 붙여넣어 다른 기기로 보내세요!');
+        toast('공유 창이 없어서 웹 주소를 복사했어요');
+      } else {
+        setShareStatus('warn', '공유도 복사도 안 돼요. 위 웹 주소를 길게 눌러 직접 복사해 주세요: ' + url);
+        toast('웹 주소를 길게 눌러 직접 복사해 주세요');
+      }
+    });
+  }
+  function copyShareUrl(){
+    var url = currentShareUrl();
+    copyText(url).then(function(ok){
+      if(ok){
+        setShareStatus('ok', '웹 주소를 복사했어요: ' + url);
+        toast('웹 주소를 복사했어요');
+      } else {
+        setShareStatus('warn', '주소를 길게 눌러 직접 복사해 주세요: ' + url);
+        toast('웹 주소를 길게 눌러 직접 복사해 주세요');
+      }
+    });
+  }
+  function downloadAppHtml(){
+    try{
+      var blob = new Blob([ORIGINAL_HTML], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = APP_HTML_FILENAME;
+      a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      try{ a.click(); }catch(e1){}
+      setTimeout(function(){
+        try{ if(a.parentNode) a.parentNode.removeChild(a); }catch(e2){}
+        try{ URL.revokeObjectURL(url); }catch(e3){}
+      }, 2000);
+      setShareStatus('ok', '설치용 파일 ' + APP_HTML_FILENAME + '을 내려받았어요. 카톡·드라이브·USB로 다른 기기에 옮겨 열어 보세요!');
+      toast('설치용 파일을 내려받았어요');
+    }catch(e){
+      setShareStatus('warn', '파일을 바로 내려받지 못했어요. 브라우저 메뉴에서 "페이지 저장"을 눌러 저장해 주세요.');
+      toast('파일을 내려받지 못했어요');
+    }
+  }
+  function installApp(){
+    if(deferredInstallPrompt){
+      var ev = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      try{
+        ev.prompt();
+        if(ev.userChoice && typeof ev.userChoice.then === 'function'){
+          ev.userChoice.then(function(choice){
+            var accepted = choice && choice.outcome === 'accepted';
+            updateInstallUI();
+            if(accepted){
+              setShareStatus('ok', '홈 화면에 앱처럼 설치했어요! 이제 홈 화면 아이콘으로 열 수 있어요.');
+              toast('홈 화면에 앱처럼 설치했어요');
+            } else {
+              setShareStatus('info', '📱 홈 화면에 앱처럼 설치: 크롬 메뉴 ⋮ → 홈 화면에 추가 / 사파리 공유 → 홈 화면에 추가');
+            }
+          }, function(){ updateInstallUI(); });
+        } else {
+          updateInstallUI();
+        }
+      }catch(e){
+        updateInstallUI();
+        setShareStatus('warn', '설치 창을 띄우지 못했어요. 크롬 메뉴 ⋮ → 홈 화면에 추가 (아이폰 사파리: 공유 → 홈 화면에 추가)를 눌러 주세요.');
+      }
+      return;
+    }
+    setShareStatus('warn', '지금은 바로 설치 창을 띄울 수 없어요. 크롬 메뉴 ⋮ → 홈 화면에 추가 (아이폰 사파리: 아래 공유 버튼 → 홈 화면에 추가)를 눌러 주세요.');
+    toast('크롬 메뉴 ⋮ → 홈 화면에 추가를 눌러 주세요');
+    try{
+      var box = el('shareStatus');
+      if(box && box.scrollIntoView) box.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+    }catch(e4){}
+  }
+  function initShareCard(){
+    var box = el('shareUrlText');
+    if(box) box.textContent = currentShareUrl();
+    var shareBtn = el('shareBtn'); if(shareBtn) shareBtn.addEventListener('click', shareApp);
+    var copyBtn = el('copyUrlBtn'); if(copyBtn) copyBtn.addEventListener('click', copyShareUrl);
+    var dlBtn = el('downloadHtmlBtn'); if(dlBtn) dlBtn.addEventListener('click', downloadAppHtml);
+    var inBtn = el('installAppBtn'); if(inBtn) inBtn.addEventListener('click', installApp);
+    window.addEventListener('beforeinstallprompt', function(e){
+      try{ e.preventDefault(); }catch(err){}
+      deferredInstallPrompt = e;
+      updateInstallUI();
+    });
+    window.addEventListener('appinstalled', function(){
+      deferredInstallPrompt = null;
+      updateInstallUI();
+      setShareStatus('ok', '홈 화면에 앱처럼 설치했어요! 이제 홈 화면 아이콘으로 열 수 있어요.');
+      toast('홈 화면에 앱처럼 설치했어요');
+    });
+    // 서비스 워커는 깃허브 페이지(shorts)처럼 웹으로 열었을 때만 등록한다 (오프라인 단일 파일은 외부 파일 없이 동작)
+    try{
+      if(/^https?:$/i.test(location.protocol) && /\/shorts\//.test(location.pathname) && ('serviceWorker' in navigator)){
+        try{ navigator.serviceWorker.register('sw.js').catch(function(){}); }catch(e){}
+      }
+    }catch(e){}
+  }
+
   /* ========== 처음 시작 ========== */
   function init(){
     // 예시 · 생성
@@ -6428,13 +6773,24 @@
     });
     el('finderRetryBtn').addEventListener('click', function(){ handleFinder(); });
     try{ if(isRestrictedViewer() && el('viewerNotice')) el('viewerNotice').classList.remove('hidden'); }catch(e){}
-    // 한국어 음성 목록이 늦게 올라오면 다시 골라 둔다
+    // 목소리 고르기 · 말하기 속도 (기기에 저장해 둔 취향 불러오기)
+    loadTtsPrefs();
+    ttsVoice = resolveTtsVoice();
+    populateVoiceSelect();
+    syncSpeedChips();
+    if(el('ttsVoiceSelect')) el('ttsVoiceSelect').addEventListener('change', onVoiceSelectChange);
+    if(el('ttsSpeedChips')) el('ttsSpeedChips').addEventListener('click', function(e){
+      var btn = e.target && e.target.closest ? e.target.closest('button.speed-chip') : null;
+      if(!btn) return;
+      setTtsSpeed(btn.getAttribute('data-speed'));
+    });
+    // 한국어 음성 목록이 늦게 올라오면 다시 채운다 (사용자가 고른 목소리는 유지)
     try{
-      if(window.speechSynthesis){
-        ttsVoice = pickKoreanVoice();
-        if(typeof window.speechSynthesis.addEventListener === 'function'){
-          window.speechSynthesis.addEventListener('voiceschanged', function(){ ttsVoice = pickKoreanVoice(); });
-        }
+      if(window.speechSynthesis && typeof window.speechSynthesis.addEventListener === 'function'){
+        window.speechSynthesis.addEventListener('voiceschanged', function(){
+          ttsVoice = resolveTtsVoice();
+          populateVoiceSelect();
+        });
       }
     }catch(e){}
     // 화면을 열자마자 기본 선택된 쇼핑몰·카테고리의 실시간 인기상품을 바로 불러온다.
@@ -6653,6 +7009,7 @@
     updateKindHint();
     updateVoiceUI();
     updateVoiceToggleUI();
+    initShareCard();
     renderSaved();
   }
 

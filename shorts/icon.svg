@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="쇼핑쇼츠 메이커 아이콘">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff3b5c"/>
+      <stop offset="1" stop-color="#ff7a3d"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#g)"/>
+  <path d="M110 108 H402 a30 30 0 0 1 30 30 v26 H80 v-26 a30 30 0 0 1 30 -30 z" fill="#ffffff" opacity="0.96"/>
+  <path d="M148 108 l38 56 h46 l-38 -56 z" fill="#ff5a4f"/>
+  <path d="M244 108 l38 56 h46 l-38 -56 z" fill="#ff5a4f"/>
+  <rect x="80" y="150" width="352" height="266" rx="46" fill="#ffffff" opacity="0.96"/>
+  <path d="M218 212 L328 270 L218 328 Z" fill="url(#g)"/>
+  <rect x="132" y="358" width="150" height="18" rx="9" fill="#ff3b5c" opacity="0.88"/>
+  <circle cx="318" cy="367" r="13" fill="#ff7a3d" opacity="0.92"/>
+</svg>
