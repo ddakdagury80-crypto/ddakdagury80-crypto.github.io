@@ -1704,74 +1704,119 @@
     return '가격 정보 없음';
   }
 
+  /* ========== 사람 말투 대본 도우미 ========== */
+  // 대본에서 반복해 부를 짧은 이름: "조생감귤 3킬로그램" → "감귤", "카스테라 극세사 차렵이불" → "차렵이불"
+  function shortNameOf(inp, spoken){
+    var sp = spoken || spokenNameOf(inp) || (inp && inp.name) || '';
+    var t = stripSpace(String(sp));
+    if(!t) return '';
+    // 수량·단위 꼬리 떼기 (3킬로그램, 340그램, 10개입 …)
+    t = t.replace(/\s*\d+(?:[.,]\d+)?\s*(?:킬로그램|킬로|그램|밀리리터|리터|개입|박스|세트|개|입|팩|포|정|장|매|종|봉|병|캔)(?![가-힣])/g, ' ');
+    t = stripSpace(t) || stripSpace(String(sp));
+    var food = inp && inp.kind === 'food';
+    var words = food ? FOOD_WORDS : ITEM_WORDS;
+    var best = '', bestEnd = -1;
+    // 이름 뒤쪽에 있는 핵심 낱말을 고른다 ("유기농 현미" → "현미", "무선 미니 핸디청소기" → "핸디청소기")
+    for(var i = 0; i < words.length; i++){
+      var w = words[i];
+      if(!w || w.length < 2) continue;
+      var pos = t.lastIndexOf(w);
+      if(pos === -1) continue;
+      var e = pos + w.length;
+      if(e > bestEnd || (e === bestEnd && w.length > best.length)){ bestEnd = e; best = w; }
+    }
+    if(!best){
+      var parts = t.split(' ');
+      best = parts[parts.length - 1] || t;
+    }
+    if(best.length > 10) best = best.slice(0, 10);
+    return stripSpace(best) || t;
+  }
+  // 뒤 장면에서 부를 짧은 호칭: "이 귤", "이 이불", "이 청소기", 아니면 "이거"
+  function deicticOf(shortName, kind){
+    var s = String(shortName || '');
+    if(!s) return '이거';
+    if(kind === 'food'){
+      var last = s.charAt(s.length - 1);
+      if(FOOD_SINGLE.indexOf(last) !== -1) return '이 ' + last;
+    }
+    var words = kind === 'food' ? FOOD_WORDS : ITEM_WORDS;
+    var tail = '';
+    for(var i = 0; i < words.length; i++){
+      var w = words[i];
+      if(w && w.length >= 2 && w.length < s.length && s.slice(s.length - w.length) === w && w.length > tail.length) tail = w;
+    }
+    if(tail) return '이 ' + tail;
+    if(s.length <= 4) return '이 ' + s;
+    return '이거';
+  }
+
   /* ========== 시선 끌기 후보 3가지 ========== */
+  // 0~3초에 읽으므로 짧게(22~28자 안팎) · 친구에게 말 걸듯이
   function hookCandidates(inp){
-    var a = stripSpace(inp.audience) || '이런 게 필요한 분';
-    var n = spokenNameOf(inp) || inp.name;
-    var aJ = josa(a, '이라면/라면');
-    var nEul = josa(n, '을/를');
-    var nJ = josa(n, '이에요/예요');
-    var p = priceInfo(inp);
-    var hasA = !!(inp.audienceRaw && inp.audienceRaw.length);
-    var style = inp.style;
+    var n = shortNameOf(inp, spokenNameOf(inp)) || spokenNameOf(inp) || inp.name;
     var food = inp.kind === 'food';
+    var p = priceInfo(inp);
+    var s = p.saleText;
     var hooks;
 
-    if(style === 'honest'){
+    if(inp.style === 'honest'){
       hooks = [
-        { sub: hasA ? a + (food ? ' 솔직 먹어 본 후기' : ' 솔직 후기') : (food ? '직접 먹어 본 솔직 후기' : '직접 써 본 솔직 후기'),
-          line: (hasA ? aJ + ' 이거 꼭 보세요! ' : '잠깐, 이거 보세요! ') + '요즘 많이 찾는 ' + n + ', 제가 직접 ' + (food ? '먹어 봤는데' : '써 봤는데') + ' 생각보다 진짜 괜찮더라고요.' },
-        { sub: food ? '먹기 전에 3초만 보세요' : '사기 전 3초만 보세요',
-          line: n + ', ' + (food ? '먹어 보기 전에' : '사기 전에') + ' 딱 하나만 알려 드릴게요. ' + (food ? '먹어 보고 놀랐던 포인트부터' : '써 보고 놀랐던 포인트부터') + ' 말해 볼게요.' },
+        { sub: food ? '먹어 본 솔직 후기' : '써 본 솔직 후기',
+          line: food ? (n + ', 한 입 먹고 진짜 깜짝 놀랐어요.') : ('이 ' + n + ', 한 번 써 보고 깜짝 놀랐어요.') },
+        { sub: '사기 전에 3초만',
+          line: '잠깐, ' + n + ' 사기 전에 이것만 보세요.' },
         { sub: '광고 빼고 솔직하게',
-          line: '광고처럼 예쁘게 안 감을게요. ' + n + (food ? ', 먹어 보고 느낀 그대로 말씀드려요.' : ', 써 보고 느낀 그대로 말씀드려요.') }
+          line: '광고 아닙니다. ' + n + ', 진짜 ' + (food ? '맛있어요.' : '괜찮아요.') }
       ];
-    } else if(style === 'tip'){
+    } else if(inp.style === 'tip'){
       hooks = [
-        { sub: '아직 모르는 사람 많아요',
-          line: (hasA ? aJ + ' ' : '') + '이거 아직 모르는 분들 많더라고요. ' + n + ', 한번 알아 두면 진짜 유용해요.' },
-        { sub: '이거 하나로 끝났어요',
-          line: food ? ('은근히 고민되던 한 끼 고민이 ' + n + ' 하나로 끝났어요. 꿀팁, 바로 알려 드릴게요!')
-                     : ('은근히 신경 쓰이던 게 ' + n + ' 하나로 끝났어요. 꿀팁, 바로 알려 드릴게요!') },
-        { sub: hasA ? a + ' 꼭 보세요' : '꿀팁 하나 알려 드릴게요',
-          line: (hasA ? aJ + ' ' : '') + '알아 두면 좋은 ' + n + ' 꿀팁, 지금부터 풀어 볼게요!' }
+        { sub: '모르고 지나치면 아까워요',
+          line: n + ', 이거 모르고 지나치면 아까워요.' },
+        { sub: '고를 때 딱 하나만',
+          line: n + ' 고를 때 딱 하나만 보세요.' },
+        { sub: '알아 두면 진짜 유용해요',
+          line: n + ' 꿀팁, 알아 두면 진짜 유용해요.' }
       ];
-    } else if(style === 'compare'){
+    } else if(inp.style === 'compare'){
       hooks = [
         { sub: '비싼 것보다 나은 이유',
-          line: n + ', 대체 뭐가 다를까요? 비싼 제품이랑 직접 견줘 봤어요.' },
+          line: n + ', 꼭 비싼 것만 좋은 건 아니더라고요.' },
         { sub: food ? '여러 개 먹어 본 결과' : '여러 개 써 본 결과',
-          line: (food ? '여러 개 먹어 봤는데 결국 다시 찾게 되더라고요. 제 선택은 ' : '여러 개 써 봤는데 결국 다시 찾게 되더라고요. 제 선택은 ') + nJ + '.' },
-        { sub: hasA ? a + '에게는 이게 정답' : '이게 정답인 이유',
-          line: (hasA ? aJ + ' ' : '') + nEul + ' 추천하는 이유, 지금부터 하나씩 짚어 드릴게요.' }
+          line: '여러 개 ' + (food ? '먹어' : '써') + ' 봤는데 결국 ' + josa(n, '이더라고요', '더라고요') + '.' },
+        { sub: '가성비로 고른다면',
+          line: '가성비로 고른다면 ' + n + '도 넣어 보세요.' }
       ];
     } else {
       // flash (마감 특가형)
-      var subPrice = p.hasS ? '오늘까지 ' + p.saleText : '오늘까지 이 가격';
-      var line1 = (p.hasO && p.hasS)
-        ? ('정가 ' + p.origText + '인데 지금 ' + p.saleText + ', 오늘까지예요! ' + n + ', 이 가격이면 그냥 지나치기 아깝잖아요.')
-        : (n + ', 이 가격 오늘까지예요! 그냥 지나치기 아깝잖아요.');
       hooks = [
-        { sub: subPrice, line: line1 },
-        { sub: '놓치면 후회해요', line: n + ', 이 가격에 그냥 지나가면 진짜 아까워요. 오늘 안에 확인해 보세요!' },
-        { sub: '지금 안 보면 놓쳐요', line: '지금 안 보면 놓치는 ' + n + ', 오늘의 특가 3초 안에 핵심만 정리해 볼게요!' }
+        { sub: s ? ('오늘까지 ' + s) : '오늘까지 이 가격',
+          line: s ? (n + ', 오늘까지 ' + s + '이에요!') : (n + ', 오늘 가격이 마지막이에요!') },
+        { sub: '놓치면 후회해요',
+          line: n + ', 이 가격 오늘 안에 끝나요!' },
+        { sub: '지금 안 보면 놓쳐요',
+          line: '잠깐! ' + n + ', 이 가격 놓치지 마세요!' }
       ];
     }
     return hooks.map(function(h){ return { sub: toSpokenText(h.sub), line: toSpokenText(h.line) }; });
   }
 
   /* ========== 장면표 생성 ========== */
+  // 실제 사람이 말하듯 짧고 경쾌하게. 상품명은 첫 장면에만 짧게 부르고, 뒤 장면은 "이거"·"이 귤"처럼 이어 간다.
+  // 장면 길이에 맞춰 대사 글자 수도 맞춘다: 3초 ≈ 18~28자, 4초 ≈ 26~34자, 5초 ≈ 34~44자, 6초 ≈ 38~48자, 7~8초 ≈ 46~58자
   function buildScenes(inp, hook){
     var style = inp.style, T = inp.length;
-    var a = stripSpace(inp.audience) || '이런 게 필요한 분';
-    var n = spokenNameOf(inp) || inp.name;
-    var aJ = josa(a, '이라면/라면');
-    var hasAud = !!(inp.audienceRaw && inp.audienceRaw.length);
-    var nEul = josa(n, '을/를');
-    var nIga = josa(n, '이/가');
+    var a = stripSpace(inp.audience) || '';
+    var hasAud = !!(inp.audienceRaw && inp.audienceRaw.length) && !!a;
+    var audTo = hasAud ? (a + '한테') : '';
+    var n = shortNameOf(inp, spokenNameOf(inp)) || spokenNameOf(inp) || inp.name;
+    var d = deicticOf(n, inp.kind);
+    var dTopic = d === '이거' ? '이건' : josa(d, '은/는');
+    var dSubj = d === '이거' ? '이게' : josa(d, '이/가');
     var b = (inp.benefits || []).map(function(x){ return toSpokenText(x); }).filter(Boolean).slice(0, 3);
     var p = priceInfo(inp);
     var food = inp.kind === 'food';
+    var eat = food ? '먹어' : '써';
     var rawScenes = [];
 
     var TIP = {
@@ -1787,177 +1832,313 @@
       cta: '손가락으로 아래쪽을 가리키거나 상품을 흔들며 마무리해요. 마지막 자막은 2초 이상 유지해 주세요.'
     };
 
+    // 장점 문구가 "~해요" 같은 문장이어도 말이 되도록 도와주는 도우미들
+    function isSentBenefit(s){
+      s = stripSpace(String(s || ''));
+      if(!s) return false;
+      if(/(요|다|까|네|죠)$/.test(s)) return true;
+      return /(있어|없어|돼|해|편해|좋아|커|작아|가벼워)$/.test(s);
+    }
+    function sentB(i){ return isSentBenefit(b[i]); }
+    function copB(i, fb){
+      var s = b[i] || fb || '';
+      if(!s) return '';
+      return sentB(i) ? s : josa(s, '이에요/예요');
+    }
+    // "그리고 X도 <doTail> <rest>" — 문장형 장점이면 "그리고 X. <rest>"
+    function andDo(lead, i, doTail, rest){
+      if(sentB(i)) return lead + b[i] + '.' + (rest ? ' ' + rest : '');
+      return lead + b[i] + '도 ' + doTail + (rest ? ' ' + rest : '');
+    }
+    // "게다가 X이 <nounTail> <rest>" — 문장형이면 "게다가 X. <nounTail> <rest>"
+    function plusB(i, nounTail, rest){
+      if(sentB(i)) return '게다가 ' + b[i] + '. ' + nounTail + (rest ? ' ' + rest : '');
+      return '게다가 ' + josa(b[i], '이/가') + ' ' + nounTail + (rest ? ' ' + rest : '');
+    }
+    // "특히 X이/가 <tail>" — 문장형이면 "특히 X. <tail>"
+    function subjTail(lead, i, fb, tail){
+      var s = b[i] || fb || '';
+      if(sentB(i)) return lead + s + '. ' + tail;
+      return lead + josa(s, '이/가') + ' ' + tail;
+    }
     function add(dur, phase, sub, line, tip){
       rawScenes.push({ dur: dur, phase: phase, sub: sub, line: line, tip: tip });
     }
+    function priceSub(){
+      if(p.hasO && p.hasS) return p.rate > 0 ? (p.rate + '% 할인 · ' + p.saleText) : ('지금 ' + p.saleText);
+      if(p.hasS) return '지금 ' + p.saleText;
+      if(p.hasO) return '가격 ' + p.origText;
+      return '가격·혜택은 설명란에';
+    }
+    var saleRo = p.hasS ? josa(p.saleText, '으로/로') : '';
 
     // 1) 시선 끌기 (항상 0~3초)
     add(3, 'hook', hook.sub, hook.line, T <= 15 ? TIP.hookShort : TIP.hook);
 
-    // 공감/문제 문구 — 밝고 당찬 구어체로, 앞 장면과 같은 어미가 겹치지 않게
-    var painSub, painShort, painLong;
     if(style === 'honest'){
-      painSub = '이런 적 있으세요?';
-      painShort = aJ + ' 한 번쯤 공감하실 거예요. ' + (food ? '먹어 봤는데 왠지 아쉬웠죠.' : '쓰던 게 왠지 아쉬웠죠.');
-      painLong = painShort + ' 그래서 ' + nEul + ' 직접 ' + (food ? '먹어 봤는데, 이게 생각보다 꽤 괜찮았어요.' : '써 봤는데, 이게 생각보다 꽤 괜찮았어요.');
-    } else if(style === 'tip'){
-      painSub = '다들 이걸 모르고 지나쳐요';
-      painShort = aJ + ' 이건 꼭 알아 두세요. 의외로 모르고 넘기는 분들이 많더라고요.';
-      painLong = painShort + (food ? ' 알면 한 끼나 간식 고르기가 훨씬 수월해지거든요.' : ' 알면 일상이 한결 편해지거든요.');
-    } else if(style === 'compare'){
-      painSub = '비싼 게 다 좋을까요?';
-      painShort = '비싸다고 다 좋은 줄 알았는데, 막상 ' + (food ? '먹어 보면' : '써 보면') + ' 꼭 그렇지만도 않더라고요.';
-      painLong = painShort + ' 그래서 ' + a + '한테 딱 맞는 걸 직접 골라 봤거든요.';
-    } else {
-      painSub = '왜 지금 봐야 할까요?';
-      painShort = '이 가격 다시 안 오거든요. 왜 지금 챙겨야 하는지 알려 드릴게요.';
-      painLong = '이 가격 다시 안 오거든요. 왜 지금 챙겨야 하는지 알려 드릴게요. 오늘 지나면 다음엔 없어요.';
-    }
-
-    function solve(which, short){
-      var bn = b[which - 1];
-      var hasB = !!bn;
-
-      if(which === 1){
-        if(style === 'honest') return { sub: bn, line: short ? ('직접 ' + (food ? '먹어 보니' : '써 보니') + ' 제일 먼저 눈에 들어온 건 ' + josa(bn, '이에요/예요') + '. 이건 진짜 마음에 들더라고요.') : ('솔직히 제일 좋았던 건 바로 ' + josa(bn, '이에요/예요') + '. 직접 ' + (food ? '먹어 보니' : '써 보니') + ' 진짜 차이가 나요.') };
-        if(style === 'tip') return { sub: bn, line: short ? ('핵심은 ' + josa(bn, '이에요/예요') + '. ' + a + '한테는 이 하나만으로도 충분해요.') : ('핵심부터 말하면 ' + josa(bn, '이에요/예요') + '. ' + a + '한테 왜 좋은지 직접 보여 드릴게요.') };
-        if(style === 'compare') return { sub: bn, line: short ? (nEul + ' 고른 첫 번째 이유는 ' + josa(bn, '이에요/예요') + '.') : (nEul + ' 고른 첫 번째 이유는 바로 ' + josa(bn, '이에요/예요') + '. 다른 제품이랑 견줘도 밀리지 않아요.') };
-        return { sub: bn, line: short ? ('게다가 ' + bn + '. 가격은 오히려 더 낮아요.') : ('게다가 ' + bn + '. 이 가격에 이것까지 챙겨 준다고요?') };
-      }
-
-      if(which === 2){
-        if(hasB){
-          if(style === 'honest') return { sub: bn, line: short ? ('또 하나는 ' + bn + '. ' + (food ? '먹으면서 이게 제일 만족스러웠어요.' : '쓰면서 이게 제일 편했어요.')) : ('두 번째로 좋았던 건 ' + josa(bn, '이에요/예요') + '. ' + (food ? '먹어 보면서 이 부분이 제일 만족스럽더라고요.' : '써 보면서 이 부분이 제일 편하더라고요.')) };
-          if(style === 'tip') return { sub: bn, line: short ? ('또 하나는 ' + bn + '. ' + (hasAud ? '바쁜 ' + a : a) + '한테 특히 좋아요.') : ('또 하나, ' + bn + '. ' + (hasAud ? '바쁜 ' + a : a) + '한테 특히 잘 맞더라고요.') };
-          if(style === 'compare') return { sub: bn, line: short ? ('두 번째 이유는 ' + bn + '. 이건 비싼 제품 부럽지 않아요.') : ('두 번째 이유는 ' + bn + '. 이 부분은 비싼 제품이랑 비교해도 부럽지 않더라고요.') };
-          return { sub: bn, line: short ? ('게다가 ' + bn + '. 이것도 그냥 안 넘어가요.') : ('게다가 ' + bn + '. 이것까지 챙겨 주는데 가격은 더 낮아요.') };
+      /* ---------- 솔직 후기형 ---------- */
+      if(T === 15){
+        add(3, 'pain', '이런 적 있으시죠?',
+          eat + ' 보고 실망한 적 있죠? ' + dTopic + ' 달라요.', TIP.pain);
+        add(5, 'solve', b[0] || (food ? '직접 먹어 본 느낌' : '직접 써 본 느낌'),
+          subjTail('특히 ', 0, food ? '맛' : '쓰임새', '진짜 마음에 들어요.' + (sentB(0) ? '' : (food ? ' 자꾸 손이 가요.' : ' 쓸수록 편해요.'))), TIP.solve1);
+        var hp15;
+        if(p.hasO && p.hasS) hp15 = '정가 ' + p.origText + '에서 ' + p.saleText + ', 아래 링크에서 확인해 보세요!';
+        else if(p.hasS) hp15 = '지금 ' + p.saleText + ', 아래 링크에서 확인해 보세요!';
+        else if(p.hasO) hp15 = p.origText + ', 아래 링크에서 확인해 보세요!';
+        else hp15 = '자세한 건 아래 링크에서 확인해 보세요!';
+        if(hp15.length > 36 && p.hasO && p.hasS) hp15 = '지금 ' + p.saleText + ', 아래 링크에서 확인해 보세요!';
+        if(hp15.length > 36 && !p.hasS && p.hasO) hp15 = p.origText + ', 아래 링크에서 확인!';
+        add(4, 'cta', priceSub(), hp15, TIP.price);
+      } else if(T === 30){
+        add(6, 'pain', '이런 적 있으시죠?',
+          eat + ' 보고 실망한 적 있으시죠. 저도 반신반의했는데 ' + dTopic + ' 달랐어요.', TIP.pain);
+        add(7, 'solve', b[0] || (food ? '직접 먹어 본 느낌' : '직접 써 본 느낌'),
+          subjTail('특히 ', 0, food ? '맛' : '쓰임새', '진짜 마음에 들었어요.' + (food ? ' 먹을 때마다 기분이 좋아져요.' : ' 쓸 때마다 편하다는 게 느껴져요.')), TIP.solve1);
+        var hb30;
+        if(b[1]){
+          hb30 = andDo('그리고 ', 1, '은근히 좋더라고요.', hasAud ? (audTo + ' 특히 잘 맞아요.') : (food ? '요즘은 매일 챙겨 먹게 돼요.' : '요즘은 매일 꺼내 쓰게 돼요.'));
+        } else {
+          hb30 = hasAud ? (audTo + ' 특히 잘 맞아요. ' + (food ? '매일 챙겨 먹기 좋아요.' : '매일 쓰기 좋아요.'))
+                        : (food ? '솔직히 가격 대비 만족도가 꽤 높아요. 먹을수록 하나도 아깝지 않아요.' : '솔직히 가격 대비 만족도가 꽤 높아요. 쓸수록 하나도 아깝지 않아요.');
         }
-        if(style === 'honest') return { sub: food ? '직접 먹어 본 후기' : '직접 써 본 사용감', line: short ? (food ? '실제로 먹어 보니 자꾸 손이 가더라고요.' : '실제로 써 보니 손이 자연스럽게 가더라고요.') : (food ? ('매일 챙겨 먹어 보니 자꾸 생각나더라고요. ' + a + '한테 더 와닿을 거예요.') : ('매일 써 보니 손이 자연스럽게 가더라고요. ' + a + '한테 더 와닿을 거예요.')) };
-        if(style === 'tip') return { sub: food ? '매일 챙겨 먹기 좋은 이유' : '매일 쓰기 좋은 이유', line: short ? (food ? ('매일 챙겨 먹기 좋은 먹거리라 ' + a + '한테 딱 좋아요.') : ('매일 쓰는 물건이라 ' + a + '한테 딱 좋아요.')) : (food ? ('매일 챙겨 먹을 수 있어서 ' + a + '한테 딱 좋아요. 먹을수록 자꾸 생각나거든요.') : ('매일 꺼내 쓰는 물건이라 ' + a + '한테 딱 좋아요. 쓸수록 손이 가더라고요.')) };
-        if(style === 'compare') return { sub: food ? '먹어 보고 느낀 점' : '써 보고 느낀 점', line: short ? (food ? '막상 먹어 보면 자꾸 생각나는 게 제일 큰 장점이에요.' : '막상 써 보면 손이 먼저 가는 게 제일 큰 장점이에요.') : ((food ? '여러 제품을 먹어 봤지만 결국 다시 찾게 되는 건 ' : '여러 제품을 써 봤지만 결국 손이 먼저 가는 건 ') + josa(n, '이었어요/였어요') + '.') };
-        return { sub: food ? '실제 먹어 본 느낌' : '실제 사용감', line: short ? (food ? '이 가격인데 먹어 보면 만족도가 생각보다 높아요.' : '이 가격인데 써 보면 만족도가 생각보다 높아요.') : (food ? '이 가격인데 먹어 보면 만족도가 훨씬 높더라고요. 가격 때문에 망설였다면 한 번 먹어 보세요.' : '이 가격인데 써 보면 만족도가 훨씬 높더라고요. 가격 때문에 망설였다면 한 번 써 보세요.') };
+        add(7, 'solve', b[1] || (hasAud ? (a + '에게 딱') : '만족도'), hb30, TIP.solve2);
+        var hp30;
+        if(p.hasO && p.hasS) hp30 = '정가 ' + p.origText + '인데 지금 ' + p.saleText + ', 솔직히 괜찮죠?';
+        else if(p.hasS) hp30 = '지금 ' + p.saleText + '이에요. 솔직히 이 가격이면 괜찮죠?';
+        else if(p.hasO) hp30 = '가격은 ' + p.origText + '. 솔직히 이 정도면 납득돼요.';
+        else hp30 = '가격은 아래 설명란에 정리해 뒀어요.';
+        add(4, 'cta', priceSub(), hp30, TIP.price);
+        add(3, 'cta', food ? '한 번 먹어 보세요' : '한 번 써 보세요',
+          '한 번 ' + eat + ' 보세요. 아래 링크예요!', TIP.cta);
+      } else { // 45초
+        add(7, 'pain', '이런 적 있으시죠?',
+          eat + ' 보고 실망한 적 있으시죠. 저도 반신반의하면서 시작했는데, ' + dTopic + ' 진짜 달랐어요.', TIP.pain);
+        add(8, 'solve', b[0] || (food ? '직접 먹어 본 느낌' : '직접 써 본 느낌'),
+          subjTail('특히 ', 0, food ? '맛' : '쓰임새', '진짜 마음에 들었어요. ' + (food ? '먹을 때마다 이걸 왜 이제 샀지 싶더라고요.' : '쓸 때마다 이걸 왜 이제 샀지 싶어요.')), TIP.solve1);
+        var hb45;
+        if(b[1]){
+          hb45 = andDo('그리고 ', 1, '은근히 좋더라고요.', food ? '매일 챙겨 먹게 되고, 먹고 나면 기분도 좋아요.' : '요즘은 매일 꺼내 쓰게 돼요. 하나도 안 불편해요.');
+        } else {
+          hb45 = '솔직히 가격 대비 만족도가 꽤 높아요. ' + (food ? '먹을수록 하나도 아깝지 않고요. 자주 찾게 돼요.' : '쓸수록 하나도 아깝지 않고요. 자주 손이 가요.');
+        }
+        add(8, 'solve', b[1] || '만족도', hb45, TIP.solve2);
+        var hc45;
+        if(b[2]){
+          hc45 = plusB(2, food ? '먹고 나면 더 만족스러워요.' : '써 보고 나면 더 만족스러워요.', '작은 것 같아도 차이가 커요.');
+        } else if(hasAud){
+          hc45 = audTo + ' 특히 잘 맞아요. ' + (food ? '매일 챙겨 먹기 좋은 것도 큰 장점이에요.' : '매일 꺼내 쓰기 좋은 것도 큰 장점이에요.');
+        } else {
+          hc45 = food ? '매일 챙겨 먹기 좋아요. 하나 있으면 은근히 자주 찾게 돼요.' : '매일 꺼내 쓰기 좋아요. 하나 있으면 은근히 자주 쓰게 돼요.';
+        }
+        add(8, 'solve', b[2] || (hasAud ? (a + '에게 추천') : '매일 쓰기 좋아요'), hc45, TIP.solve3);
+        var hp45;
+        if(p.hasO && p.hasS) hp45 = '솔직히 가격도 좋아요. 정가 ' + p.origText + '인데 지금 ' + p.saleText + '이에요.';
+        else if(p.hasS) hp45 = '솔직히 가격도 좋아요. 지금 ' + p.saleText + '에 만나볼 수 있어요.';
+        else if(p.hasO) hp45 = '가격은 ' + p.origText + '. 솔직히 이 정도면 충분히 납득돼요.';
+        else hp45 = '가격과 혜택은 아래 설명란에 정리해 뒀어요.';
+        add(5, 'cta', priceSub(), hp45, TIP.price);
+        add(6, 'cta', food ? '고민되면 한 번 먹어 보세요' : '고민되면 한 번 써 보세요',
+          '고민되면 한 번 ' + eat + ' 보세요. 저는 만족했어요. 아래 링크에서 확인하세요!', TIP.cta);
       }
-
-      // which === 3
-      if(hasB){
-        if(style === 'honest') return { sub: bn, line: ('마지막으로 ' + bn + '. 이것까지 챙겨 주니까 정말 든든해요.') };
-        if(style === 'tip') return { sub: bn, line: short ? ('세 번째는 ' + bn + '. ' + (food ? '알면 알수록 챙길 이유가 많아요.' : '알면 알수록 쓸모가 많아요.')) : ('그리고 ' + bn + '. 하나씩 알아 갈수록 ' + (food ? '챙길 이유가 많은 먹거리예요.' : '쓸모가 많은 물건이에요.')) };
-        if(style === 'compare') return { sub: bn, line: short ? ('마지막 이유는 ' + bn + '. 이건 ' + (food ? '먹어 본' : '써 본') + ' 사람만 알아요.') : ('마지막 이유는 ' + bn + '. 이건 직접 ' + (food ? '먹어 본' : '써 본') + ' 사람만 아는 차이예요.') };
-        return { sub: bn, line: short ? ('게다가 ' + bn + '. 이 가격이 더 이상해 보일 정도예요.') : ('게다가 ' + bn + '. 이 정도면 이 가격이 오히려 궁금할 정도예요.') };
+    } else if(style === 'tip'){
+      /* ---------- 생활 꿀팁형 ---------- */
+      if(T === 15){
+        add(3, 'pain', '고르기 어렵죠?',
+          '고르기 어렵죠? 기준 하나만 알려 드릴게요.', TIP.pain);
+        add(5, 'solve', b[0] || '고르는 기준',
+          (sentB(0) || (b[0] && b[0].length >= 18)) ? ('딱 하나만 보자면 ' + copB(0, '고르는 기준') + '.') : ('딱 하나만 보자면 ' + copB(0, '고르는 기준') + '. 이것만 봐도 반은 고르신 거예요.'), TIP.solve1);
+        var tp15;
+        if(p.hasO && p.hasS) tp15 = '정가 ' + p.origText + '에서 ' + p.saleText + ', 아래 링크에서 확인하세요!';
+        else if(p.hasS) tp15 = '지금 ' + p.saleText + ', 아래 링크에서 확인하세요!';
+        else if(p.hasO) tp15 = p.origText + ', 아래 링크에서 확인하세요!';
+        else tp15 = '아래 링크에서 자세히 확인하세요!';
+        if(tp15.length > 36 && p.hasO && p.hasS) tp15 = '정가 ' + p.origText + ', 지금 ' + p.saleText + '! 아래 링크예요.';
+        if(tp15.length > 36 && !p.hasS && p.hasO) tp15 = p.origText + ', 아래 링크예요.';
+        add(4, 'cta', priceSub(), tp15, TIP.price);
+      } else if(T === 30){
+        add(6, 'pain', '이것만 알면 돼요',
+          '비슷한 거 많아서 뭘 골라야 할지 모르겠죠. 기준 하나만 알려 드릴게요.', TIP.pain);
+        add(7, 'solve', b[0] || '고르는 기준',
+          '딱 하나만 보자면 ' + copB(0, '고르는 기준') + '. ' + (food ? '맛없는 거 골라서 아끼려면 이거 꼭 보세요.' : '싼 거 골랐다가 후회하기 싫으면 이거 꼭 보세요.'), TIP.solve1);
+        var tb30;
+        if(b[1]){
+          tb30 = andDo('그리고 ', 1, '확인하세요.', hasAud ? (audTo + ' 특히 좋아요. 하나씩 챙기면 실패 안 해요.') : (food ? '은근히 맛을 좌우하거든요. 하나씩 챙기면 실패 안 해요.' : '은근히 만족도 차이가 나요. 하나씩 챙기면 실패 안 해요.'));
+        } else {
+          tb30 = food ? '먹는 양이랑 보관 방법도 확인하세요. 은근히 차이 나요. 하나씩 챙기면 실패 안 해요.'
+                       : '크기랑 무게도 확인하세요. 은근히 차이 나요. 하나씩 챙기면 실패 안 해요.';
+        }
+        add(7, 'solve', b[1] || '한 번 더 확인', tb30, TIP.solve2);
+        var tp30;
+        if(p.hasO && p.hasS) tp30 = '가격은 ' + p.origText + '에서 ' + saleRo + ' 내려왔어요.';
+        else if(p.hasS) tp30 = '지금 ' + p.saleText + '이에요. 가성비로 챙겨 볼 만해요.';
+        else if(p.hasO) tp30 = '가격은 ' + p.origText + '. 한 번 ' + eat + ' 볼 만해요.';
+        else tp30 = '가격과 혜택은 아래 설명란에 정리해 뒀어요.';
+        add(4, 'cta', priceSub(), tp30, TIP.price);
+        add(3, 'cta', '설명란에 정리해 뒀어요', '자세한 건 아래 링크에서 확인하세요!', TIP.cta);
+      } else { // 45초
+        add(7, 'pain', '이것만 알면 돼요',
+          '비슷한 거 많아서 뭘 골라야 할지 모르겠죠. 많이들 모르고 지나치는데, 기준 하나만 알려 드릴게요.', TIP.pain);
+        add(8, 'solve', b[0] || '고르는 기준',
+          '딱 하나만 보자면 ' + copB(0, '고르는 기준') + '. ' + (food ? '맛없는 거 골라서 아끼려면 이거 꼭 보세요. 진짜 중요해요.' : '싼 거 골랐다가 후회하기 싫으면 이거 꼭 보세요. 진짜 중요해요.'), TIP.solve1);
+        var tb45;
+        if(b[1]){
+          tb45 = andDo('그리고 ', 1, '확인하세요.', food ? '은근히 맛을 좌우하거든요. 하나씩 챙기면 실패 안 해요.' : '은근히 만족도 차이가 나요. 하나씩 챙기면 실패 안 해요.');
+        } else {
+          tb45 = food ? '먹는 양이랑 보관 방법도 확인하세요. 은근히 차이 나요. 하나씩 챙기면 실패 안 해요.'
+                       : '크기랑 무게도 확인하세요. 은근히 차이 나요. 하나씩 챙기면 실패 안 해요.';
+        }
+        add(8, 'solve', b[1] || '한 번 더 확인', tb45, TIP.solve2);
+        var tc45;
+        if(b[2]){
+          var tipTail = (food ? '알고 먹으면 더 만족스러워요. ' : '알고 고르면 더 만족스러워요. ') + (hasAud ? (audTo + ' 특히 잘 맞아요.') : (food ? '먹고 나면 차이가 느껴져요.' : '써 보고 나면 차이가 느껴져요.'));
+          tc45 = sentB(2) ? ('그리고 ' + b[2] + '. ' + tipTail) : ('그리고 ' + b[2] + '도 포인트예요. ' + tipTail);
+        } else if(hasAud){
+          tc45 = audTo + ' 특히 잘 맞아요. ' + (food ? '먹는 양이랑 보관 방법도 꼭 확인하세요.' : '크기랑 무게도 꼭 확인하세요.');
+        } else {
+          tc45 = food ? '먹는 양이랑 보관 방법도 꼭 확인하세요. 알고 사면 실패 안 해요.' : '크기랑 무게도 꼭 확인하세요. 알고 사면 실패 안 해요.';
+        }
+        add(8, 'solve', b[2] || (hasAud ? (a + '에게 추천') : '마지막 확인'), tc45, TIP.solve3);
+        var tp45;
+        if(p.hasO && p.hasS) tp45 = '가격은 ' + p.origText + '에서 ' + saleRo + ' 내려왔어요. 가성비로 챙겨 볼 만해요!';
+        else if(p.hasS) tp45 = '지금 ' + p.saleText + '에 만나볼 수 있어요. 가성비로 챙겨 볼 만해요!';
+        else if(p.hasO) tp45 = '가격은 ' + p.origText + '. 한 번 ' + eat + ' 볼 만한 구성이에요!';
+        else tp45 = '가격과 혜택은 아래 설명란에 정리해 뒀어요. 궁금하면 확인해 보세요!';
+        add(5, 'cta', priceSub(), tp45, TIP.price);
+        var tcEnd = hasAud ? (audTo + ' 특히 좋아요. 저장해 두고 아래 링크에서 확인해 보세요!')
+                           : '저장해 두고 하나쯤 챙겨 보세요. 자세한 건 아래 링크에서 확인하세요!';
+        add(6, 'cta', '저장해 두고 챙겨 보세요', tcEnd, TIP.cta);
       }
-      if(style === 'honest') return { sub: a + '에게 특히 추천', line: short ? (a + '한테 특히 추천해요. 선물로 챙겨 줘도 좋아요.') : (a + '한테 특히 추천하고 싶어요. 제가 직접 ' + (food ? '먹어 보고' : '써 보고') + ' 확신이 들었거든요.') };
-      if(style === 'tip') return { sub: '이런 분께 추천해요', line: short ? (a + '한테 특히 추천해요. 하나만 있어도 ' + (food ? '매일 찾게 돼요.' : '매일 쓰게 돼요.')) : (a + '한테 특히 추천해요. 저장해 두고 필요할 때 하나쯤 챙겨 보세요.') };
-      if(style === 'compare') return { sub: a + '에게 딱 맞는 선택', line: short ? ('정리하면 ' + a + '한테 딱 맞는 선택이에요.') : ('정리하면 ' + a + '한테 ' + nIga + ' 딱 맞는 선택이에요. 무리해서 비싼 걸 고를 필요 없어요.') };
-      return { sub: '이 가격 마지막 안내', line: short ? '오늘 지나면 이 가격은 없어요. 고민될수록 먼저 챙기세요.' : '오늘 지나면 이 가격은 다시 없어요. 재고 떨어지면 끝이니까 고민될수록 먼저 챙기세요.' };
-    }
-
-    function priceScene(){
-      var o = p.origText, s = p.saleText, r = p.rate;
-      var sRo = josa(s, '으로/로');
-      if(p.hasO && p.hasS){
-        if(style === 'honest') return { sub: r > 0 ? r + '% 할인 중' : '지금 할인가', line: '솔직히 가격 보고 더 놀랐어요. 정가 ' + o + '인데 지금 ' + josa(s, '이에요/예요') + '.' };
-        if(style === 'tip') return { sub: r > 0 ? r + '% 할인 중' : '할인 중', line: '가격은 정가 ' + o + '에서 ' + sRo + ' 내려왔어요. 가성비로 챙겨 볼 만해요!' };
-        if(style === 'compare') return { sub: r > 0 ? ('지금 ' + s + ' (' + r + '% 할인)') : ('지금 ' + s), line: '가격도 정가 ' + o + '에서 ' + sRo + ' 내려왔어요. 이 가격이면 충분히 비교해 볼 만하죠.' };
-        return { sub: s + ' · 오늘까지', line: '정가 ' + o + '인데 지금 ' + s + ', 오늘까지예요!' };
+    } else if(style === 'compare'){
+      /* ---------- 비교 추천형 ---------- */
+      if(T === 15){
+        add(3, 'pain', '비싼 게 다 좋을까요?',
+          '비싼 게 다 좋은 건 아니잖아요. 막상 보면요.', TIP.pain);
+        add(5, 'solve', b[0] || '비교해 본 결과',
+          subjTail('', 0, '가성비', '비싼 제품이랑 견줘도 안 밀려요.'), TIP.solve1);
+        var cp15;
+        if(p.hasO && p.hasS) cp15 = '정가 ' + p.origText + '에서 ' + p.saleText + ', 아래에서 비교해 보세요!';
+        else if(p.hasS) cp15 = '지금 ' + p.saleText + ', 아래에서 비교해 보세요!';
+        else if(p.hasO) cp15 = p.origText + ', 아래에서 비교해 보세요!';
+        else cp15 = '아래에서 직접 비교해 보세요!';
+        if(cp15.length > 36 && p.hasO && p.hasS) cp15 = '정가 ' + p.origText + ', 지금 ' + p.saleText + '! 아래에서 비교해 보세요.';
+        if(cp15.length > 36 && !p.hasS && p.hasO) cp15 = p.origText + ', 아래에서 비교해 보세요.';
+        add(4, 'cta', priceSub(), cp15, TIP.price);
+      } else if(T === 30){
+        add(6, 'pain', '비싼 게 다 좋을까요?',
+          '비싸다고 다 좋은 줄 알았는데, 막상 ' + eat + ' 보면 꼭 그렇지만도 않더라고요.', TIP.pain);
+        add(7, 'solve', b[0] || '비교해 본 결과',
+          subjTail('', 0, '가성비', '비싼 제품이랑 견줘도 하나도 안 밀리더라고요. 오히려 이쪽이 낫죠.'), TIP.solve1);
+        var cb30;
+        if(b[1]){
+          cb30 = andDo('그리고 ', 1, '부럽지 않아요.', hasAud ? (audTo + ' 더 추천하고 싶어요.') : ('솔직히 ' + (food ? '맛은' : '쓰임새는') + ' 비싼 것보다 낫다고 생각해요.'));
+        } else {
+          cb30 = food ? '맛도 가격도 가성비 괜찮아요. 비싼 거랑 비교해도 아쉽지 않아요.' : '가격도 쓰임새도 가성비 괜찮아요. 비싼 거랑 비교해도 아쉽지 않아요.';
+        }
+        add(7, 'solve', b[1] || '가성비 비교', cb30, TIP.solve2);
+        var cp30;
+        if(p.hasO && p.hasS) cp30 = '정가 ' + p.origText + '에서 ' + p.saleText + '! 비교해 볼 만하죠.';
+        else if(p.hasS) cp30 = '지금 ' + p.saleText + '. 이 가격이면 비교해 볼 만하죠.';
+        else if(p.hasO) cp30 = '가격은 ' + p.origText + '. 같은 가격대랑 비교해 보세요.';
+        else cp30 = '가격과 혜택은 아래 설명란에서 비교해 보세요.';
+        add(4, 'cta', priceSub(), cp30, TIP.price);
+        add(3, 'cta', '직접 비교해 보세요', '이게 답이에요. 아래에서 비교해 보세요!', TIP.cta);
+      } else { // 45초
+        add(7, 'pain', '비싼 게 다 좋을까요?',
+          '비싸다고 다 좋은 줄 알았는데, 막상 ' + eat + ' 보면 꼭 그렇지만도 않더라고요. 그래서 직접 골라 봤어요.', TIP.pain);
+        add(8, 'solve', b[0] || '비교해 본 결과',
+          subjTail('', 0, '가성비', '비싼 제품이랑 견줘도 하나도 안 밀리더라고요. ' + (food ? '매일 먹는 거라면 더 따져 봐야 하잖아요.' : '매일 쓰는 거라면 더 따져 봐야 하잖아요.')), TIP.solve1);
+        var cb45;
+        if(b[1]){
+          cb45 = andDo('그리고 ', 1, '부럽지 않아요.', food ? '맛은 비싼 것보다 낫다고 생각해요. 먹고 나면 알게 돼요.' : '쓰임새는 비싼 것보다 낫다고 생각해요. 써 보고 나면 알게 돼요.');
+        } else {
+          cb45 = '가격도 쓰임새도 가성비 괜찮아요. 비싼 거랑 비교해도 아쉽지 않아요. ' + (food ? '먹고 나면 알게 돼요.' : '써 보고 나면 알게 돼요.');
+        }
+        add(8, 'solve', b[1] || '가성비 비교', cb45, TIP.solve2);
+        var cc45;
+        if(b[2]){
+          cc45 = andDo('그리고 ', 2, '빼놓을 수 없죠.', hasAud ? (audTo + ' 더 추천하고 싶어요.') : (food ? '먹어 보고 나면 왜 이 가격인지 알게 돼요.' : '써 보고 나면 왜 이 가격인지 알게 돼요.'));
+        } else if(hasAud){
+          cc45 = audTo + ' 더 추천하고 싶어요. 하나하나 따져 봐도 아쉬운 데가 없어요.';
+        } else {
+          cc45 = '하나하나 따져 봐도 아쉬운 데가 없어요. 비싼 거랑 비교해도 괜찮아요.';
+        }
+        add(8, 'solve', b[2] || (hasAud ? (a + '에게 더 추천') : '하나하나 따져 보면'), cc45, TIP.solve3);
+        var cp45;
+        if(p.hasO && p.hasS) cp45 = '정가 ' + p.origText + '에서 ' + saleRo + ' 내려왔어요. 비교해 볼 만하죠.';
+        else if(p.hasS) cp45 = '지금 ' + p.saleText + '. 이 가격이면 충분히 비교해 볼 만하죠.';
+        else if(p.hasO) cp45 = '가격은 ' + p.origText + '. 같은 가격대 다른 제품이랑 비교해 보세요.';
+        else cp45 = '가격과 혜택은 아래 설명란에서 꼼꼼히 비교해 보세요.';
+        add(5, 'cta', priceSub(), cp45, TIP.price);
+        var ccEnd = hasAud ? (audTo + '는 ' + dSubj + ' 더 맞아요. 아래에서 직접 비교해 보세요!')
+                           : ('제 기준엔 ' + dSubj + ' 답이에요. 아래에서 직접 비교해 보세요!');
+        add(6, 'cta', '직접 비교해 보세요', ccEnd, TIP.cta);
       }
-      if(p.hasS){
-        if(style === 'honest') return { sub: '지금 ' + s, line: '솔직히 가격도 큰 이유예요. 지금 ' + s + '에 만나볼 수 있거든요.' };
-        if(style === 'tip') return { sub: '지금 ' + s, line: '지금 ' + s + '에 만나볼 수 있어요. 가성비로 챙겨 볼 만해요!' };
-        if(style === 'compare') return { sub: '지금 ' + s, line: '가격은 지금 ' + josa(s, '이에요/예요') + '. 이 가격이면 충분히 비교해 볼 만하죠.' };
-        return { sub: s + ' · 오늘까지', line: '지금 ' + s + '에 만나볼 수 있어요. 이 가격 오늘까지예요!' };
+    } else {
+      /* ---------- 마감 특가형 ---------- */
+      if(T === 15){
+        add(3, 'pain', '왜 지금이어야 할까요?',
+          '이 가격 다시 안 와요. 지금 아니면 늦어요.', TIP.pain);
+        add(5, 'solve', b[0] || '이 가격의 이유',
+          plusB(0, '이 가격에 이 정도면 대박이죠.', ''), TIP.solve1);
+        var fp15;
+        if(p.hasO && p.hasS) fp15 = '정가 ' + p.origText + ', 지금 ' + p.saleText + '. 아래 링크예요!';
+        else if(p.hasS) fp15 = '지금 ' + p.saleText + ', 오늘까지예요. 아래 링크예요!';
+        else if(p.hasO) fp15 = p.origText + ', 아래 링크에서 확인하세요!';
+        else fp15 = '아래 링크에서 지금 확인하세요!';
+        if(fp15.length > 36 && p.hasO && p.hasS) fp15 = '지금 ' + p.saleText + ', 아래 링크예요!';
+        add(4, 'cta', priceSub(), fp15, TIP.price);
+      } else if(T === 30){
+        add(6, 'pain', '왜 지금이어야 할까요?',
+          '이 가격 다시 안 오거든요. 오늘 지나면 다음엔 없어요. 지금 챙겨야 해요.', TIP.pain);
+        add(7, 'solve', b[0] || '이 가격의 이유',
+          plusB(0, '이 가격에 이 정도면 대박이죠.', '하나도 안 아까워요.'), TIP.solve1);
+        var fb30;
+        if(b[1]){
+          fb30 = andDo('그리고 ', 1, '그냥 안 넘어가요.', hasAud ? (audTo + '도 이 가격엔 못 참죠.') : '이 가격에 이만큼이면 충분해요.');
+        } else {
+          fb30 = food ? '먹어 보면 만족도가 꽤 높아요. 이 가격이면 그냥 지나치기 아까워요.' : '써 보면 만족도가 꽤 높아요. 이 가격이면 그냥 지나치기 아까워요.';
+        }
+        add(7, 'solve', b[1] || '구성도 괜찮아요', fb30, TIP.solve2);
+        var fp30;
+        if(p.hasO && p.hasS) fp30 = '정가 ' + p.origText + ', 지금 ' + p.saleText + '. 오늘까지예요!';
+        else if(p.hasS) fp30 = '지금 ' + p.saleText + '. 이 가격 오늘까지예요!';
+        else if(p.hasO) fp30 = '가격은 ' + p.origText + '. 할인 혜택은 아래 설명란에서 확인하세요!';
+        else fp30 = '가격과 혜택이 궁금하면 아래 설명란을 보세요!';
+        add(4, 'cta', priceSub(), fp30, TIP.price);
+        add(3, 'cta', '지금 바로 확인하세요', '오늘 지나면 끝이에요. 지금 확인하세요!', TIP.cta);
+      } else { // 45초
+        add(7, 'pain', '왜 지금이어야 할까요?',
+          '이 가격 다시 안 오거든요. 오늘 지나면 다음엔 없어요. 고민하다 놓치면 진짜 아까워요.', TIP.pain);
+        add(8, 'solve', b[0] || '이 가격의 이유',
+          plusB(0, '이 가격에 이 정도면 대박이죠.', '하나도 안 아까워요. 살 수 있을 때 챙기세요.'), TIP.solve1);
+        var fb45;
+        if(b[1]){
+          fb45 = andDo('그리고 ', 1, '그냥 안 넘어가요.', '이 가격에 이만큼이면 충분해요. 가격 때문에 망설일 필요 없어요.');
+        } else {
+          fb45 = food ? '먹어 보면 만족도가 꽤 높아요. 가격 때문에 망설일 필요 없어요.' : '써 보면 만족도가 꽤 높아요. 가격 때문에 망설일 필요 없어요.';
+        }
+        add(8, 'solve', b[1] || '구성도 괜찮아요', fb45, TIP.solve2);
+        var fc45;
+        if(b[2]){
+          var fTail = '이 가격이면 오늘 안에 결정하세요. ' + (hasAud ? (audTo + '도 이 가격엔 못 참죠.') : '내일은 이 가격 없어요.');
+          fc45 = sentB(2) ? ('거기에 ' + b[2] + '. ' + fTail) : ('거기에 ' + b[2] + '도 빠지지 않아요. ' + fTail);
+        } else if(hasAud){
+          fc45 = audTo + '도 이 가격엔 못 참죠. 오늘 안에 결정하세요. 내일은 이 가격 없어요.';
+        } else {
+          fc45 = '가격도 가격인데 구성도 괜찮아요. 오늘 안에 결정하세요. 내일은 이 가격 없어요.';
+        }
+        add(8, 'solve', b[2] || (hasAud ? (a + '도 못 참아요') : '오늘 안에 결정'), fc45, TIP.solve3);
+        var fp45;
+        if(p.hasO && p.hasS) fp45 = '정가 ' + p.origText + '인데 지금 ' + p.saleText + ', 오늘까지예요! 이 가격 놓치면 아까워요.';
+        else if(p.hasS) fp45 = '지금 ' + p.saleText + ', 오늘까지예요! 이 가격 놓치면 아까워요.';
+        else if(p.hasO) fp45 = '가격은 ' + p.origText + '. 할인 혜택은 아래 설명란에서 확인하세요!';
+        else fp45 = '가격과 혜택이 궁금하면 아래 설명란을 확인해 보세요!';
+        add(5, 'cta', priceSub(), fp45, TIP.price);
+        var fcEnd = hasAud ? (audTo + '도 이 가격은 흔치 않아요. 오늘 안에 아래 링크에서 확인하세요!')
+                           : '오늘 안에 확인 안 하면 진짜 후회해요. 지금 바로 아래 링크에서 확인하세요!';
+        add(6, 'cta', '오늘 놓치면 끝이에요', fcEnd, TIP.cta);
       }
-      if(p.hasO){
-        if(style === 'honest') return { sub: '가격 ' + o, line: '가격은 ' + o + '. ' + (food ? '먹어 보고 충분히 납득할 만했어요.' : '써 보고 충분히 납득할 만했어요.') };
-        if(style === 'tip') return { sub: '가격 ' + o, line: '가격은 ' + o + '. ' + (food ? '한 번 먹어 볼 만한 구성이에요.' : '한 번 써 볼 만한 구성이에요.') };
-        if(style === 'compare') return { sub: '가격 ' + o, line: '가격은 ' + josa(o, '이에요/예요') + '. 같은 가격대 다른 제품이랑 비교해 보세요.' };
-        return { sub: '가격 ' + o, line: '가격은 ' + o + '. 할인 혜택은 아래 설명란에서 확인하세요!' };
-      }
-      if(style === 'honest') return { sub: '가격·혜택은 설명란에', line: '가격과 혜택은 아래 설명란에 정리해 뒀어요.' };
-      if(style === 'tip') return { sub: '가격·혜택은 설명란에', line: '가격과 혜택은 아래 설명란에서 확인하실 수 있어요.' };
-      if(style === 'compare') return { sub: '가격·혜택은 설명란에', line: '가격과 혜택은 아래 설명란에서 비교해 보실 수 있어요.' };
-      return { sub: '가격·혜택은 설명란에', line: '가격과 혜택이 궁금하다면 아래 설명란을 확인해 주세요!' };
-    }
-
-    function ctaScene(long){
-      if(long){
-        if(style === 'honest') return { sub: food ? '한 번 먹어 보세요' : '한 번 써 보세요', line: aJ + ' 고민되면 한 번 ' + (food ? '먹어 보세요.' : '써 보세요.') + ' 저는 만족했어요! 아래에서 확인해 보세요.' };
-        if(style === 'tip') return { sub: '저장해 두고 챙겨 보세요', line: aJ + ' 저장해 두고 하나쯤 챙겨 보세요. 자세한 정보는 아래 설명란에 정리해 뒀어요!' };
-        if(style === 'compare') return { sub: '답은 정해져 있어요', line: '정리하면 ' + a + '한테는 ' + nIga + ' 답이에요. 아래에서 직접 비교해 보세요!' };
-        return { sub: '오늘 놓치면 끝이에요', line: '오늘 지나면 이 가격 없어요. 재고 떨어지면 끝나니까 지금 바로 아래에서 확인하세요!' };
-      }
-      if(style === 'honest') return { sub: food ? '고민되면 한 번 먹어 보세요' : '고민되면 한 번 써 보세요', line: '고민되면 한 번 ' + (food ? '먹어 보세요.' : '써 보세요.') + ' 후회 없을 거예요. 아래에서 확인해 보세요!' };
-      if(style === 'tip') return { sub: '설명란에 정리해 뒀어요', line: '자세한 정보는 아래 설명란에 정리해 뒀어요. 지금 확인해 보세요!' };
-      if(style === 'compare') return { sub: '직접 비교해 보세요', line: '제 기준엔 ' + nIga + ' 답이에요. 아래에서 직접 비교해 보세요!' };
-      return { sub: '지금 바로 확인하세요', line: '재고 없어지면 끝나요. 아래에서 지금 바로 확인하세요!' };
-    }
-
-    function final15(){
-      var o = p.origText, s = p.saleText, r = p.rate;
-      if(style === 'honest'){
-        var sub = p.hasS ? '지금 ' + s : (p.hasO ? o : '아래 설명란 확인');
-        var line;
-        if(p.hasO && p.hasS) line = '솔직히 가격도 좋아요. ' + s + ', 아래에서 확인해 보세요!';
-        else if(p.hasS) line = '지금 ' + josa(s, '이에요/예요') + '. 아래에서 확인해 보세요!';
-        else if(p.hasO) line = o + ', 아래에서 확인해 보세요!';
-        else line = '자세한 건 아래 설명란에서 확인하세요!';
-        return { sub: sub, line: line };
-      }
-      if(style === 'tip'){
-        var sub2 = (p.hasO && p.hasS && r > 0) ? r + '% 할인' : (p.hasS ? '지금 ' + s : (p.hasO ? o : '아래 설명란 확인'));
-        var line2;
-        if(p.hasO && p.hasS) line2 = '정가 ' + o + '에서 ' + s + '. 아래 설명란에 정리해 뒀어요!';
-        else if(p.hasS) line2 = '지금 ' + s + '. 아래 설명란에 정리해 뒀어요!';
-        else if(p.hasO) line2 = o + '. 아래 설명란에 정보를 정리해 뒀어요!';
-        else line2 = '자세한 건 아래 설명란에 정리해 뒀어요!';
-        return { sub: sub2, line: line2 };
-      }
-      if(style === 'compare'){
-        var sub3 = (p.hasO && p.hasS) ? ('지금 ' + s + ' (' + r + '% 할인)') : (p.hasS ? '지금 ' + s : (p.hasO ? o : '아래에서 비교해 보세요'));
-        var line3;
-        if(p.hasO && p.hasS) line3 = '정가 ' + o + '에서 ' + s + '. 아래에서 비교해 보세요!';
-        else if(p.hasS) line3 = '지금 ' + josa(s, '이에요/예요') + '. 아래에서 비교해 보세요!';
-        else if(p.hasO) line3 = josa(o, '이에요/예요') + '. 아래에서 비교해 보세요!';
-        else line3 = '아래에서 직접 비교해 보세요!';
-        return { sub: sub3, line: line3 };
-      }
-      // flash
-      var sub4 = p.hasS ? '오늘까지 ' + s : '오늘 안에 확인하세요';
-      var line4;
-      if(p.hasO && p.hasS) line4 = '정가 ' + o + '에서 ' + s + ', 오늘까지예요! 지금 확인하세요!';
-      else if(p.hasS) line4 = s + ', 오늘까지예요! 지금 확인하세요!';
-      else if(p.hasO) line4 = o + ', 지금 확인하세요! 오늘 안에 놓치면 아쉬워요!';
-      else line4 = '재고 없어지면 끝나요. 지금 바로 확인하세요!';
-      return { sub: sub4, line: line4 };
-    }
-
-    if(T === 15){
-      add(3, 'pain', painSub, painShort, TIP.pain);
-      var s1a = solve(1, true);
-      add(5, 'solve', s1a.sub, s1a.line, TIP.solve1);
-      var f15 = final15();
-      add(4, 'cta', f15.sub, f15.line, TIP.cta);
-    } else if(T === 30){
-      add(6, 'pain', painSub, painLong, TIP.pain);
-      var s1b = solve(1, false);
-      add(7, 'solve', s1b.sub, s1b.line, TIP.solve1);
-      var s2b = solve(2, false);
-      add(7, 'solve', s2b.sub, s2b.line, TIP.solve2);
-      var pr30 = priceScene();
-      add(4, 'cta', pr30.sub, pr30.line, TIP.price);
-      var ct30 = ctaScene(false);
-      add(3, 'cta', ct30.sub, ct30.line, TIP.cta);
-    } else { // 45초
-      add(7, 'pain', painSub, painLong, TIP.pain);
-      var s1c = solve(1, false);
-      add(8, 'solve', s1c.sub, s1c.line, TIP.solve1);
-      var s2c = solve(2, false);
-      add(8, 'solve', s2c.sub, s2c.line, TIP.solve2);
-      var s3c = solve(3, false);
-      add(8, 'solve', s3c.sub, s3c.line, TIP.solve3);
-      var pr45 = priceScene();
-      add(5, 'cta', pr45.sub, pr45.line, TIP.price);
-      var ct45 = ctaScene(true);
-      add(6, 'cta', ct45.sub, ct45.line, TIP.cta);
     }
 
     var t = 0;
@@ -2394,7 +2575,7 @@
     var cnt = document.createElement('span');
     cnt.className = 'char-count';
     cnt.id = 'cnt-' + kind + '-' + i;
-    cnt.textContent = (value || '').length + '자';
+    cnt.textContent = (value || '').length + '자' + (kind === 'line' ? lineFitNote(i, value || '') : '');
     lab.appendChild(cnt);
     wrap.appendChild(lab);
     var ta = document.createElement('textarea');
@@ -2451,6 +2632,17 @@
     for(var j = 0; j < tas.length; j++) autoGrow(tas[j]);
   }
 
+  // 대사 길이가 장면 시간에 맞는지 한눈에 보여 준다
+  function lineFitNote(i, text){
+    var sc = state.scenes && state.scenes[i];
+    if(!sc || !text) return '';
+    var dur = Math.max(0.5, sc.end - sc.start);
+    var sec = estimateSpeechSec(text);
+    if(sec <= dur + 0.05) return ' · ' + dur + '초 안에 다 읽혀요';
+    if(sec <= dur * 1.22 + 0.05) return ' · ' + dur + '초에 맞춰 살짝 빠르게';
+    return ' · ' + dur + '초보다 길어 이어서 읽혀요';
+  }
+
   function autoGrow(ta){
     if(!ta) return;
     ta.style.height = 'auto';
@@ -2467,7 +2659,7 @@
     if(!state.scenes[i]) return;
     state.scenes[i][kind] = ta.value;
     var cnt = el('cnt-' + kind + '-' + i);
-    if(cnt) cnt.textContent = ta.value.length + '자';
+    if(cnt) cnt.textContent = ta.value.length + '자' + (kind === 'line' ? lineFitNote(i, ta.value) : '');
     autoGrow(ta);
     refreshStudioPreviewSoon();
     if(i === 0){
@@ -5757,54 +5949,126 @@
   }
 
   /* ----- 재생과 함께 읽어 주는 장면 음성 (speechSynthesis) ----- */
+  // 연속 재생 중에는 장면이 바뀌어도 지금 읽는 문장을 cancel로 끊지 않는다.
+  // 지금 문장이 끝난(onend) 직후에 다음 장면 문장을 이어서 읽는다.
+  // cancel은 사용자가 멈추기·처음부터·장면 이동·탐색바 이동을 했을 때만 부른다.
   var speechBusy = false;
   var lastSpeechInfo = { text: '', scene: -1, mode: '' };
   var previewVoice = { on: true, idx: -1, mode: '' };
   var videoVoice = { on: true, idx: -1, inFile: false };
+  var speechQ = { token: 0, queue: [], gapTimer: 0, current: null };
+  var videoPauseTimer = 0;
 
   function speechSupported(){
     return ('speechSynthesis' in window) && typeof SpeechSynthesisUtterance !== 'undefined';
   }
+  // 대략의 읽기 시간(초): 한국어 또박또박 기준 한 글자 0.15초, 쉼표 0.12초, 마침표·물음표·느낌표 0.28초
+  // (금액·퍼센트는 실제로 읽는 한국어 숫자로 바꾼 뒤 센다)
+  function estimateSpeechSec(text){
+    var s = toSpeechText(text);
+    if(!s) return 0;
+    var sec = 0;
+    for(var i = 0; i < s.length; i++){
+      var ch = s.charAt(i);
+      if(/\s/.test(ch)) continue;
+      if(ch === ',' || ch === '·') sec += 0.12;
+      else if(ch === '.' || ch === '!' || ch === '?') sec += 0.28;
+      else sec += 0.15;
+    }
+    return sec;
+  }
+  // 사용자가 고른 말하기 속도(차분히/자연스럽게/경쾌하게)
+  function speechPresetFactor(){
+    var preset = SPEED_PRESETS[ttsSpeed] || SPEED_PRESETS.natural;
+    return preset.rate / 1.02;
+  }
+  // 사용자가 멈추기·처음부터·장면 이동·탐색바 이동을 했을 때만 부른다
   function cancelSpeech(){
+    speechQ.token++;
+    speechQ.queue = [];
+    speechQ.current = null;
+    if(speechQ.gapTimer){ try{ clearTimeout(speechQ.gapTimer); }catch(e){} speechQ.gapTimer = 0; }
     speechBusy = false;
     try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
   }
-  // 대사 한 줄을 한국어 음성으로 읽는다 (금액·할인율은 toSpeechText로 한국어 읽기 변환)
-  function speakAloud(text, rate, meta){
+  function speechQueueInfo(){
+    return { busy: speechBusy, queued: speechQ.queue.length, current: speechQ.current };
+  }
+  function pumpSpeech(){
+    if(speechBusy) return;
+    if(!speechQ.queue.length) return;
+    if(!speechSupported()){ speechQ.queue = []; return; }
+    var item = speechQ.queue.shift();
+    var token = speechQ.token;
+    try{
+      if(ttsVoice == null) ttsVoice = resolveTtsVoice();
+      var u = new SpeechSynthesisUtterance(item.clean);
+      u.lang = 'ko-KR';
+      u.rate = studioClamp(item.rate * speechPresetFactor(), 0.8, 2.0);
+      u.pitch = 1;
+      if(ttsVoice){ try{ u.voice = ttsVoice; }catch(e){} }
+      speechBusy = true;
+      speechQ.current = { text: item.clean, scene: item.meta.scene, mode: item.meta.mode, rate: u.rate };
+      lastSpeechInfo = { text: item.clean, scene: item.meta.scene, mode: item.meta.mode };
+      var done = function(ok){
+        if(token !== speechQ.token) return;
+        speechBusy = false;
+        speechQ.current = null;
+        if(ok) lastSpeechInfo.completed = (lastSpeechInfo.completed || 0) + 1;
+        else lastSpeechInfo.errored = (lastSpeechInfo.errored || 0) + 1;
+        if(!speechQ.queue.length) return;
+        // 문장 사이 아주 짧은 숨 고르기만 두고 다음 문장을 이어 읽는다
+        speechQ.gapTimer = setTimeout(function(){
+          speechQ.gapTimer = 0;
+          if(token !== speechQ.token) return;
+          pumpSpeech();
+        }, 90);
+      };
+      u.onend = function(){ done(true); };
+      u.onerror = function(){ done(false); };
+      window.speechSynthesis.speak(u);
+    }catch(e){
+      speechBusy = false; speechQ.current = null;
+    }
+  }
+  // 문장을 읽는다. queueIt=true면 지금 읽는 문장을 끊지 않고 끝난 뒤 이어 읽는다.
+  function speakAloud(text, rate, meta, queueIt){
     if(!speechSupported()) return false;
     var clean = toSpeechText(text);
     if(!clean) return false;
-    try{ window.speechSynthesis.cancel(); }catch(e){}
-    try{
-      if(ttsVoice == null) ttsVoice = resolveTtsVoice();
-      var preset = SPEED_PRESETS[ttsSpeed] || SPEED_PRESETS.natural;
-      var u = new SpeechSynthesisUtterance(clean);
-      u.lang = 'ko-KR';
-      u.rate = studioClamp((Number(rate) || 1.04) * (preset.rate / 1.02), 0.8, 2.0);
-      u.pitch = 1;
-      if(ttsVoice){ try{ u.voice = ttsVoice; }catch(e){} }
-      u.onend = function(){ speechBusy = false; };
-      u.onerror = function(){ speechBusy = false; };
-      speechBusy = true;
-      lastSpeechInfo = { text: clean, scene: meta && meta.scene != null ? meta.scene : -1, mode: meta && meta.mode ? meta.mode : '' };
-      window.speechSynthesis.speak(u);
+    var m = meta || {};
+    var item = { clean: clean, rate: Number(rate) || 1.0, meta: { scene: m.scene != null ? m.scene : -1, mode: m.mode || '' } };
+    if(queueIt){
+      // 같은 장면 문장이 이미 대기 중이면 두 번 읽지 않게 바꿔 끼운다
+      for(var i = 0; i < speechQ.queue.length; i++){
+        if(speechQ.queue[i].meta.scene === item.meta.scene && speechQ.queue[i].meta.mode === item.meta.mode){
+          speechQ.queue[i] = item;
+          return true;
+        }
+      }
+      speechQ.queue.push(item);
+      pumpSpeech();
       return true;
-    }catch(e){ speechBusy = false; return false; }
+    }
+    cancelSpeech();
+    speechQ.queue.push(item);
+    pumpSpeech();
+    return true;
   }
-  // 장면 길이에 맞춰 말하는 속도를 조금 조절한다 (너무 길면 빨리, 짧으면 천천히)
+  // 장면 길이에 맞춰 말하는 속도를 조금 조절한다 (예상 읽기 시간이 장면보다 길면 최대 1.22배속까지)
   function speechRateForScene(idx, factor){
     var sc = state.scenes && state.scenes[idx];
-    if(!sc) return 1.04;
-    var dur = Math.max(1, (sc.end - sc.start) / (factor || 1));
-    var text = toSpeechText(sc.line || sc.sub || '');
-    // 한국어 말하기 평균을 초당 약 5.2자로 어림잡는다
-    var need = (text.length / 5.2) / dur;
-    return studioClamp(need, 0.92, 1.75);
+    if(!sc) return 1.0;
+    var dur = Math.max(0.6, (sc.end - sc.start) / (factor || 1));
+    var sec = estimateSpeechSec(sc.line || sc.sub || '');
+    if(!sec) return 1.0;
+    var need = sec / dur;
+    return studioClamp(need, 0.96, 1.22);
   }
   function speakScene(idx, mode, factor){
     if(!state.scenes || !state.scenes[idx]) return false;
     var sc = state.scenes[idx];
-    return speakAloud(sc.line || sc.sub || '', speechRateForScene(idx, factor), { scene: idx, mode: mode || '' });
+    return speakAloud(sc.line || sc.sub || '', speechRateForScene(idx, factor), { scene: idx, mode: mode || '' }, true);
   }
 
   function updateVoiceToggleUI(){
@@ -6051,8 +6315,11 @@
   function restartPreviewVoice(){
     previewVoice.idx = -1;
     if(!preview.playing) return;
-    if(!previewVoice.on){ cancelSpeech(); stopVoiceBuffer(); previewVoice.mode = ''; return; }
+    // 새로 재생을 시작했거나 사용자가 말하기 설정·장면을 바꿨을 때만 읽던 문장을 끊는다
+    cancelSpeech();
+    if(!previewVoice.on){ stopVoiceBuffer(); previewVoice.mode = ''; return; }
     if(studio.voiceBuffer){ previewVoice.mode = 'buffer'; startVoiceBuffer(preview.t, 1); return; }
+    stopVoiceBuffer();
     previewVoice.mode = 'tts';
     syncPreviewVoice();
   }
@@ -6074,7 +6341,7 @@
     if(preview.t >= total){
       preview.t = total;
       preview.playing = false; preview.raf = 0;
-      cancelSpeech();
+      // 화면 재생은 끝나도 마지막 장면 대사는 cancel하지 않고 끝까지 읽게 둔다
       stopBgmPlayback(); pauseAllVideos();
       previewVoice.idx = -1; previewVoice.mode = '';
       drawFrame(total - 0.001, false);
@@ -6528,12 +6795,29 @@
   function bindResultVideoVoice(){
     var v = el('resultVideo'); if(!v) return;
     // play·playing·seeked가 잇달아 올 수 있어서 장면 번호가 바뀔 때만 한 번 읽는다
-    v.addEventListener('play', function(){ videoVoice.idx = -1; syncVideoVoice(false); });
+    v.addEventListener('play', function(){
+      videoVoice.idx = -1;
+      cancelSpeech();
+      syncVideoVoice(false);
+    });
     v.addEventListener('timeupdate', function(){ syncVideoVoice(false); });
-    v.addEventListener('seeking', function(){ videoVoice.idx = -1; });
+    v.addEventListener('seeking', function(){
+      // 사용자가 탐색바를 움직인 때만 읽던 문장을 끊는다
+      videoVoice.idx = -1;
+      cancelSpeech();
+    });
     v.addEventListener('seeked', function(){ if(!v.paused && !v.ended) syncVideoVoice(false); });
-    v.addEventListener('pause', stopVideoVoice);
-    v.addEventListener('ended', stopVideoVoice);
+    v.addEventListener('pause', function(){
+      if(videoPauseTimer){ try{ clearTimeout(videoPauseTimer); }catch(e){} videoPauseTimer = 0; }
+      // 끝까지 재생돼 멈춘 것이면 마지막 문장을 끊지 않고 끝까지 읽게 둔다
+      if(v.ended) return;
+      videoPauseTimer = setTimeout(function(){
+        videoPauseTimer = 0;
+        if(v.ended || !v.paused) return;
+        stopVideoVoice();
+      }, 150);
+    });
+    v.addEventListener('ended', function(){ videoVoice.idx = -1; });
   }
 
   /* ========== 다른 기기에서도 쓰기 (공유 · 내려받기 · 앱 설치) ========== */
@@ -6961,6 +7245,7 @@
     el('voiceToggle').addEventListener('click', function(){
       previewVoice.on = !previewVoice.on;
       updateVoiceToggleUI();
+      if(!previewVoice.on) cancelSpeech();
       restartPreviewVoice();
       toast(previewVoice.on ? '장면 대사 음성을 켰어요' : '장면 대사 음성을 껐어요');
     });
