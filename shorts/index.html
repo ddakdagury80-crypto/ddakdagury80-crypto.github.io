@@ -677,6 +677,9 @@
   .theme-box.theme-red{background:linear-gradient(135deg,#c8103a,#ff6a2b);color:#fff;}
   .theme-box.theme-red strong{color:#ffe14d;}
   .theme-box.theme-red span{color:#ffe9d6;}
+  .theme-box.theme-cinema{background:linear-gradient(135deg,#070a12 0%,#1c2436 55%,#3a2a12 100%);color:#fff;}
+  .theme-box.theme-cinema strong{color:#f0cd86;}
+  .theme-box.theme-cinema span{color:#e6dcc6;}
   .seg.two{grid-template-columns:repeat(2,minmax(0,1fr));}
   .bgm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;}
   .bgm-grid .style-box{min-height:60px;}
@@ -1085,8 +1088,12 @@
     <div class="field studio-field">
       <span class="field-label" id="themeLabel"><span>화면 스타일</span></span>
       <div class="theme-grid" role="radiogroup" aria-labelledby="themeLabel">
+        <label class="theme-option wide">
+          <input class="sr-radio" type="radio" name="vidTheme" value="cinema" checked>
+          <span class="theme-box theme-cinema"><strong>🎬 시네마 필름</strong><span>영화관 같은 색감·대비·상하 레터박스·빛 번짐</span></span>
+        </label>
         <label class="theme-option">
-          <input class="sr-radio" type="radio" name="vidTheme" value="dark" checked>
+          <input class="sr-radio" type="radio" name="vidTheme" value="dark">
           <span class="theme-box theme-dark"><strong>다크 금박</strong><span>어두운 배경에 금색 포인트</span></span>
         </label>
         <label class="theme-option">
@@ -5261,13 +5268,14 @@
   var S_W = 720, S_H = 1280;
   var FONT_STACK = '"Noto Sans CJK KR","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
   var THEMES = {
+    cinema:{ key:'cinema', film:true, bg1:'#070a12', bg2:'#1c2436', ink:'#ffffff', soft:'#ffe9c2', textStroke:'rgba(3,5,10,0.94)', box:'rgba(6,9,16,0.66)', border:'rgba(232,196,120,0.74)', accent:'#e8c478', badgeBg:'#e8c478', badgeInk:'#1a1206', deco:'#e8c478' },
     dark:  { key:'dark',  bg1:'#171120', bg2:'#3a2410', ink:'#ffffff', soft:'#ffe7b3', textStroke:'rgba(10,7,14,0.88)', box:'rgba(16,11,22,0.82)', border:'rgba(255,209,92,0.78)', accent:'#ffd15c', badgeBg:'#ffd15c', badgeInk:'#23160a', deco:'#ffd15c' },
     white: { key:'white', bg1:'#fffaf6', bg2:'#ffe2d8', ink:'#1d1724', soft:'#43364d', textStroke:'rgba(255,255,255,0.95)', box:'rgba(255,255,255,0.95)', border:'rgba(255,59,92,0.55)', accent:'#ff3b5c', badgeBg:'#ff3b5c', badgeInk:'#ffffff', deco:'#ff3b5c' },
     red:   { key:'red',   bg1:'#c8103a', bg2:'#ff6a2b', ink:'#ffffff', soft:'#fff3c4', textStroke:'rgba(70,0,16,0.88)', box:'rgba(104,4,24,0.80)', border:'rgba(255,225,77,0.85)', accent:'#ffe14d', badgeBg:'#ffe14d', badgeInk:'#a80e2b', deco:'#ffe14d' }
   };
 
   var studio = {
-    pos: 'bottom', theme: 'dark', badge: true, bgm: 'none', recMode: 'full',
+    pos: 'bottom', theme: 'cinema', badge: true, bgm: 'none', recMode: 'full',
     audioBuffer: null, audioName: '',
     voiceBuffer: null, voiceName: '', voiceSource: '',
     model: 'actor', actorId: 'yuna', illusWho: 'yuna', actorManual: false, actorManualName: '', customModel: null
@@ -6845,7 +6853,9 @@
   }
   function jumpToScene(i){
     if(!state.scenes[i]) return;
-    preview.t = state.scenes[i].start + 0.001;
+    var sc = state.scenes[i];
+    // 장면 전환(크로스 디졸브 0.35초)이 끝난 뒤의 장면 모습부터 보여 준다
+    preview.t = sc.start + (i > 0 ? Math.min(CINE_TRANS + 0.02, Math.max(0.001, (sc.end - sc.start) * 0.3)) : 0.001);
     drawFrame(preview.t, preview.playing);
     updatePreviewUI();
   }
@@ -7037,6 +7047,8 @@
     var subTop = layoutT ? layoutT.boxTop : H - 300;
     var subBottom = layoutT ? layoutT.boxBottom : H - 100;
     var cardH = 78, badgeH = 46, gap = 10, spotR = 128, spotCx = 198;
+    var cine = isCinemaActor();
+    if(cine){ spotR = 200; spotCx = 330; }
     var cardsY, badgeY, spotCy;
     if(studio.pos === 'top'){
       cardsY = Math.min(H - 300, subBottom + 18);
@@ -7051,6 +7063,25 @@
       cardsY = bottom0 - cardH;
       badgeY = cardsY - gap - badgeH;
       spotCy = Math.max(168 + spotR, badgeY - 22 - spotR);
+    }
+    if(cine){
+      // 시네마 배우 모드: 상품 클로즈업 스포트라이트를 화면 가운데에 크게, 자막·STEP 카드와 겹치지 않게
+      if(studio.pos === 'top'){
+        var availT = Math.max(120, (H - 110) - (badgeY + badgeH + 20));
+        if(spotR * 2 > availT) spotR = Math.max(110, Math.floor(availT / 2));
+        spotCy = Math.max(badgeY + badgeH + 20 + spotR, Math.min(H - 110 - spotR, spotCy));
+      } else if(studio.pos === 'middle'){
+        // 자막이 화면 가운데일 때는 자막 위쪽 빈 공간에 스포트라이트를 크게 둔다
+        var topLimitM = (studio.badge && !!badgeLabel()) ? 132 : 104;
+        var availM = Math.max(120, (subTop - 16) - topLimitM);
+        if(spotR * 2 > availM) spotR = Math.max(100, Math.floor(availM / 2));
+        spotCy = Math.max(topLimitM + spotR, Math.min(subTop - 16 - spotR, spotCy));
+      } else {
+        var topLimit = (studio.badge && !!badgeLabel()) ? 132 : 104;
+        var availB = Math.max(120, (badgeY - 16) - topLimit);
+        if(spotR * 2 > availB) spotR = Math.max(110, Math.floor(availB / 2));
+        spotCy = Math.max(topLimit + spotR, Math.min(badgeY - 16 - spotR, spotCy));
+      }
     }
     return { cardsY: cardsY, badgeY: badgeY, spotCx: spotCx, spotCy: spotCy, spotR: spotR, cardH: cardH, badgeH: badgeH };
   }
@@ -7134,7 +7165,7 @@
     ctx.fillText(btxt, W / 2 + 8, by + bh / 2 + 1);
     // ----- 움직이는 포인터 · 화살표 (스포트라이트를 향해) -----
     var cx = L.spotCx, cy = L.spotCy, r = L.spotR;
-    var ang = -0.72 + Math.sin(t * 3.2) * 0.08;
+    var ang = (isCinemaActor() ? 2.42 : -0.72) + Math.sin(t * 3.2) * 0.08;
     var pr = r + 26 + Math.sin(t * 5.2) * 8;
     var px = cx + Math.cos(ang) * pr, py = cy + Math.sin(ang) * pr;
     var pAng = Math.atan2(cy - py, cx - px);
@@ -7830,9 +7861,725 @@
     if(typeof window !== 'undefined') window.__shortsModelState = lastModelState;
   }
 
-  function drawFrame(t, allowPlay){
-    if(!studioCtx || !state.generated || !state.scenes.length) return;
-    var ctx = studioCtx, W = S_W, H = S_H;
+  /* ============================================================
+     🎬 시네마틱 연출 엔진 (실사 배우 모드 · 영화 같은 완성 영상)
+     - 장면별 카메라 워크: 1장면 풀스크린 클로즈업 / 2장면 시네마틱 투샷 /
+       3·4장면 상품 클로즈업 + 배우 리액션 교차 컷 / 5·6장면 히어로 엔딩
+     - 장면 전환: 0.35초 크로스 디졸브 + 필름 빛 번짐(라이트 리크)
+     - 시네마 컬러 그레이딩 · 비네팅 · 필름 그레인 · 보케 · 레터박스
+     ============================================================ */
+  var CINE_TRANS = 0.35; // 장면 전환(크로스 디졸브 + 빛 번짐) 길이(초)
+  var cine = { prev: null, cur: null, noiseTiles: null };
+  var lastCinemaState = null;
+  var CINE_LAYOUT_LABEL = {
+    hero_closeup: '1장면 · 배우 풀스크린 클로즈업',
+    two_shot: '2장면 · 시네마틱 투샷',
+    demo_crosscut: '시연 · 상품 클로즈업 + 배우 리액션 교차 컷',
+    hero_ending: '엔딩 · 히어로 컷'
+  };
+  function isCinemaActor(){ return studio.model === 'actor'; }
+  function cineRand(i, s){ var x = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; return x - Math.floor(x); }
+  function cineClamp01(v){ return v < 0 ? 0 : (v > 1 ? 1 : v); }
+  function cineSmooth(a, b, v){ return cineClamp01((v - a) / Math.max(0.0001, b - a)); }
+  function cineEaseOut(p){ p = cineClamp01(p); return 1 - (1 - p) * (1 - p); }
+
+  // 사진을 지정한 칸에 꽉 채워(cover) 그리고, 초점(fx·fy)과 줌·패닝을 적용한다
+  function cineDrawPhoto(ctx, img, x, y, w, h, zoom, fx, fy, panX, panY){
+    if(!img) return false;
+    var iw = img.naturalWidth || img.width || 0, ih = img.naturalHeight || img.height || 0;
+    if(!iw || !ih) return false;
+    var cs = Math.max(w / iw, h / ih) * (zoom || 1);
+    var dw = iw * cs, dh = ih * cs;
+    var dx = x + (w - dw) * (fx == null ? 0.5 : fx) + (panX || 0);
+    var dy = y + (h - dh) * (fy == null ? 0.5 : fy) + (panY || 0);
+    try{ ctx.drawImage(img, dx, dy, dw, dh); return true; }catch(e){ return false; }
+  }
+  function cineDrawActorPhoto(ctx, actor, rec, x, y, w, h, zoom, fx, fy, panX, panY){
+    if(rec && rec.state === 'ok' && rec.img && cineDrawPhoto(ctx, rec.img, x, y, w, h, zoom, fx, fy, panX, panY)) return true;
+    // 사진을 불러오는 중이거나 막혔을 때의 안전한 기본 화면
+    var g = ctx.createLinearGradient(x, y, x + w, y + h);
+    g.addColorStop(0, '#3b2a45'); g.addColorStop(1, '#1d1528');
+    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = font(900, Math.max(48, Math.round(Math.min(w, h) * 0.32)));
+    ctx.fillText(String(actor.name || '배우').charAt(0), x + w / 2, y + h / 2 - h * 0.04);
+    if(h > 330){
+      ctx.font = font(700, Math.max(16, Math.round(Math.min(w, h) * 0.07)));
+      ctx.fillStyle = 'rgba(255,255,255,0.78)';
+      ctx.fillText(rec && rec.state === 'error' ? '배우 사진 준비 중' : '배우 사진 불러오는 중…', x + w / 2, y + h / 2 + h * 0.14);
+    }
+    ctx.restore();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    return false;
+  }
+  function cineMediaDraw(ctx, item, x, y, w, h, zoom, fx, fy, panX, panY){
+    if(!item || !item.el) return false;
+    if(item.kind === 'video' && item.el.readyState < 2) return false;
+    var iw = item.el.videoWidth || item.el.naturalWidth || item.el.width || 0;
+    var ih = item.el.videoHeight || item.el.naturalHeight || item.el.height || 0;
+    if(!iw || !ih) return false;
+    var cs = Math.max(w / iw, h / ih) * (zoom || 1);
+    var dw = iw * cs, dh = ih * cs;
+    var dx = x + (w - dw) * (fx == null ? 0.5 : fx) + (panX || 0);
+    var dy = y + (h - dh) * (fy == null ? 0.5 : fy) + (panY || 0);
+    try{ ctx.drawImage(item.el, dx, dy, dw, dh); return true; }catch(e){ return false; }
+  }
+
+  // 떠다니는 빛망울(보케) 입자
+  function drawCineBokeh(ctx, t, opts){
+    opts = opts || {};
+    var W = S_W, H = S_H;
+    var n = opts.count || 18, seed = opts.seed || 1;
+    var col = opts.color || '255,214,140', col2 = opts.color2 || '140,190,255';
+    ctx.save();
+    try{ ctx.globalCompositeOperation = 'lighter'; }catch(e){}
+    for(var i = 0; i < n; i++){
+      var bx = cineRand(i + 1, seed) * W;
+      var speed = 0.014 + cineRand(i + 7, seed) * 0.03;
+      var by0 = cineRand(i + 13, seed);
+      var by = (((by0 - t * speed) % 1.16) + 1.16) % 1.16 * (H * 1.12) - H * 0.06;
+      var r = (14 + cineRand(i + 23, seed) * 46) * (opts.scale || 1);
+      var a = (0.10 + 0.17 * cineRand(i + 31, seed)) * (0.70 + 0.30 * Math.sin(t * 1.3 + i * 1.7));
+      if(a < 0.02) continue;
+      var c = (i % 4 === 0) ? col2 : col;
+      var g = ctx.createRadialGradient(bx, by, r * 0.1, bx, by, r);
+      g.addColorStop(0, 'rgba(' + c + ',' + (a * 0.9).toFixed(3) + ')');
+      g.addColorStop(0.55, 'rgba(' + c + ',' + (a * 0.42).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(' + c + ',0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+  // 필름 그레인(노이즈 타일을 미리 만들어 두고 프레임마다 다른 위치·타일로 덮는다)
+  function cineBuildNoise(){
+    if(cine.noiseTiles) return cine.noiseTiles;
+    var tiles = [], TW = 180, TH = 320;
+    for(var k = 0; k < 6; k++){
+      var c = document.createElement('canvas'); c.width = TW; c.height = TH;
+      var x = c.getContext('2d');
+      try{
+        var im = x.createImageData(TW, TH), d = im.data, s = k * 977 + 13;
+        for(var i = 0; i < d.length; i += 4){
+          s = (s * 1103515245 + 12345) & 0x7fffffff;
+          var v = 128 + (((s >> 8) & 255) - 128) * 0.55;
+          d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
+        }
+        x.putImageData(im, 0, 0);
+      }catch(e){ x.fillStyle = '#808080'; x.fillRect(0, 0, TW, TH); }
+      tiles.push(c);
+    }
+    cine.noiseTiles = tiles;
+    return tiles;
+  }
+  function drawFilmGrain(ctx, t, alpha){
+    var tiles = cineBuildNoise();
+    if(!tiles || !tiles.length) return;
+    var f = Math.floor(t * 24);
+    var tile = tiles[((f % tiles.length) + tiles.length) % tiles.length];
+    var pat = null;
+    try{ pat = ctx.createPattern(tile, 'repeat'); }catch(e){ return; }
+    if(!pat) return;
+    var ox = (f * 37) % 180, oy = (f * 53) % 320;
+    ctx.save();
+    ctx.globalAlpha = alpha == null ? 0.12 : alpha;
+    try{ ctx.globalCompositeOperation = 'overlay'; }catch(e){}
+    ctx.translate(-ox, -oy);
+    ctx.fillStyle = pat;
+    ctx.fillRect(ox, oy, S_W, S_H);
+    ctx.restore();
+  }
+  // 위에서 쏟아지는 영화 조명(빛줄기)
+  function drawCineRays(ctx, t, cx, colorA, strength){
+    ctx.save();
+    try{ ctx.globalCompositeOperation = 'lighter'; }catch(e){}
+    for(var i = 0; i < 5; i++){
+      var ang = -0.62 + i * 0.31 + Math.sin(t * 0.6 + i) * 0.03;
+      var len = S_H * 1.18, wTop = 26 + (i % 3) * 18;
+      ctx.save(); ctx.translate(cx, -60); ctx.rotate(ang);
+      var g = ctx.createLinearGradient(0, 0, 0, len);
+      g.addColorStop(0, 'rgba(' + colorA + ',' + (0.19 * strength).toFixed(3) + ')');
+      g.addColorStop(0.5, 'rgba(' + colorA + ',' + (0.06 * strength).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(' + colorA + ',0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(-wTop, 0); ctx.lineTo(wTop, 0); ctx.lineTo(wTop * 3.3, len); ctx.lineTo(-wTop * 3.3, len); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  // 말할 때 화면 가장자리에서 번지는 빛(온에어 글로우)
+  function drawCineEdgeGlow(ctx, color, alpha){
+    var W = S_W, H = S_H, a = Math.max(0, Math.min(0.6, alpha));
+    if(a <= 0.01) return;
+    ctx.save();
+    try{ ctx.globalCompositeOperation = 'lighter'; }catch(e){}
+    // 바깥 가장자리가 밝고 화면 안쪽으로 투명하게 번지는 빛
+    var edges = [[0, 0, W, 130, 0, 0, 0, 130], [0, H - 190, W, 190, 0, H, 0, H - 190], [0, 0, 130, H, 0, 0, 130, 0], [W - 130, 0, 130, H, W, 0, W - 130, 0]];
+    for(var i = 0; i < edges.length; i++){
+      var e = edges[i];
+      var g = ctx.createLinearGradient(e[4], e[5], e[6], e[7]);
+      g.addColorStop(0, hexToRgba(color, a)); g.addColorStop(1, hexToRgba(color, 0));
+      ctx.fillStyle = g; ctx.fillRect(e[0], e[1], e[2], e[3]);
+    }
+    ctx.restore();
+  }
+  function cineBottomFade(ctx, theme, startFrac, strength){
+    var W = S_W, H = S_H;
+    var g = ctx.createLinearGradient(0, H * startFrac, 0, H);
+    g.addColorStop(0, 'rgba(0,0,0,0)');
+    g.addColorStop(0.55, hexToRgba(theme.bg1, 0.50 * strength));
+    g.addColorStop(1, hexToRgba(theme.bg1, 0.94 * strength));
+    ctx.fillStyle = g; ctx.fillRect(0, H * startFrac, W, H * (1 - startFrac));
+  }
+  function cineTopFade(ctx, h, a){
+    var g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, 'rgba(0,0,0,' + a + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, S_W, h);
+  }
+
+  // 배우 이름 로어서드(영화 자막처럼 화면 아래 왼쪽에 이름·배역 + 말할 때 음파)
+  function cineLowerThirdY(layoutT){
+    var H = S_H, y;
+    if(studio.pos === 'bottom') y = (layoutT ? layoutT.boxTop : H - 300) - 66;
+    else if(studio.pos === 'middle') y = (layoutT ? layoutT.boxBottom : H - 400) + 26;
+    else y = H - 196;
+    return Math.max(214, Math.min(H - 150, y));
+  }
+  function cineLowerThird(ctx, theme, actor, layoutT, level, speaking, nowSec, opts){
+    opts = opts || {};
+    var x = opts.xLeft == null ? 30 : opts.xLeft;
+    var y = cineLowerThirdY(layoutT);
+    ctx.save();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    var fs = 32;
+    ctx.font = font(900, fs);
+    var nameW = ctx.measureText(actor.name).width;
+    var subTxt = '· ' + actor.role;
+    var sfs = 20;
+    var maxSub = Math.max(60, S_W - 30 - (x + 20 + nameW + 8) - (opts.noEq ? 6 : 82));
+    ctx.font = font(700, sfs);
+    while(sfs > 13 && ctx.measureText(subTxt).width > maxSub){ sfs -= 1; ctx.font = font(700, sfs); }
+    var subW = ctx.measureText(subTxt).width;
+    // 금빛 세로 막대
+    var g = ctx.createLinearGradient(0, y - 22, 0, y + 22);
+    g.addColorStop(0, '#ffe9b0'); g.addColorStop(1, theme.accent);
+    ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 3;
+    ctx.fillStyle = g; roundRect(ctx, x, y - 21, 6, 42, 3); ctx.fill();
+    // 이름
+    ctx.font = font(900, fs); ctx.fillStyle = '#ffffff';
+    ctx.fillText(actor.name, x + 18, y + 1);
+    // 배역
+    ctx.font = font(700, sfs); ctx.fillStyle = hexToRgba(theme.accent, 0.96);
+    ctx.fillText(subTxt, x + 18 + nameW + 8, y + 3);
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    // 말하는 동안 음파 표시
+    if(speaking && !opts.noEq){
+      var ex = x + 18 + nameW + 8 + subW + 14;
+      if(ex + 66 < S_W - 8){
+        var eqW = 62, eqH = 30;
+        ctx.fillStyle = 'rgba(8,8,14,0.62)'; roundRect(ctx, ex, y - eqH / 2, eqW, eqH, 15); ctx.fill();
+        ctx.lineWidth = 1.6; ctx.strokeStyle = hexToRgba(theme.accent, 0.85); roundRect(ctx, ex, y - eqH / 2, eqW, eqH, 15); ctx.stroke();
+        for(var bi = 0; bi < 4; bi++){
+          var bh = 5 + (0.35 + 0.65 * Math.abs(Math.sin(nowSec * (9 + bi * 1.7) + bi * 0.9))) * 15 * (0.45 + 0.55 * level);
+          ctx.fillStyle = theme.accent;
+          roundRect(ctx, ex + 10 + bi * 11, y - bh / 2, 6, bh, 3); ctx.fill();
+        }
+      }
+    }
+    ctx.restore();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  }
+  // 연기 메모(감정 배지) 칩 — 감독의 큐시트처럼
+  function drawCineActingChip(ctx, theme, sc, ph, x, y, maxW, align){
+    var an = parseActingNote(sc.actingNote, ph);
+    if(!an.text) return;
+    var abTxt = an.icon + ' ' + an.text;
+    var fs = 20;
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = font(800, fs);
+    while(fs > 12 && ctx.measureText(abTxt).width > maxW - 26){ fs -= 1; ctx.font = font(800, fs); }
+    while(abTxt.length > 4 && ctx.measureText(abTxt).width > maxW - 26){ abTxt = abTxt.slice(0, -2) + '…'; }
+    var tw = ctx.measureText(abTxt).width;
+    var w = Math.min(maxW, tw + 26), h = 34;
+    var bx = (align === 'right') ? (x - w) : (align === 'center' ? x - w / 2 : x);
+    ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
+    ctx.fillStyle = theme.key === 'white' ? 'rgba(255,255,255,0.9)' : 'rgba(10,8,18,0.74)';
+    roundRect(ctx, bx, y, w, h, 17); ctx.fill();
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.lineWidth = 1.8; ctx.strokeStyle = hexToRgba(theme.accent, 0.8); roundRect(ctx, bx, y, w, h, 17); ctx.stroke();
+    ctx.fillStyle = theme.key === 'white' ? '#1d1724' : '#ffffff';
+    ctx.font = font(800, fs);
+    ctx.fillText(abTxt, bx + w / 2, y + h / 2 + 1);
+    ctx.restore();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  }
+  // 시연 장면: 상품 사진이 없을 때 상품명을 화면 가운데 스포트라이트 안에 크게
+  function drawCinemaTitleBg(ctx, theme, sc, idx, p, DL){
+    var W = S_W, H = S_H, e = studioEase(p);
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, theme.bg1); g.addColorStop(1, theme.bg2);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.globalAlpha = 0.16; ctx.fillStyle = theme.deco;
+    ctx.beginPath(); ctx.arc(W * 0.84, H * 0.16, 240 + 16 * e, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.10;
+    ctx.beginPath(); ctx.arc(W * 0.10, H * 0.86, 230 - 12 * e, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.07;
+    ctx.beginPath(); ctx.arc(W * 0.5, H * 0.48, 330, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+    var inp = state.input || {};
+    var nm = spokenNameOf(inp) || inp.name || '상품';
+    var maxW = Math.max(220, DL.spotR * 1.66);
+    var nf = fitWrapped(ctx, nm, maxW, 3, 58, 30, 900);
+    var lh = Math.round(nf.size * 1.16);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = font(900, nf.size);
+    ctx.fillStyle = theme.ink;
+    ctx.shadowColor = hexToRgba(theme.accent, 0.45); ctx.shadowBlur = 24;
+    nf.lines.forEach(function(ln, i){ ctx.fillText(ln, DL.spotCx, DL.spotCy - (nf.lines.length - 1) * lh / 2 + i * lh); });
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
+    ctx.fillStyle = theme.accent;
+    roundRect(ctx, DL.spotCx - 44, DL.spotCy + (nf.lines.length * lh) / 2 + 4, 88, 8, 4); ctx.fill();
+    ctx.restore();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  }
+  // 히어로 엔딩: 상품 사진이 없을 때 왼쪽 패널에 상품명·장점 타이포
+  function cineHeroProductText(ctx, theme){
+    var inp = state.input || {};
+    var nm = spokenNameOf(inp) || inp.name || '상품';
+    var x0 = 74, maxW = 278, y = 250;   // 히어로 줌아웃(최대 1.16배)에서도 잘리지 않는 안쪽 여백
+    ctx.save();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.font = font(800, 24); ctx.fillStyle = theme.accent;
+    ctx.fillText('오늘의 추천템', x0, y); y += 48;
+    var nf = fitWrapped(ctx, nm, maxW, 4, 50, 30, 900);
+    var lh = Math.round(nf.size * 1.18);
+    ctx.font = font(900, nf.size); ctx.fillStyle = '#ffffff';
+    ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 14;
+    nf.lines.forEach(function(ln, i){ ctx.fillText(ln, x0, y + i * lh); });
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
+    y += nf.lines.length * lh + 6;
+    ctx.fillStyle = theme.accent; roundRect(ctx, x0, y, 96, 7, 3.5); ctx.fill(); y += 36;
+    var bs = (inp.benefits || []).slice(0, 3);
+    ctx.font = font(700, 23);
+    bs.forEach(function(b){
+      var lines = wrapAtWords(ctx, '✔ ' + b, maxW);
+      if(lines.length > 2) lines = lines.slice(0, 2);
+      ctx.font = font(700, 23); ctx.fillStyle = theme.soft;
+      lines.forEach(function(ln, j){ ctx.fillText(ln, x0, y + j * 30); });
+      y += lines.length * 30 + 14;
+    });
+    ctx.restore();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  }
+  // 시연 장면 스포트라이트: 원 밖은 어둡게, 원 안은 상품 클로즈업 돋보기
+  function drawCineDemoSpotlight(ctx, theme, sc, idx, p, t, DL, item){
+    var W = S_W, H = S_H;
+    var cx = DL.spotCx, cy = DL.spotCy, r = DL.spotR;
+    var pulse = 1 + Math.sin(t * 4.2) * 0.03;
+    var rr = r * pulse;
+    ctx.save();
+    ctx.fillStyle = 'rgba(5,5,12,0.56)';
+    ctx.beginPath();
+    ctx.rect(0, 0, W, H);
+    ctx.arc(cx, cy, rr, 0, Math.PI * 2, true);
+    ctx.fill('evenodd');
+    var drew = false;
+    if(item && item.el && (item.kind !== 'video' || item.el.readyState >= 2)){
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.clip();
+      var e = studioEase(p);
+      var z = 1.36 + 0.10 * e;
+      drew = cineMediaDraw(ctx, item, cx - r * 1.5, cy - r * 1.5, r * 3, r * 3, z, 0.5, 0.5, (p - 0.5) * 26, 0);
+      if(drew){
+        var vg = ctx.createRadialGradient(cx, cy, rr * 0.55, cx, cy, rr);
+        vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.46)');
+        ctx.fillStyle = vg; ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.fill();
+        var hg = ctx.createRadialGradient(cx - rr * 0.35, cy - rr * 0.42, 10, cx - rr * 0.35, cy - rr * 0.42, rr * 1.2);
+        hg.addColorStop(0, 'rgba(255,240,210,0.18)'); hg.addColorStop(1, 'rgba(255,240,210,0)');
+        ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+    // 골드 글로우 링 · 회전 점선 링 · 흰 테두리
+    ctx.lineWidth = 8; ctx.strokeStyle = hexToRgba(theme.accent, 0.32);
+    ctx.beginPath(); ctx.arc(cx, cy, rr + 10, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 6; ctx.strokeStyle = theme.accent;
+    ctx.setLineDash([22, 14]); ctx.lineDashOffset = -t * 44;
+    ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255,255,255,0.62)';
+    ctx.beginPath(); ctx.arc(cx, cy, rr + 12, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+    return drew;
+  }
+  // 시연 장면 배우 리액션 인셋(교차 컷) — STEP이 바뀌는 순간에 잠깐 끊겼다 다시 들어온다
+  function cinemaInsetAlpha(p){
+    if(p < 0.045) return cineClamp01(p / 0.045);
+    if(p < 0.43) return 1;
+    if(p < 0.47) return 1 - (p - 0.43) / 0.04;
+    if(p < 0.53) return 0;
+    if(p < 0.57) return (p - 0.53) / 0.04;
+    if(p < 0.96) return 1;
+    return cineClamp01(1 - (p - 0.96) / 0.04);
+  }
+  function drawCineReactionInset(ctx, theme, actor, rec, sc, idx, p, t, lip, nowSec, DL, layoutT){
+    var W = S_W, H = S_H;
+    var ia = cinemaInsetAlpha(p);
+    var insetW = 156, insetH = 208;
+    var insetX = W - 24 - insetW;
+    var insetY = Math.round(studioClamp(DL.spotCy - insetH / 2, 138, H - 380));
+    var speaking = !!(lip && lip.speaking);
+    var level = speaking ? studioClamp(0.42 + (lip.open || 0) * 0.58, 0, 1) : 0;
+    if(ia > 0.01){
+      var e = studioEase(p);
+      ctx.save();
+      ctx.globalAlpha = ia;
+      var slide = (1 - ia) * 20;
+      var ix = insetX + slide, iy = insetY;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 10;
+      ctx.fillStyle = '#120e18'; roundRect(ctx, ix, iy, insetW, insetH, 22); ctx.fill();
+      ctx.restore();
+      ctx.save();
+      roundRect(ctx, ix, iy, insetW, insetH, 22); ctx.clip();
+      var iz = 1.04 + 0.03 * e + (speaking ? 0.015 * Math.sin(nowSec * 3.6) * level : 0);
+      cineDrawActorPhoto(ctx, actor, rec, ix, iy, insetW, insetH, iz, 0.5, 0.33, 0, -2);
+      var ig = ctx.createLinearGradient(ix, iy, ix, iy + insetH);
+      ig.addColorStop(0, 'rgba(255,255,255,' + (0.05 + 0.06 * level).toFixed(3) + ')');
+      ig.addColorStop(0.5, 'rgba(0,0,0,0)');
+      ig.addColorStop(1, 'rgba(0,0,0,0.44)');
+      ctx.fillStyle = ig; ctx.fillRect(ix, iy, insetW, insetH);
+      ctx.restore();
+      // 깔끔한 시네마 프레임(금빛 + 얇은 흰 줄)
+      ctx.lineWidth = 3; ctx.strokeStyle = hexToRgba(theme.accent, 0.72 + 0.28 * (speaking ? level : 0));
+      roundRect(ctx, ix, iy, insetW, insetH, 22); ctx.stroke();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,' + (0.46 + 0.36 * (speaking ? level : 0)).toFixed(2) + ')';
+      roundRect(ctx, ix + 5, iy + 5, insetW - 10, insetH - 10, 17); ctx.stroke();
+      // 이름표 (인셋 안쪽 아래)
+      var ntxt = actor.name;
+      ctx.font = font(900, 18);
+      var nw = ctx.measureText(ntxt).width + 24;
+      var nx = ix + insetW / 2 - nw / 2, ny = iy + insetH - 34;
+      ctx.fillStyle = theme.key === 'white' ? '#1d1724' : theme.accent;
+      roundRect(ctx, nx, ny, nw, 26, 13); ctx.fill();
+      ctx.fillStyle = theme.key === 'white' ? '#ffffff' : '#23160a';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(ntxt, ix + insetW / 2, ny + 14);
+      // 말하는 동안 작은 음파 표시(인셋 위)
+      if(speaking){
+        var ex = ix + 4, ew = 56, eh = 24, ey = iy - 12;
+        ctx.fillStyle = 'rgba(8,8,14,0.82)'; roundRect(ctx, ex, ey, ew, eh, 12); ctx.fill();
+        ctx.lineWidth = 1.5; ctx.strokeStyle = theme.accent; roundRect(ctx, ex, ey, ew, eh, 12); ctx.stroke();
+        for(var bi = 0; bi < 4; bi++){
+          var bh = 4 + (0.35 + 0.65 * Math.abs(Math.sin(nowSec * (9 + bi * 1.7) + bi * 0.9))) * 12 * (0.45 + 0.55 * level);
+          ctx.fillStyle = theme.accent;
+          roundRect(ctx, ex + 9 + bi * 10, ey + eh / 2 - bh / 2, 5, bh, 2.5); ctx.fill();
+        }
+      }
+      ctx.restore();
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      // 연기 메모 (인셋 아래)
+      drawCineActingChip(ctx, theme, sc, sc.phase, insetX + insetW, insetY + insetH + 10, 196, 'right');
+    }
+    return { insetRect: { x: insetX, y: insetY, w: insetW, h: insetH }, insetAlpha: Math.round(ia * 1000) / 1000 };
+  }
+
+  // 장면별 시네마틱 카메라 워크
+  function drawCinemaScene(ctx, theme, sc, idx, p, t, lip, layoutT){
+    var W = S_W, H = S_H;
+    var actor = actorById(studio.actorId) || ACTORS[0];
+    var rec = loadActorImage(actor);
+    var nowSec = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
+    var speaking = !!(lip && lip.speaking);
+    var lipOpen = speaking ? studioClamp(lip.open || 0, 0, 1) : 0;
+    var level = speaking ? studioClamp(0.42 + lipOpen * 0.58, 0, 1) : 0;
+    var e = studioEase(p);
+    var ph = sc.phase;
+    var layout = (ph === 'hook') ? 'hero_closeup' : (ph === 'pain') ? 'two_shot' : isDemoScene(sc) ? 'demo_crosscut' : 'hero_ending';
+    var item = resolveSceneMedia(idx);
+    var cs = {
+      layout: layout, layoutLabel: CINE_LAYOUT_LABEL[layout], phase: ph, sceneIdx: idx,
+      p: Math.round(p * 1000) / 1000, t: Math.round(t * 1000) / 1000,
+      actor: actor.id, actorName: actor.name, actorImg: rec.state,
+      actorRect: null, actorCoverage: 0, insetRect: null, insetAlpha: 0,
+      productMedia: false, spot: null, zoom: 1, speaking: speaking, speakingLevel: Math.round(level * 100) / 100,
+      transition: null
+    };
+    var frame = { x: 0, y: 0, w: W, h: H, s: 1 };
+    var zoomState = 1;
+
+    if(ph === 'hook'){
+      // ===== 1장면(훅) — 배우 풀스크린 클로즈업 + 느린 돌리인 줌 =====
+      var bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, theme.bg1); bg.addColorStop(1, theme.bg2);
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      var z = 1.06 + 0.16 * cineEaseOut(p);
+      var drift = (p - 0.5) * 22;
+      cineDrawActorPhoto(ctx, actor, rec, 0, 0, W, H, z, 0.5, 0.36, -drift, 0);
+      // 얼굴 쪽 따뜻한 림라이트(말할 때 밝아짐)
+      ctx.save();
+      try{ ctx.globalCompositeOperation = 'lighter'; }catch(err){}
+      var rg = ctx.createRadialGradient(W * 0.5, H * 0.30, 60, W * 0.5, H * 0.32, W * 0.80);
+      rg.addColorStop(0, 'rgba(255,226,170,' + (0.18 + 0.16 * level).toFixed(3) + ')');
+      rg.addColorStop(0.55, 'rgba(255,200,120,0.05)');
+      rg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      cineTopFade(ctx, 200, 0.62);
+      cineBottomFade(ctx, theme, 0.60, 1);
+      drawCineRays(ctx, t, W * 0.22, '255,224,160', 0.46 + 0.26 * level);
+      drawCineBokeh(ctx, t, { count: 9, seed: idx + 2.2, color: '255,216,150', color2: '160,200,255', scale: 1.25 });
+      if(speaking) drawCineEdgeGlow(ctx, theme.accent, 0.16 + 0.20 * level);
+      var lyH = cineLowerThirdY(layoutT);
+      drawCineActingChip(ctx, theme, sc, ph, 30, lyH - 46, 420, 'left');
+      cineLowerThird(ctx, theme, actor, layoutT, level, speaking, nowSec, { xLeft: 30 });
+      cs.actorRect = { x: 0, y: 0, w: W, h: H };
+      cs.actorCoverage = 1;
+      cs.zoom = Math.round(z * 1000) / 1000;
+      frame = { x: 0, y: 0, w: W, h: H, s: 1 };
+      zoomState = z;
+
+    } else if(ph === 'pain'){
+      // ===== 2장면(공감) — 시네마틱 투샷/틸트: 배우 + 상품 무드 컷 =====
+      var bgp = ctx.createLinearGradient(0, 0, W, H);
+      bgp.addColorStop(0, theme.bg1); bgp.addColorStop(1, theme.bg2);
+      ctx.fillStyle = bgp; ctx.fillRect(0, 0, W, H);
+      var pan = (p - 0.5) * 26;
+      var topX = 468 + pan, botX = 438 + pan;
+      // 왼쪽: 배우 큰 클로즈업
+      ctx.save();
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(topX, 0); ctx.lineTo(botX, H); ctx.lineTo(0, H); ctx.closePath(); ctx.clip();
+      var az = 1.06 + 0.10 * e;
+      cineDrawActorPhoto(ctx, actor, rec, 0, 0, 484, H, az, 0.56, 0.36, -pan * 0.5, 0);
+      var ag = ctx.createLinearGradient(0, 0, 470, H);
+      ag.addColorStop(0, 'rgba(255,214,150,0.12)'); ag.addColorStop(1, 'rgba(20,14,30,0.32)');
+      ctx.fillStyle = ag; ctx.fillRect(0, 0, 500, H);
+      ctx.restore();
+      // 오른쪽: 상품 무드 컷
+      var drewP = false;
+      ctx.save();
+      ctx.beginPath(); ctx.moveTo(topX, 0); ctx.lineTo(W, 0); ctx.lineTo(W, H); ctx.lineTo(botX, H); ctx.closePath(); ctx.clip();
+      var pg2 = ctx.createLinearGradient(topX, 0, W, H);
+      pg2.addColorStop(0, theme.bg2); pg2.addColorStop(1, theme.bg1);
+      ctx.fillStyle = pg2; ctx.fillRect(410, 0, W - 410, H);
+      drewP = cineMediaDraw(ctx, item, topX - 20, 0, W - topX + 50, H, 1.12 + 0.12 * e, 0.5, 0.5, (p - 0.5) * -14, 0);
+      if(drewP){
+        var tint = ctx.createLinearGradient(topX, 0, W, 0);
+        tint.addColorStop(0, 'rgba(8,12,24,0.62)'); tint.addColorStop(0.55, 'rgba(8,12,24,0.16)'); tint.addColorStop(1, 'rgba(8,12,24,0.36)');
+        ctx.fillStyle = tint; ctx.fillRect(410, 0, W - 410, H);
+      } else {
+        var inpP = state.input || {};
+        var nmP = spokenNameOf(inpP) || inpP.name || '상품';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = font(800, 22); ctx.fillStyle = theme.accent;
+        ctx.fillText('추천 상품', 596, 398);
+        var nfP = fitWrapped(ctx, nmP, 200, 4, 38, 24, 900);
+        var lhP = Math.round(nfP.size * 1.2);
+        ctx.font = font(900, nfP.size); ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 14;
+        var yP = 448;
+        nfP.lines.forEach(function(ln, i){ ctx.fillText(ln, 596, yP + i * lhP); });
+        ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
+        ctx.fillStyle = theme.accent;
+        roundRect(ctx, 596 - 36, yP + nfP.lines.length * lhP - 4, 72, 7, 3.5); ctx.fill();
+        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      }
+      ctx.restore();
+      // 대각선 금빛 경계선
+      ctx.save();
+      ctx.lineWidth = 4; ctx.strokeStyle = hexToRgba(theme.accent, 0.92);
+      ctx.shadowColor = hexToRgba(theme.accent, 0.85); ctx.shadowBlur = 20;
+      ctx.beginPath(); ctx.moveTo(topX, 0); ctx.lineTo(botX, H); ctx.stroke();
+      ctx.restore();
+      cineTopFade(ctx, 200, 0.60);
+      cineBottomFade(ctx, theme, 0.60, 1);
+      drawCineBokeh(ctx, t, { count: 10, seed: idx + 4.4, color: '255,214,150', color2: '150,190,255', scale: 1.0 });
+      if(speaking) drawCineEdgeGlow(ctx, theme.accent, 0.12 + 0.16 * level);
+      var lyH2 = cineLowerThirdY(layoutT);
+      drawCineActingChip(ctx, theme, sc, ph, 30, lyH2 - 46, 400, 'left');
+      cineLowerThird(ctx, theme, actor, layoutT, level, speaking, nowSec, { xLeft: 30 });
+      cs.actorRect = { x: 0, y: 0, w: Math.round(topX), h: H };
+      cs.actorCoverage = Math.round((topX * H) / (W * H) * 1000) / 1000;
+      cs.productMedia = drewP;
+      cs.zoom = Math.round(az * 1000) / 1000;
+      frame = { x: 0, y: 0, w: Math.round(topX), h: H, s: 1 };
+      zoomState = az;
+
+    } else if(isDemoScene(sc)){
+      // ===== 3·4장면(사용 시연) — 상품 클로즈업 + 배우 리액션 교차 컷 =====
+      var DL = demoLayout(layoutT);
+      var eD = cineEaseOut(p);
+      var bgz = ctx.createLinearGradient(0, 0, W, H);
+      bgz.addColorStop(0, theme.bg1); bgz.addColorStop(1, theme.bg2);
+      ctx.fillStyle = bgz; ctx.fillRect(0, 0, W, H);
+      var bgZoom = 1.08 + 0.10 * e;
+      var bgPan = (p - 0.5) * -36;
+      var drewBg = cineMediaDraw(ctx, item, 0, 0, W, H, bgZoom, 0.5, 0.5, bgPan, 0);
+      if(!drewBg) drawCinemaTitleBg(ctx, theme, sc, idx, p, DL);
+      // 스포트라이트 + 상품 클로즈업 돋보기
+      var spotDrew = drawCineDemoSpotlight(ctx, theme, sc, idx, p, t, DL, drewBg ? item : null);
+      // 영화톤 페이드
+      cineTopFade(ctx, 180, 0.58);
+      cineBottomFade(ctx, theme, 0.68, 0.9);
+      // 배우 리액션 교차 컷
+      var ins = drawCineReactionInset(ctx, theme, actor, rec, sc, idx, p, t, lip, nowSec, DL, layoutT);
+      // STEP 카드 · 배지 · 포인터
+      drawDemoOverlay(ctx, theme, sc, idx, p, t, layoutT);
+      cs.productMedia = drewBg || spotDrew;
+      cs.spot = { cx: DL.spotCx, cy: Math.round(DL.spotCy), r: Math.round(DL.spotR) };
+      cs.actorRect = ins.insetRect; cs.actorCoverage = Math.round((ins.insetRect.w * ins.insetRect.h) / (W * H) * 1000) / 1000;
+      cs.insetRect = ins.insetRect; cs.insetAlpha = ins.insetAlpha;
+      cs.zoom = Math.round((spotDrew ? 1.36 + 0.10 * e : bgZoom) * 1000) / 1000;
+      frame = { x: ins.insetRect.x, y: ins.insetRect.y, w: ins.insetRect.w, h: ins.insetRect.h, s: 1 };
+      zoomState = cs.zoom;
+
+    } else {
+      // ===== 5·6장면(가격·혜택 / 마무리) — 황금빛 히어로 엔딩 컷 =====
+      var zOut = 1.16 - 0.14 * cineEaseOut(p); // 서서히 줌아웃하며 안정
+      ctx.save();
+      ctx.translate(W / 2, H / 2); ctx.scale(zOut, zOut); ctx.translate(-W / 2, -H / 2);
+      var hg = ctx.createLinearGradient(0, 0, W, H);
+      hg.addColorStop(0, '#2a1b0c'); hg.addColorStop(0.5, theme.bg1); hg.addColorStop(1, '#1a1408');
+      ctx.fillStyle = hg; ctx.fillRect(-40, -40, W + 80, H + 80);
+      var panH = (p - 0.5) * -20;
+      var hTopX = 372 + panH, hBotX = 400 + panH;
+      // 왼쪽: 상품 히어로
+      ctx.save();
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(hTopX, 0); ctx.lineTo(hBotX, H); ctx.lineTo(0, H); ctx.closePath(); ctx.clip();
+      var drewH = cineMediaDraw(ctx, item, -20, -20, 430, H + 40, 1.06 + 0.08 * (1 - p), 0.5, 0.5, 0, (p - 0.5) * 16);
+      if(drewH){
+        var gg = ctx.createLinearGradient(0, 0, 400, H);
+        gg.addColorStop(0, 'rgba(255,182,72,0.30)'); gg.addColorStop(0.5, 'rgba(255,150,40,0.10)'); gg.addColorStop(1, 'rgba(40,16,0,0.44)');
+        ctx.fillStyle = gg; ctx.fillRect(-40, -40, 470, H + 80);
+      } else {
+        cineHeroProductText(ctx, theme);
+      }
+      ctx.restore();
+      // 오른쪽: 배우
+      ctx.save();
+      ctx.beginPath(); ctx.moveTo(hTopX, 0); ctx.lineTo(W, 0); ctx.lineTo(W, H); ctx.lineTo(hBotX, H); ctx.closePath(); ctx.clip();
+      var haz = 1.05 + 0.06 * e + (ph === 'cta' ? 0.05 * cineEaseOut(p) : 0);
+      cineDrawActorPhoto(ctx, actor, rec, hTopX - 60, 0, W - hTopX + 90, H, haz, 0.5, 0.36, panH * 0.4, 0);
+      var hag = ctx.createLinearGradient(hTopX, 0, W, H);
+      hag.addColorStop(0, 'rgba(255,190,90,0.24)'); hag.addColorStop(0.55, 'rgba(255,170,60,0.04)'); hag.addColorStop(1, 'rgba(30,12,0,0.40)');
+      ctx.fillStyle = hag; ctx.fillRect(hTopX - 70, -40, W - hTopX + 140, H + 80);
+      ctx.restore();
+      // 금빛 대각선
+      ctx.save();
+      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,224,150,0.95)';
+      ctx.shadowColor = 'rgba(255,190,90,0.95)'; ctx.shadowBlur = 24;
+      ctx.beginPath(); ctx.moveTo(hTopX, 0); ctx.lineTo(hBotX, H); ctx.stroke();
+      ctx.restore();
+      ctx.restore(); // scale
+      drawCineRays(ctx, t, W * 0.5, '255,205,110', 0.62 + 0.18 * level);
+      drawCineBokeh(ctx, t, { count: 22, seed: idx + 3.1, color: '255,206,120', color2: '255,170,90', scale: 1.15 });
+      cineTopFade(ctx, 200, 0.60);
+      cineBottomFade(ctx, theme, 0.62, 1);
+      if(speaking) drawCineEdgeGlow(ctx, theme.accent, 0.14 + 0.18 * level);
+      var lyH3 = cineLowerThirdY(layoutT);
+      drawCineActingChip(ctx, theme, sc, ph, 404, lyH3 - 46, 292, 'left');
+      cineLowerThird(ctx, theme, actor, layoutT, level, speaking, nowSec, { xLeft: 404, noEq: true });
+      cs.actorRect = { x: Math.round(hTopX), y: 0, w: Math.round(W - hTopX), h: H };
+      cs.actorCoverage = Math.round(((W - hTopX) * H) / (W * H) * 1000) / 1000;
+      cs.productMedia = drewH;
+      cs.zoom = Math.round(zOut * 1000) / 1000;
+      frame = { x: Math.round(hTopX), y: 0, w: Math.round(W - hTopX), h: H, s: 1 };
+      zoomState = zOut;
+    }
+
+    // 상태 기록(검증·디버그용)
+    lastModelState = {
+      model: 'actor', who: actor.id, actor: actor.id, actorName: actor.name, actorImg: rec.state,
+      pose: poseForScene(sc, idx), lipOpen: lip.speaking ? lip.open : 0, speaking: speaking, src: lip.src,
+      blink: 0, sceneIdx: idx, phase: ph, demo: isDemoScene(sc), t: t,
+      cx: frame.x + frame.w / 2, cy: frame.y + frame.h / 2, sc: 1, frame: frame,
+      sceneZoom: zoomState, speakingLevel: level, actingNote: sc.actingNote || '',
+      layout: layout, actorCoverage: cs.actorCoverage, insetAlpha: cs.insetAlpha,
+      demoStep: isDemoScene(sc) ? demoBadgeText(sc) : '',
+      demoActive: isDemoScene(sc) ? demoActiveStep(sc, p) : -1,
+      demoSteps: isDemoScene(sc) ? demoStepsOf(sc) : []
+    };
+    lastCinemaState = cs;
+    if(typeof window !== 'undefined'){ window.__shortsModelState = lastModelState; window.__shortsCinemaState = cs; }
+    return cs;
+  }
+
+  // 영화 마감: 컬러 그레이딩 · 비네팅 · 필름 그레인 · 레터박스 · 엔딩 페이드
+  function drawFilmFinish(ctx, theme, sc, p, t){
+    var W = S_W, H = S_H;
+    if(theme.film){
+      ctx.save();
+      try{ ctx.globalCompositeOperation = 'soft-light'; }catch(e){}
+      var g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, 'rgba(24,60,112,0.46)');
+      g.addColorStop(0.45, 'rgba(0,0,0,0)');
+      g.addColorStop(1, 'rgba(255,142,42,0.46)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      var v = ctx.createRadialGradient(W / 2, H * 0.46, H * 0.26, W / 2, H * 0.5, H * 0.72);
+      v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(0.70, 'rgba(0,0,0,0.20)'); v.addColorStop(1, 'rgba(0,0,0,0.68)');
+      ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+      drawFilmGrain(ctx, t, 0.14);
+      ctx.fillStyle = '#04050a'; ctx.fillRect(0, 0, W, 46); ctx.fillRect(0, H - 52, W, 40);
+      ctx.fillStyle = hexToRgba(theme.accent, 0.55);
+      ctx.fillRect(0, 46, W, 2); ctx.fillRect(0, H - 54, W, 2);
+    } else {
+      var v2 = ctx.createRadialGradient(W / 2, H * 0.46, H * 0.30, W / 2, H * 0.5, H * 0.74);
+      v2.addColorStop(0, 'rgba(0,0,0,0)'); v2.addColorStop(1, theme.key === 'white' ? 'rgba(60,30,20,0.16)' : 'rgba(0,0,0,0.40)');
+      ctx.fillStyle = v2; ctx.fillRect(0, 0, W, H);
+      if(theme.key !== 'white'){
+        ctx.fillStyle = 'rgba(4,5,10,0.92)'; ctx.fillRect(0, 0, W, 34); ctx.fillRect(0, H - 44, W, 32);
+      }
+    }
+    // 마지막 엔딩 페이드 아웃 (행동 유도 장면 끝)
+    if((theme.film || isCinemaActor()) && sc.phase === 'cta'){
+      var fa = cineSmooth(0.84, 1.0, p);
+      if(fa > 0){
+        ctx.fillStyle = 'rgba(0,0,0,' + Math.min(1, fa * fa).toFixed(3) + ')';
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+  }
+
+  // 장면 전환 빛 번짐(필름 라이트 리크 + 부드러운 플래시)
+  function drawLightLeak(ctx, q, t){
+    var W = S_W, H = S_H;
+    var s = Math.sin(Math.PI * cineClamp01(q));
+    if(s <= 0) return;
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,244,224,' + (0.20 * s).toFixed(3) + ')';
+    ctx.fillRect(0, 0, W, H);
+    try{ ctx.globalCompositeOperation = 'lighter'; }catch(e){}
+    var band = ctx.createLinearGradient(0, 0, W, 0);
+    band.addColorStop(0, 'rgba(255,150,60,0)');
+    band.addColorStop(0.25, 'rgba(255,170,80,' + (0.50 * s).toFixed(3) + ')');
+    band.addColorStop(0.5, 'rgba(255,236,190,' + (0.78 * s).toFixed(3) + ')');
+    band.addColorStop(0.75, 'rgba(255,170,80,' + (0.46 * s).toFixed(3) + ')');
+    band.addColorStop(1, 'rgba(255,150,60,0)');
+    ctx.save();
+    ctx.translate(W * (-0.45 + 1.9 * q), H * 0.5);
+    ctx.rotate(-0.38);
+    ctx.fillStyle = band;
+    ctx.fillRect(-W * 0.32, -H, W * 0.64, H * 2);
+    ctx.restore();
+    var orbs = [[W * (-0.1 + 1.2 * q), H * 0.26, 190, '255,210,150', 0.52], [W * (0.9 - 0.5 * q), H * 0.7, 240, '255,170,90', 0.40]];
+    for(var i = 0; i < orbs.length; i++){
+      var o = orbs[i];
+      var g = ctx.createRadialGradient(o[0], o[1], 0, o[0], o[1], o[2]);
+      g.addColorStop(0, 'rgba(' + o[3] + ',' + (o[4] * s).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(' + o[3] + ',0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(o[0], o[1], o[2], 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 한 장면을 그대로 렌더링 (전환 합성용 임시 캔버스에서도 호출)
+  function renderSceneFrame(ctx, t, allowPlay){
+    if(!state.generated || !state.scenes.length) return;
+    var W = S_W, H = S_H;
     var total = totalDuration();
     if(total <= 0) return;
     t = studioClamp(t, 0, total - 0.001);
@@ -7843,31 +8590,97 @@
     if(allowPlay) syncSceneVideos(idx); else pauseAllVideos();
     var lip = computeLip(t, allowPlay, idx);
     var modelOn = studio.model !== 'off';
+    var cinemaActor = isCinemaActor();
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+    try{ ctx.filter = 'none'; }catch(e){}
+    try{ ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; }catch(e){}
     ctx.fillStyle = theme.bg1; ctx.fillRect(0, 0, W, H);
-    drawBackdrop(ctx, theme, sc, idx, p, modelOn);
-    var scrim = ctx.createLinearGradient(0, 0, 0, H);
-    scrim.addColorStop(0, 'rgba(0,0,0,0.30)');
-    scrim.addColorStop(0.24, 'rgba(0,0,0,0)');
-    scrim.addColorStop(0.66, 'rgba(0,0,0,0)');
-    scrim.addColorStop(1, 'rgba(0,0,0,0.46)');
-    ctx.fillStyle = scrim; ctx.fillRect(0, 0, W, H);
-    if(idx > 0 && p < 0.055){
-      ctx.fillStyle = 'rgba(255,255,255,' + (0.20 * (1 - p / 0.055)).toFixed(3) + ')';
-      ctx.fillRect(0, 0, W, H);
-    }
     var layoutT = sceneTextLayout(ctx, sc);
-    drawDemoSpotlight(ctx, theme, sc, idx, p, t, layoutT);
-    drawTopBadge(ctx, theme);
-    if(modelOn) drawStoryChip(ctx, theme, sc, idx);
-    drawModelLayer(ctx, theme, sc, idx, p, t, lip, layoutT);
-    drawDemoOverlay(ctx, theme, sc, idx, p, t, layoutT);
-    drawSceneText(ctx, theme, sc, idx, p);
+    if(cinemaActor){
+      drawCinemaScene(ctx, theme, sc, idx, p, t, lip, layoutT);
+      drawTopBadge(ctx, theme);
+      if(modelOn) drawStoryChip(ctx, theme, sc, idx);
+      drawSceneText(ctx, theme, sc, idx, p);
+    } else {
+      lastCinemaState = null;
+      if(typeof window !== 'undefined') window.__shortsCinemaState = null;
+      drawBackdrop(ctx, theme, sc, idx, p, modelOn);
+      var scrim = ctx.createLinearGradient(0, 0, 0, H);
+      scrim.addColorStop(0, 'rgba(0,0,0,0.30)');
+      scrim.addColorStop(0.24, 'rgba(0,0,0,0)');
+      scrim.addColorStop(0.66, 'rgba(0,0,0,0)');
+      scrim.addColorStop(1, 'rgba(0,0,0,0.46)');
+      ctx.fillStyle = scrim; ctx.fillRect(0, 0, W, H);
+      drawDemoSpotlight(ctx, theme, sc, idx, p, t, layoutT);
+      drawTopBadge(ctx, theme);
+      if(modelOn) drawStoryChip(ctx, theme, sc, idx);
+      drawModelLayer(ctx, theme, sc, idx, p, t, lip, layoutT);
+      if(theme.film) drawCineBokeh(ctx, t, { count: 14, seed: idx + 0.7 });
+      drawDemoOverlay(ctx, theme, sc, idx, p, t, layoutT);
+      drawSceneText(ctx, theme, sc, idx, p);
+    }
+    drawFilmFinish(ctx, theme, sc, p, t);
     ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fillRect(0, H - 10, W, 10);
     ctx.fillStyle = theme.accent; ctx.fillRect(0, H - 10, Math.round(W * (t / total)), 10);
     ctx.restore();
+  }
+
+  function cineGetCanvas(key){
+    var cv = cine[key];
+    if(!cv){
+      cv = document.createElement('canvas'); cv.width = S_W; cv.height = S_H; // 화면에 붙이지 않는 임시 캔버스
+      cv._ctx = null;
+      try{ cv._ctx = cv.getContext('2d', { alpha: false }); }catch(e){ cv._ctx = null; }
+      if(!cv._ctx){ try{ cv._ctx = cv.getContext('2d'); }catch(e2){ cv._ctx = null; } }
+      cine[key] = cv;
+    }
+    return cv;
+  }
+
+  function drawFrame(t, allowPlay){
+    if(!studioCtx || !state.generated || !state.scenes.length) return;
+    var ctx = studioCtx, W = S_W, H = S_H;
+    var total = totalDuration();
+    if(total <= 0) return;
+    t = studioClamp(t, 0, total - 0.001);
+    var idx = sceneIndexAt(t);
+    var sc = state.scenes[idx];
+    var local = t - sc.start;
+    if(idx > 0 && local < CINE_TRANS){
+      // 0.35초 크로스 디졸브 + 필름 빛 번짐(라이트 리크)
+      var q = studioClamp(local / CINE_TRANS, 0, 1);
+      var qs = q * q * (3 - 2 * q);
+      var prevT = state.scenes[idx - 1].end - 0.001;
+      var prevCv = cineGetCanvas('prev'), curCv = cineGetCanvas('cur');
+      if(!prevCv._ctx || !curCv._ctx){ renderSceneFrame(ctx, t, allowPlay); return; }
+      renderSceneFrame(prevCv._ctx, prevT, allowPlay);
+      var prevState = lastCinemaState;
+      renderSceneFrame(curCv._ctx, t, allowPlay);
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+      try{ ctx.filter = 'none'; }catch(e){}
+      ctx.drawImage(prevCv, 0, 0);
+      ctx.globalAlpha = qs;
+      ctx.drawImage(curCv, 0, 0);
+      ctx.globalAlpha = 1;
+      ctx.restore();
+      drawLightLeak(ctx, q, t);
+      if(lastCinemaState){
+        lastCinemaState.transition = { active: true, q: Math.round(q * 1000) / 1000, dissolve: Math.round(qs * 1000) / 1000, leak: Math.round(Math.sin(Math.PI * q) * 1000) / 1000, fromIdx: idx - 1, toIdx: idx, fromLayout: prevState ? prevState.layout : '' };
+        if(typeof window !== 'undefined') window.__shortsCinemaState = lastCinemaState;
+        if(window.__shortsModelState) window.__shortsModelState.transition = lastCinemaState.transition;
+      }
+      return;
+    }
+    renderSceneFrame(ctx, t, allowPlay);
+    if(lastCinemaState){
+      lastCinemaState.transition = { active: false, q: 0, dissolve: 0, leak: 0 };
+      if(typeof window !== 'undefined') window.__shortsCinemaState = lastCinemaState;
+    }
   }
   function drawBackdrop(ctx, theme, sc, idx, p, modelOn){
     var W = S_W, H = S_H;
@@ -8015,29 +8828,56 @@
     var L = sceneTextLayout(ctx, sc);
     if(!L) return;
     var h = L.h, b = L.b, hLh = L.hLh, bLh = L.bLh, gap = L.gap, contentH = L.contentH, padY = L.padY, yTop = L.yTop;
-    var entry = p < 0.12 ? (1 - p / 0.12) : 0;
-    var lift = Math.round(entry * 20);
+    // 영화 예고편/CF 자막처럼: 아래에서 부드럽게 떠오르며 0.14초에 걸쳐 또렷해진다
+    var enter = studioClamp(p / 0.14, 0, 1);
+    var ee = 1 - Math.pow(1 - enter, 3);
+    var film = !!theme.film;
+    var lift = Math.round((1 - ee) * 28);
     var bx = 12, by = yTop - padY + lift, bw = W - 24, bh = contentH + padY * 2 - 4;
     ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,0.30)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 10;
+    ctx.globalAlpha = 0.15 + 0.85 * ee;
+    ctx.shadowColor = film ? 'rgba(0,0,0,0.55)' : 'rgba(0,0,0,0.30)'; ctx.shadowBlur = film ? 32 : 26; ctx.shadowOffsetY = 10;
     ctx.fillStyle = theme.box;
     roundRect(ctx, bx, by, bw, bh, 34); ctx.fill();
     ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-    ctx.lineWidth = 3; ctx.strokeStyle = theme.border;
+    ctx.lineWidth = film ? 2.2 : 3; ctx.strokeStyle = theme.border;
     roundRect(ctx, bx, by, bw, bh, 34); ctx.stroke();
+    if(film){
+      // 시네마 자막 테두리 위 얇은 금빛 하이라이트
+      var lg = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+      lg.addColorStop(0, hexToRgba(theme.accent, 0)); lg.addColorStop(0.5, hexToRgba(theme.accent, 0.75)); lg.addColorStop(1, hexToRgba(theme.accent, 0));
+      ctx.fillStyle = lg; ctx.fillRect(bx + 40, by - 1, bw - 80, 3);
+    }
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     var baseY = yTop + lift;
-    ctx.font = font(900, h.size);
-    ctx.lineWidth = Math.max(4, h.size * 0.11); ctx.strokeStyle = theme.textStroke;
+    var hs = h.size;
+    ctx.font = font(900, hs);
+    ctx.lineWidth = Math.max(4, hs * 0.11); ctx.strokeStyle = theme.textStroke;
     h.lines.forEach(function(ln, i){
       var yy = baseY + hLh * i + hLh / 2;
       ctx.strokeText(ln, W / 2, yy);
-      ctx.fillStyle = theme.ink; ctx.fillText(ln, W / 2, yy);
+      if(film){
+        var tg = ctx.createLinearGradient(0, yy - hs * 0.62, 0, yy + hs * 0.62);
+        tg.addColorStop(0, '#ffffff'); tg.addColorStop(0.55, '#fff4d8'); tg.addColorStop(1, '#ffd98a');
+        ctx.fillStyle = tg;
+        ctx.shadowColor = hexToRgba(theme.accent, 0.55); ctx.shadowBlur = 18;
+        ctx.fillText(ln, W / 2, yy);
+        ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
+      } else {
+        ctx.fillStyle = theme.ink; ctx.fillText(ln, W / 2, yy);
+      }
     });
+    // 머리말 아래 점점 길어지는 금빛 강조선
+    var ulW = Math.min(190, 60 + 130 * ee);
+    var ulY = baseY + h.lines.length * hLh + (b ? 5 : 6);
+    var ug = ctx.createLinearGradient(W / 2 - ulW / 2, 0, W / 2 + ulW / 2, 0);
+    ug.addColorStop(0, hexToRgba(theme.accent, 0)); ug.addColorStop(0.5, hexToRgba(theme.accent, 0.95)); ug.addColorStop(1, hexToRgba(theme.accent, 0));
+    ctx.fillStyle = ug; roundRect(ctx, W / 2 - ulW / 2, ulY, ulW, 5, 2.5); ctx.fill();
     if(b){
       var bStart = baseY + h.lines.length * hLh + gap;
       ctx.font = font(700, b.size);
       ctx.lineWidth = Math.max(3, b.size * 0.10);
+      ctx.strokeStyle = theme.textStroke;
       b.lines.forEach(function(ln, i){
         var yy = bStart + bLh * i + bLh / 2;
         ctx.strokeText(ln, W / 2, yy);
@@ -8817,6 +9657,18 @@
   }
 
   if(typeof window !== 'undefined'){
+    window.__shortsCinemaAPI = {
+      draw: function(t, allowPlay){
+        var total = totalDuration();
+        preview.t = studioClamp(Number(t) || 0, 0, Math.max(0, total - 0.001));
+        drawFrame(preview.t, !!allowPlay);
+        updatePreviewUI();
+        return { t: preview.t, total: total, model: window.__shortsModelState || null, cinema: window.__shortsCinemaState || null };
+      },
+      scenes: function(){ return (state.scenes || []).map(function(s){ return { phase: s.phase, start: s.start, end: s.end, sub: s.sub, line: s.line, actingNote: s.actingNote || '', demoStep: s.demoStep || '' }; }); },
+      state: function(){ return { theme: studio.theme, model: studio.model, pos: studio.pos, themeFilm: !!(THEMES[studio.theme] && THEMES[studio.theme].film), transDur: CINE_TRANS, layouts: CINE_LAYOUT_LABEL }; },
+      setTheme: function(k){ if(THEMES[k]){ studio.theme = k; refreshStudioPreviewSoon(); } return studio.theme; }
+    };
     window.__shortsActorAPI = {
       list: function(){ return ACTORS.map(function(a){ return { id: a.id, name: a.name, age: a.age, role: a.role, outfit: a.outfit, hint: a.hint, img: actorImagePath(a) }; }); },
       recommend: function(inp){ var r = recommendActor(inp || state.input || readForm()); return { id: r.actor.id, name: r.actor.name, score: r.score, hits: r.hits, matched: r.matched }; },
