@@ -83,6 +83,27 @@
     font-weight:900;font-size:12px;letter-spacing:-.01em;
     box-shadow:0 2px 8px rgba(20,10,70,.22);
   }
+  .header-actions{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+    margin-top:12px;
+  }
+  .header-share-btn{
+    display:flex;align-items:center;justify-content:center;gap:5px;
+    min-height:46px;padding:9px 8px;border-radius:14px;
+    border:1.5px solid rgba(255,255,255,.34);
+    background:rgba(255,255,255,.14);color:#fff;
+    font-size:12.8px;font-weight:900;letter-spacing:-.02em;line-height:1.2;
+    white-space:nowrap;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);
+    -webkit-tap-highlight-color:transparent;
+    transition:transform .08s ease,background .15s ease;
+  }
+  .header-share-btn:active{transform:translateY(1px);}
+  .header-share-btn.primary{
+    background:#fff;color:var(--violet-deep);border-color:#fff;
+    box-shadow:0 4px 14px rgba(20,10,70,.24);
+  }
+  .header-share-btn:focus-visible{outline:2px solid #ffe08a;outline-offset:2px;}
 
   /* 탭 */
   .tab-bar{
@@ -400,6 +421,8 @@
 
   @media (max-width:380px){
     .brand h1{font-size:19.5px;}
+    .header-actions{gap:6px;margin-top:11px;}
+    .header-share-btn{font-size:11.8px;padding:8px 6px;min-height:44px;gap:4px;}
     .wrap{padding:12px 11px 30px;}
     .card{padding:14px 13px;}
     .tab-btn{font-size:11px;padding:8px 3px;}
@@ -423,9 +446,13 @@
       </div>
     </div>
     <div class="header-badges">
-      <span class="badge-pill version-badge" id="appVersionBadge">버전 12.21 · 콘텐츠 작업실</span>
+      <span class="badge-pill version-badge" id="appVersionBadge">버전 12.21 · 상단 공유</span>
       <span class="badge-pill">가입 없음 · 무료</span>
       <span class="badge-pill">기록은 이 브라우저에만 저장</span>
+    </div>
+    <div class="header-actions" role="group" aria-label="작업실 공유와 파일 보내기">
+      <button type="button" id="topShareBtn" class="header-share-btn primary">🔗 작업실 공유</button>
+      <button type="button" id="topFileBtn" class="header-share-btn">📥 파일로 보내기</button>
     </div>
   </div>
 </header>
@@ -1831,7 +1858,7 @@
     showToast('텍스트 파일로 저장했어요.');
   }
 
-  async function downloadSelf(){
+  async function fetchSelfHtml(){
     var html = '';
     try{
       var u = location.href.split('#')[0].split('?')[0];
@@ -1841,16 +1868,56 @@
     }catch(e){
       html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
     }
+    return html;
+  }
+
+  function saveSelfFile(html, fileName){
     var blob = new Blob([html], {type:'text/html;charset=utf-8'});
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
-    a.download = '나만의-콘텐츠-작업실.html';
+    a.download = fileName;
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+  }
+
+  async function downloadSelf(){
+    var html = await fetchSelfHtml();
+    saveSelfFile(html, '나만의-콘텐츠-작업실.html');
     showToast('단일 파일로 내려받았어요. 폰이나 컴퓨터에서 바로 열 수 있어요.');
+  }
+
+  async function sendSelfFile(){
+    var html = await fetchSelfHtml();
+    saveSelfFile(html, '나만의콘텐츠작업실.html');
+    showToast('나만의콘텐츠작업실.html 파일로 내려받았어요. 카톡·메일로 보내거나 폰에서 바로 열 수 있어요.');
+  }
+
+  async function shareTop(){
+    var url = currentPageUrl();
+    var data = {title:'나만의 콘텐츠 작업실', text:'트렌드 찾기·대본 작성·말투 검수·복사까지 무료로', url:url};
+    var hasShare = !!(navigator.share && typeof navigator.share === 'function');
+    if(hasShare){
+      try{
+        await navigator.share(data);
+        showToast('공유 창을 열었어요. 원하는 앱을 골라 보내 주세요.');
+        return;
+      }catch(e){
+        if(e && e.name === 'AbortError'){
+          var okCancel = await copyText(url);
+          showToast(okCancel ? '공유를 취소해서 작업실 주소를 복사했어요. 원하는 곳에 붙여넣어 주세요.' : '공유를 취소했어요. 주소를 직접 복사해 주세요.');
+          return;
+        }
+      }
+    }
+    var ok = await copyText(url);
+    if(ok){
+      showToast(hasShare ? '공유 창을 열지 못해서 작업실 주소를 복사했어요. 원하는 곳에 붙여넣어 주세요.' : '공유 창이 없어서 작업실 주소를 복사했어요. 원하는 곳에 붙여넣어 주세요.');
+    }else{
+      showToast('주소를 직접 복사해 주세요.');
+    }
   }
 
   async function sharePage(){
@@ -2107,6 +2174,8 @@
       }
     });
 
+    $('#topShareBtn').addEventListener('click', shareTop);
+    $('#topFileBtn').addEventListener('click', sendSelfFile);
     $('#downloadSelfBtn').addEventListener('click', downloadSelf);
     $('#shareBtn').addEventListener('click', sharePage);
     $('#copyUrlBtn').addEventListener('click', function(){
