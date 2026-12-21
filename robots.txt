@@ -3,5 +3,6 @@ Allow: /
 Disallow: /arcana-live/promo/
 Disallow: /arcana-live/sql/
 Disallow: /shorts/
+Disallow: /studio/
 
 Sitemap: https://ddakdagury80-crypto.github.io/arcana-live/sitemap.xml

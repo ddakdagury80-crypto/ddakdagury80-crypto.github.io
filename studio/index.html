@@ -1,0 +1,2144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3b2bb3">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>나만의 콘텐츠 작업실</title>
+<style>
+  :root{
+    --bg:#f4f2ff;
+    --card:#ffffff;
+    --ink:#1e1b3a;
+    --ink-2:#4a4468;
+    --muted:#7a7398;
+    --line:#e8e3fb;
+    --line-soft:#f1edfd;
+    --violet:#5b43d6;
+    --violet-deep:#3b2bb3;
+    --violet-soft:#efebff;
+    --pink:#ff4d8d;
+    --pink-soft:#ffe8f0;
+    --amber:#b06400;
+    --amber-soft:#fff3dc;
+    --green:#0c8560;
+    --green-soft:#e2f7ee;
+    --red:#d9304f;
+    --shadow:0 6px 22px rgba(59,43,179,.08);
+    --radius:20px;
+  }
+  *,*::before,*::after{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","맑은 고딕",sans-serif;
+    font-size:16px;line-height:1.55;
+    -webkit-tap-highlight-color:transparent;
+    overflow-x:hidden;
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+  }
+  .hidden{display:none !important;}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+  button,input,textarea,select{font-family:inherit;color:inherit;max-width:100%;}
+  button{cursor:pointer;}
+  h1,h2,h3,p{margin:0;}
+  ul{margin:0;padding:0;}
+
+  /* 머리말 */
+  .app-header{
+    background:
+      radial-gradient(120px 120px at 88% 12%, rgba(255,255,255,.18), transparent 70%),
+      radial-gradient(160px 160px at 8% 92%, rgba(255,123,180,.28), transparent 70%),
+      linear-gradient(140deg,#241d6b 0%,#4b36c7 55%,#7a5cff 100%);
+    color:#fff;
+    padding:calc(18px + env(safe-area-inset-top,0px)) 14px 22px;
+    border-radius:0 0 28px 28px;
+    box-shadow:0 10px 26px rgba(59,43,179,.24);
+  }
+  .header-inner{max-width:560px;margin:0 auto;}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand-icon{
+    flex:none;width:48px;height:48px;border-radius:16px;
+    background:rgba(255,255,255,.16);
+    display:flex;align-items:center;justify-content:center;
+    font-size:26px;line-height:1;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);
+  }
+  .brand h1{margin:0;font-size:21px;font-weight:900;letter-spacing:-.02em;line-height:1.25;}
+  .brand .tagline{margin:3px 0 0;font-size:12.4px;font-weight:600;color:rgba(255,255,255,.92);letter-spacing:-.01em;}
+  .header-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:13px;}
+  .badge-pill{
+    font-size:11.3px;font-weight:700;line-height:1.3;
+    background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.22);
+    padding:4px 9px;border-radius:999px;white-space:nowrap;
+  }
+  .badge-pill.version-badge{
+    background:#fff;color:var(--violet-deep);border-color:#fff;
+    font-weight:900;font-size:12px;letter-spacing:-.01em;
+    box-shadow:0 2px 8px rgba(20,10,70,.22);
+  }
+
+  /* 탭 */
+  .tab-bar{
+    position:sticky;top:0;z-index:60;
+    background:rgba(244,242,255,.94);
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+    padding:9px 12px 8px;
+    border-bottom:1px solid rgba(232,227,251,.9);
+  }
+  .tab-inner{
+    max-width:560px;margin:0 auto;
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
+    background:#e9e4fb;border-radius:16px;padding:4px;
+  }
+  .tab-btn{
+    border:0;background:transparent;border-radius:12px;
+    padding:9px 4px;font-size:11.6px;font-weight:800;line-height:1.25;
+    color:var(--ink-2);letter-spacing:-.02em;
+    min-height:42px;
+  }
+  .tab-btn.active{
+    background:linear-gradient(135deg,#5b43d6,#7c5cff);
+    color:#fff;box-shadow:0 4px 12px rgba(91,67,214,.28);
+  }
+
+  /* 본문 */
+  .wrap{width:100%;max-width:560px;margin:0 auto;padding:14px 14px 34px;}
+  .card{
+    scroll-margin-top:74px;
+    background:var(--card);border-radius:var(--radius);
+    padding:16px;box-shadow:var(--shadow);
+    border:1px solid rgba(232,227,251,.7);
+    margin-bottom:14px;
+  }
+  .notice-bar{
+    background:var(--amber-soft);color:#6b4300;
+    border:1px solid #ffe3b0;border-radius:14px;
+    font-size:12.2px;font-weight:600;line-height:1.55;
+    padding:10px 12px;margin-bottom:14px;
+  }
+  .sec-head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;}
+  .sec-title{font-size:16.5px;font-weight:900;letter-spacing:-.02em;line-height:1.35;}
+  .sec-sub{font-size:12px;color:var(--muted);font-weight:600;line-height:1.5;margin-top:3px;}
+  .sub-title{font-size:13.5px;font-weight:900;letter-spacing:-.01em;}
+  .mini-label{font-size:11px;font-weight:800;color:var(--violet);background:var(--violet-soft);padding:3px 8px;border-radius:999px;display:inline-block;}
+
+  /* 칩 */
+  .chip-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px;}
+  .chip{
+    border:1px solid var(--line);background:#fff;color:var(--ink-2);
+    border-radius:999px;padding:8px 12px;font-size:12.3px;font-weight:800;
+    line-height:1.25;white-space:nowrap;letter-spacing:-.01em;
+  }
+  .chip.active{
+    background:linear-gradient(135deg,#5b43d6,#7c5cff);
+    color:#fff;border-color:transparent;
+    box-shadow:0 4px 12px rgba(91,67,214,.26);
+  }
+  .cat-row{
+    flex-wrap:nowrap;overflow-x:auto;padding:2px 2px 8px;margin:8px -2px 4px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .cat-row::-webkit-scrollbar{display:none;}
+  .cat-row .chip{flex:none;}
+
+  .radar-status-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-top:10px;}
+  .radar-status{font-size:11.6px;font-weight:700;color:var(--ink-2);background:var(--line-soft);border-radius:10px;padding:7px 9px;line-height:1.45;flex:1;min-width:0;}
+  .radar-status[data-live="ok"]{background:var(--green-soft);color:var(--green);}
+  .radar-status[data-live="fallback"]{background:var(--violet-soft);color:var(--violet-deep);}
+  .live-strip{background:linear-gradient(135deg,#fff4f8,#f4f1ff);border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:10px;}
+  .live-head{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11.6px;font-weight:900;color:var(--violet-deep);}
+  .live-note{font-weight:600;color:var(--muted);font-size:10.8px;}
+  .live-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+  .live-chip{border:1px solid #e3dcff;background:#fff;color:var(--ink);border-radius:999px;padding:6px 10px;font-size:12px;font-weight:800;}
+  .live-chip::after{content:' →';color:var(--violet);}
+
+  /* 트렌드 카드 */
+  .trend-list{display:grid;gap:10px;margin-top:10px;}
+  .trend-card{border:1px solid var(--line);border-radius:18px;padding:13px;background:#fff;position:relative;}
+  .trend-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .trend-rank{width:26px;height:26px;border-radius:9px;background:var(--violet-soft);color:var(--violet-deep);display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:900;flex:none;}
+  .trend-cat{font-size:11px;font-weight:800;color:var(--muted);}
+  .status-pill{margin-left:auto;font-size:10.6px;font-weight:900;padding:4px 8px;border-radius:999px;white-space:nowrap;}
+  .status-pill.hot{background:linear-gradient(135deg,#ff5b84,#ff8a4c);color:#fff;box-shadow:0 3px 8px rgba(255,91,132,.24);}
+  .status-pill.up{background:var(--green-soft);color:var(--green);}
+  .trend-title{font-size:15.5px;font-weight:900;letter-spacing:-.02em;margin-top:8px;line-height:1.35;}
+  .trend-summary{font-size:12.4px;color:var(--ink-2);font-weight:600;line-height:1.55;margin-top:4px;}
+  .score-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;font-weight:700;color:var(--muted);margin-top:8px;}
+  .score-line b{color:var(--ink-2);}
+  .score-line b.today{color:var(--violet-deep);}
+  .delta{color:var(--green);font-weight:900;}
+  .trend-meta-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:9px;}
+  .pill{font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;background:var(--line-soft);color:var(--ink-2);white-space:nowrap;}
+  .pill-violet{background:var(--violet-soft);color:var(--violet-deep);}
+  .pill-pink{background:var(--pink-soft);color:#b41e56;}
+  .vacancy-row{display:flex;align-items:center;gap:6px;margin-top:9px;font-size:11.3px;font-weight:800;color:var(--ink-2);}
+  .vacancy-label{color:var(--muted);}
+  .vacancy-bar{flex:1;min-width:40px;height:6px;border-radius:999px;background:var(--line-soft);overflow:hidden;}
+  .vacancy-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#7c5cff,#ff6b9d);}
+  .trend-basis{font-size:11.8px;color:var(--ink-2);background:#faf9ff;border:1px dashed var(--line);border-radius:11px;padding:8px 10px;line-height:1.5;margin-top:9px;}
+  .trend-basis b{color:var(--violet-deep);}
+  .trend-make-btn{
+    width:100%;margin-top:10px;border:0;border-radius:13px;
+    background:linear-gradient(135deg,#5b43d6,#7c5cff);
+    color:#fff;font-size:13.2px;font-weight:900;padding:11px 12px;
+    box-shadow:0 5px 14px rgba(91,67,214,.24);letter-spacing:-.01em;
+  }
+  .trend-empty{font-size:12.5px;color:var(--muted);text-align:center;padding:18px 8px;}
+
+  .custom-box{margin-top:14px;border-top:1px dashed var(--line);padding-top:13px;}
+  .field-label{font-size:12.5px;font-weight:900;color:var(--ink);display:block;margin-bottom:6px;}
+  .custom-row{display:flex;gap:6px;}
+  .custom-row input{
+    flex:1;min-width:0;border:1.5px solid var(--line);border-radius:13px;
+    padding:10px 11px;font-size:13.5px;font-weight:600;background:#fff;outline:none;
+  }
+  .custom-row input:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(91,67,214,.12);}
+  .custom-btn{flex:none;border:0;border-radius:13px;background:linear-gradient(135deg,#5b43d6,#7c5cff);color:#fff;font-size:12.5px;font-weight:900;padding:10px 12px;white-space:nowrap;}
+  .field-hint{font-size:11.3px;color:var(--muted);font-weight:600;line-height:1.5;margin-top:7px;}
+
+  /* 5단계 작업대 */
+  .workbench{border:1.5px solid #ddd5ff;background:linear-gradient(180deg,#fbfaff,#fff);}
+  .wb-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+  .wb-badge{font-size:10.8px;font-weight:900;color:var(--violet-deep);background:var(--violet-soft);border-radius:999px;padding:3px 8px;display:inline-block;}
+  .wb-topic{font-size:15.5px;font-weight:900;margin-top:5px;letter-spacing:-.02em;line-height:1.35;}
+  .wb-channel{flex:none;font-size:11.5px;font-weight:800;color:var(--violet-deep);background:var(--violet-soft);border-radius:10px;padding:6px 9px;white-space:nowrap;}
+  .progress-wrap{display:flex;align-items:center;gap:9px;margin-top:12px;}
+  .progress{flex:1;height:10px;background:#ece8ff;border-radius:999px;overflow:hidden;}
+  .progress-bar{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#5b43d6,#a855f7,#ff6b9d);transition:width .3s ease;}
+  .progress-pct{font-size:12.5px;font-weight:900;color:var(--violet-deep);min-width:38px;text-align:right;font-variant-numeric:tabular-nums;}
+  .wb-steps{display:grid;gap:7px;margin-top:12px;}
+  .step{display:flex;align-items:flex-start;gap:9px;padding:9px 10px;border:1px solid var(--line-soft);border-radius:13px;background:#fff;transition:border-color .2s,background .2s;}
+  .step.active{border-color:#b9a8ff;background:#f7f5ff;}
+  .step.done{border-color:#c9ebdd;background:#f6fdf9;}
+  .step-dot{flex:none;width:27px;height:27px;border-radius:50%;background:var(--line-soft);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:900;}
+  .step.active .step-dot{background:var(--violet);color:#fff;animation:pulse 1s infinite;}
+  .step.done .step-dot{background:var(--green);color:#fff;}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(91,67,214,.35);}50%{box-shadow:0 0 0 5px rgba(91,67,214,.08);}}
+  .step-body{flex:1;min-width:0;}
+  .step-title{font-size:12.8px;font-weight:900;letter-spacing:-.01em;line-height:1.4;}
+  .step-detail{font-size:11.2px;font-weight:600;color:var(--muted);line-height:1.45;margin-top:2px;}
+  .step-status{flex:none;font-size:10.8px;font-weight:900;color:var(--muted);white-space:nowrap;padding-top:2px;}
+  .step.active .step-status{color:var(--violet);}
+  .step.done .step-status{color:var(--green);}
+
+  /* 결과 */
+  .result-head{border:1.5px solid #e3dcff;background:linear-gradient(160deg,#ffffff,#faf8ff);}
+  .result-topic{font-size:18px;font-weight:900;letter-spacing:-.02em;line-height:1.35;margin-top:6px;}
+  .result-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+  .point-box{margin-top:12px;background:#fff;border:1px solid var(--line-soft);border-radius:14px;padding:11px 12px;}
+  .point-list{margin-top:7px;padding-left:0;list-style:none;display:grid;gap:6px;}
+  .point-list li{font-size:12.6px;font-weight:600;color:var(--ink-2);line-height:1.55;padding-left:18px;position:relative;}
+  .point-list li::before{content:'✦';position:absolute;left:0;top:0;color:var(--violet);font-size:11px;}
+
+  .title-list{display:grid;gap:7px;margin-top:11px;}
+  .title-item{
+    display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);
+    border-radius:14px;padding:9px 10px;background:#fff;cursor:pointer;transition:border-color .15s,background .15s;
+  }
+  .title-item.selected{border-color:var(--violet);background:var(--violet-soft);}
+  .title-idx{flex:none;width:23px;height:23px;border-radius:8px;background:var(--line-soft);color:var(--violet-deep);font-size:11.5px;font-weight:900;display:flex;align-items:center;justify-content:center;}
+  .title-item.selected .title-idx{background:var(--violet);color:#fff;}
+  .title-text{flex:1;min-width:0;font-size:13px;font-weight:800;line-height:1.45;letter-spacing:-.01em;}
+  .title-pick{flex:none;font-size:10.3px;font-weight:900;color:var(--violet-deep);display:none;}
+  .title-item.selected .title-pick{display:inline-block;}
+  .mini-btn{
+    flex:none;border:1px solid var(--line);background:#fff;border-radius:9px;
+    font-size:10.8px;font-weight:800;color:var(--ink-2);padding:5px 8px;white-space:nowrap;
+  }
+  .title-copy-btn{border-color:#d8d0ff;color:var(--violet-deep);}
+
+  #bodyEditor{
+    width:100%;min-height:330px;margin-top:11px;
+    border:1.5px solid var(--line);border-radius:16px;background:#fff;
+    padding:12px 13px;font-size:14px;line-height:1.8;font-weight:500;
+    color:var(--ink);outline:none;resize:vertical;white-space:pre-wrap;
+  }
+  #bodyEditor:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(91,67,214,.12);}
+
+  /* 검수기 */
+  .checker-card{background:linear-gradient(150deg,#f8f6ff 0%,#fff7fb 100%);border:1.5px solid #e4ddff;}
+  .score-max{font-size:11px;font-weight:800;color:var(--violet-deep);background:#fff;border:1px solid #ddd5ff;border-radius:999px;padding:2px 7px;vertical-align:middle;margin-left:4px;}
+  .score-row{display:flex;align-items:center;gap:14px;margin-top:12px;}
+  .score-ring{
+    --score:100;--ring-color:#10b981;
+    flex:none;width:82px;height:82px;border-radius:50%;
+    background:conic-gradient(var(--ring-color) calc(var(--score) * 1%), #e7e2ff 0);
+    display:grid;place-items:center;
+  }
+  .score-inner{width:62px;height:62px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(0,0,0,.03);}
+  .score-inner span{font-size:19px;font-weight:900;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums;}
+  .score-info{flex:1;min-width:0;}
+  .score-label{font-size:14.5px;font-weight:900;letter-spacing:-.01em;}
+  .score-sub{font-size:11.5px;font-weight:600;color:var(--muted);margin-top:3px;line-height:1.45;}
+  .deduct-list{list-style:none;display:grid;gap:6px;margin-top:11px;}
+  .deduct-list li{
+    display:flex;align-items:flex-start;gap:6px;
+    background:rgba(255,255,255,.85);border:1px solid var(--line-soft);
+    border-radius:11px;padding:7px 9px;font-size:11.6px;font-weight:600;color:var(--ink-2);line-height:1.45;
+  }
+  .deduct-list li.deduct-ok{color:var(--green);background:var(--green-soft);border-color:#c9ebdd;font-weight:800;}
+  .d-icon{flex:none;font-size:12px;line-height:1.4;}
+  .d-text{flex:1;min-width:0;}
+  .d-text b{font-weight:900;color:var(--ink);}
+  .penalty{flex:none;color:var(--red);font-weight:900;white-space:nowrap;}
+  .btn{
+    border:1.5px solid transparent;border-radius:14px;min-height:44px;
+    font-size:13px;font-weight:900;letter-spacing:-.01em;padding:10px 13px;
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  }
+  .btn-wide{width:100%;margin-top:12px;}
+  .btn-primary{background:linear-gradient(135deg,#5b43d6,#7c5cff);color:#fff;box-shadow:0 5px 14px rgba(91,67,214,.24);}
+  .btn-outline{background:#fff;border-color:#d8d0ff;color:var(--violet-deep);}
+  .btn-soft{background:var(--violet-soft);color:var(--violet-deep);}
+
+  /* 컷 가이드 */
+  .cuts-grid{display:grid;gap:9px;margin-top:11px;}
+  .cut-card{border:1px solid var(--line);border-radius:15px;padding:11px 12px;background:#fff;}
+  .cut-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+  .cut-badge{font-size:10.6px;font-weight:900;padding:3px 8px;border-radius:999px;background:var(--violet-soft);color:var(--violet-deep);white-space:nowrap;}
+  .cut-card:first-child .cut-badge{background:linear-gradient(135deg,#ff5b84,#ff8a4c);color:#fff;}
+  .cut-role{font-size:12.8px;font-weight:900;letter-spacing:-.01em;}
+  .cut-copy-btn{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:9px;font-size:10.6px;font-weight:800;color:var(--ink-2);padding:4px 8px;white-space:nowrap;}
+  .cut-line{margin-top:7px;font-size:12.1px;line-height:1.52;color:var(--ink-2);font-weight:600;}
+  .cut-line b{font-size:10.8px;color:var(--muted);font-weight:800;display:inline-block;margin-right:4px;}
+  .cut-caption{background:#faf9ff;border-left:3px solid var(--violet);border-radius:0 10px 10px 0;padding:7px 9px;margin-top:7px;font-size:12.2px;font-weight:800;color:var(--ink);line-height:1.5;}
+  .cut-tip{margin-top:6px;font-size:11.2px;color:var(--muted);font-weight:600;line-height:1.5;}
+
+  /* 내보내기 */
+  .export-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:11px;}
+  .span-2{grid-column:1 / -1;}
+  .schedule-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:stretch;}
+  .schedule-row input[type="date"]{
+    border:1.5px solid var(--line);border-radius:13px;padding:8px 10px;
+    font-size:13px;font-weight:700;background:#fff;outline:none;min-width:0;min-height:44px;
+  }
+  .schedule-row input[type="date"]:focus{border-color:var(--violet);}
+
+  .share-link-list{display:grid;gap:7px;margin-top:11px;}
+  .share-link{
+    display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;
+    text-decoration:none;color:var(--ink);background:#fff;border:1.5px solid var(--line);
+    border-radius:13px;padding:10px 11px;font-size:12.6px;font-weight:800;
+  }
+  .share-link.active{border-color:var(--violet);background:var(--violet-soft);}
+  .sl-left{display:flex;align-items:center;gap:6px;min-width:0;}
+  .sl-emoji{font-size:15px;line-height:1;}
+  .sl-right{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-left:auto;}
+  .pick-badge{display:none;font-size:10px;font-weight:900;color:#fff;background:var(--violet);border-radius:999px;padding:3px 7px;white-space:nowrap;}
+  .share-link.active .pick-badge{display:inline-block;}
+  .go{font-size:11px;font-weight:800;color:var(--violet-deep);white-space:nowrap;}
+
+  /* 달력 */
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-top:13px;}
+  .cal-head strong{font-size:15.5px;font-weight:900;letter-spacing:-.01em;}
+  .cal-nav{width:38px;height:38px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:20px;font-weight:900;color:var(--violet-deep);line-height:1;}
+  .cal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:11px;text-align:center;font-size:11px;font-weight:800;color:var(--muted);}
+  .cal-week span:first-child{color:#d9304f;}
+  .cal-week span:last-child{color:#2f5fbf;}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:5px;}
+  .cal-blank{height:41px;}
+  .cal-day{
+    position:relative;height:41px;border:0;border-radius:12px;background:transparent;
+    font-size:12.8px;font-weight:800;color:var(--ink-2);
+  }
+  .cal-day.today{box-shadow:inset 0 0 0 1.5px var(--violet);color:var(--violet-deep);}
+  .cal-day.selected{background:linear-gradient(135deg,#5b43d6,#7c5cff);color:#fff;box-shadow:0 4px 10px rgba(91,67,214,.25);}
+  .cal-day.has-draft::after{content:'';position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--pink);}
+  .cal-day.selected.has-draft::after{background:#fff;}
+  .cal-summary{font-size:11.5px;font-weight:700;color:var(--muted);margin-top:10px;text-align:center;background:var(--line-soft);border-radius:10px;padding:7px 9px;line-height:1.45;}
+  .draft-head-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
+  .draft-date-label{font-size:11.5px;font-weight:800;color:var(--violet-deep);background:var(--violet-soft);border-radius:999px;padding:4px 9px;}
+  .empty-box{font-size:12.3px;font-weight:600;color:var(--muted);background:#faf9ff;border:1px dashed var(--line);border-radius:13px;padding:16px 12px;margin-top:11px;text-align:center;line-height:1.6;}
+  .draft-list{display:grid;gap:9px;margin-top:11px;}
+  .draft-card{border:1.5px solid var(--line);border-radius:15px;padding:11px 12px;background:#fff;}
+  .draft-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .draft-channel{font-size:10.8px;font-weight:800;background:var(--violet-soft);color:var(--violet-deep);border-radius:999px;padding:3px 8px;}
+  .draft-status-select{
+    margin-left:auto;border:1.5px solid var(--line);border-radius:10px;background:#fff;
+    font-size:11.2px;font-weight:800;padding:5px 7px;min-height:32px;
+  }
+  .draft-title{font-size:13.5px;font-weight:900;letter-spacing:-.01em;line-height:1.45;margin-top:7px;}
+  .draft-meta{font-size:11px;font-weight:600;color:var(--muted);margin-top:4px;line-height:1.45;}
+  .draft-actions{display:flex;gap:6px;margin-top:9px;}
+  .draft-actions .mini-btn{min-height:34px;padding:6px 10px;font-size:11.3px;border-radius:10px;}
+  .draft-open-btn{background:var(--violet-soft);border-color:#d8d0ff;color:var(--violet-deep);}
+  .draft-del-btn{color:var(--red);border-color:#ffd6dd;background:#fff8f9;}
+  .draft-del-btn.confirm{background:var(--red);color:#fff;border-color:var(--red);}
+  .note-card{background:#fbfaff;}
+  .how-list{margin-top:8px;display:grid;gap:6px;padding-left:16px;list-style:disc;}
+  .how-list li{font-size:12px;font-weight:600;color:var(--ink-2);line-height:1.55;}
+
+  /* 공유 탭 */
+  .url-row{display:flex;gap:6px;margin-top:11px;}
+  .url-row input{
+    flex:1;min-width:0;border:1.5px solid var(--line);border-radius:13px;
+    padding:9px 10px;font-size:12px;font-weight:600;color:var(--ink-2);background:#faf9ff;outline:none;
+  }
+  .url-row .btn{flex:none;min-height:42px;padding:8px 11px;font-size:12px;}
+
+  .footnote{text-align:center;font-size:11.2px;font-weight:600;color:var(--muted);line-height:1.7;padding:6px 8px 22px;}
+
+  /* 토스트 */
+  #toast{
+    position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));
+    transform:translateX(-50%) translateY(16px);
+    background:#1e1b3a;color:#fff;border-radius:999px;padding:10px 16px;
+    font-size:12.3px;font-weight:800;line-height:1.4;text-align:center;
+    max-width:calc(100% - 28px);opacity:0;pointer-events:none;
+    transition:opacity .2s,transform .2s;z-index:120;
+    box-shadow:0 10px 28px rgba(20,15,60,.32);
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  @media (max-width:380px){
+    .brand h1{font-size:19.5px;}
+    .wrap{padding:12px 11px 30px;}
+    .card{padding:14px 13px;}
+    .tab-btn{font-size:11px;padding:8px 3px;}
+    .custom-row{flex-direction:column;}
+    .custom-btn{width:100%;min-height:42px;}
+    .schedule-row{grid-template-columns:minmax(0,1fr);}
+    .score-ring{width:74px;height:74px;}
+    .score-inner{width:56px;height:56px;}
+    .score-inner span{font-size:17px;}
+  }
+</style>
+</head>
+<body>
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">🛠️</div>
+      <div>
+        <h1>나만의 콘텐츠 작업실</h1>
+        <p class="tagline">트렌드 찾기 · 블로그·쇼츠 대본 · 말투 검수 · 복사까지 무료로</p>
+      </div>
+    </div>
+    <div class="header-badges">
+      <span class="badge-pill version-badge" id="appVersionBadge">버전 12.21 · 콘텐츠 작업실</span>
+      <span class="badge-pill">가입 없음 · 무료</span>
+      <span class="badge-pill">기록은 이 브라우저에만 저장</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tab-bar" role="tablist" aria-label="작업실 메뉴">
+  <div class="tab-inner">
+    <button type="button" class="tab-btn active" data-tab="today" role="tab" aria-selected="true">오늘의 자동 제작</button>
+    <button type="button" class="tab-btn" data-tab="calendar" role="tab" aria-selected="false">예약 달력·보관함</button>
+    <button type="button" class="tab-btn" data-tab="share" role="tab" aria-selected="false">단일 파일 내려받기·공유</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <!-- 오늘의 자동 제작 -->
+  <section id="panelToday" role="tabpanel">
+    <div class="notice-bar">💡 완성한 글은 <b>한 번에 복사</b>해서 채널에 붙여넣으면 돼요. 자동 로그인 업로드는 무료 웹페이지에서 지원하지 않아요.</div>
+
+    <div class="card radar-card">
+      <div class="sec-head">
+        <div>
+          <h2 class="sec-title">📡 실시간 트렌드·빈집 레이더</h2>
+          <p class="sec-sub">지금 사람들이 찾는 주제 중, 아직 덜 채워진 빈틈을 찾아드려요.</p>
+        </div>
+      </div>
+      <div class="radar-status-row">
+        <span id="radarStatus" class="radar-status" data-live="loading">기본 내장 최신 데이터 32개 준비됨 · 공개 웹 실시간 검색어 확인 중…</span>
+        <button type="button" id="liveRetryBtn" class="mini-btn" title="공개 웹에서 실시간 검색어를 다시 확인해요">다시 확인</button>
+      </div>
+      <div id="liveStrip" class="live-strip hidden">
+        <div class="live-head"><span>🌐 공개 웹 실시간 검색어</span><span class="live-note">누르면 그 주제로 바로 만들어요</span></div>
+        <div id="liveChips" class="live-chips"></div>
+      </div>
+      <div class="chip-row cat-row" id="categoryChips" role="group" aria-label="분야 선택"></div>
+      <div id="trendList" class="trend-list"></div>
+
+      <div class="custom-box">
+        <label for="customTopic" class="field-label">✏️ 직접 주제 쓰기</label>
+        <div class="custom-row">
+          <input id="customTopic" type="text" maxlength="30" placeholder="예: 아르카나 라이브 타로 상담, 겨울 핸디 청소기" autocomplete="off">
+          <button type="button" id="customMakeBtn" class="custom-btn">직접 주제로 만들기</button>
+        </div>
+        <p class="field-hint">상품, 내 앱, 궁금한 주제를 아무거나 적어 보세요.</p>
+      </div>
+    </div>
+
+    <div class="card channel-card">
+      <h2 class="sec-title">🎯 올릴 채널 고르기</h2>
+      <p class="sec-sub">채널을 고르면 제목·본문·컷 가이드가 그 채널에 맞게 바뀌어요.</p>
+      <div class="chip-row channel-row" id="channelChips" role="group" aria-label="채널 선택"></div>
+    </div>
+
+    <div class="card workbench hidden" id="workbench" data-state="idle" data-run="0">
+      <div class="wb-head">
+        <div>
+          <span class="wb-badge">5단계 자동 제작</span>
+          <h2 class="wb-topic" id="wbTopic">—</h2>
+        </div>
+        <div class="wb-channel" id="wbChannel">—</div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress" role="progressbar" aria-label="제작 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="progress-pct" id="progressPct">0%</div>
+      </div>
+      <div class="wb-steps" id="wbSteps">
+        <div class="step" data-step="1">
+          <div class="step-dot">1</div>
+          <div class="step-body"><div class="step-title">01 실시간 소재·핵심 포인트 정리</div><div class="step-detail">주제와 핵심 소재를 확인해요</div></div>
+          <div class="step-status">대기</div>
+        </div>
+        <div class="step" data-step="2">
+          <div class="step-dot">2</div>
+          <div class="step-body"><div class="step-title">02 후킹 제목 5종·본문/대본 작성</div><div class="step-detail">채널에 맞는 제목과 본문을 만들어요</div></div>
+          <div class="step-status">대기</div>
+        </div>
+        <div class="step" data-step="3">
+          <div class="step-dot">3</div>
+          <div class="step-body"><div class="step-title">03 사진·장면 컷 구성(표지 1장+본문 4칸 가이드)</div><div class="step-detail">표지와 본문 4칸 가이드를 만들어요</div></div>
+          <div class="step-status">대기</div>
+        </div>
+        <div class="step" data-step="4">
+          <div class="step-dot">4</div>
+          <div class="step-body"><div class="step-title">04 어색한 말투·금지어 자동 검수</div><div class="step-detail">상투어·금지어·긴 문단·느낌표를 점검해요</div></div>
+          <div class="step-status">대기</div>
+        </div>
+        <div class="step" data-step="5">
+          <div class="step-dot">5</div>
+          <div class="step-body"><div class="step-title">05 복사·파일 저장·달력 등록</div><div class="step-detail">복사와 저장 도구를 준비해요</div></div>
+          <div class="step-status">대기</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hidden" id="resultPanel">
+      <div class="card result-head">
+        <div class="result-title-row">
+          <div><span class="mini-label">만드는 중인 주제</span><h2 id="resultTopic" class="result-topic">—</h2></div>
+        </div>
+        <div class="result-meta">
+          <span class="pill" id="resultCategory">—</span>
+          <span class="pill pill-violet" id="resultChannel">—</span>
+          <span class="pill pill-soft" id="statTitles">제목 5종</span>
+          <span class="pill pill-soft" id="statCuts">컷 가이드 5장</span>
+        </div>
+        <div class="point-box">
+          <h3 class="sub-title">핵심 포인트</h3>
+          <ul id="pointList" class="point-list"></ul>
+        </div>
+      </div>
+
+      <div class="card titles-card">
+        <h2 class="sec-title">🔥 후킹 제목 5종</h2>
+        <p class="sec-sub">마음에 드는 제목을 누르면 대표 제목으로 골라져요.</p>
+        <div id="titleList" class="title-list"></div>
+      </div>
+
+      <div class="card body-card">
+        <h2 class="sec-title">📝 본문·대본</h2>
+        <p class="sec-sub">직접 고쳐도 말투 검수 점수가 바로 바뀌어요.</p>
+        <textarea id="bodyEditor" spellcheck="false" aria-label="본문 또는 대본 편집"></textarea>
+      </div>
+
+      <div class="card checker-card" id="checkerPanel" data-score="100">
+        <h2 class="sec-title">✅ 말투·품질 자동 검수기 <span class="score-max">100점 만점</span></h2>
+        <div class="score-row">
+          <div class="score-ring" id="scoreRing"><div class="score-inner"><span id="scoreNum">100점</span></div></div>
+          <div class="score-info">
+            <div class="score-label" id="scoreLabel">올리기 좋은 상태</div>
+            <div class="score-sub" id="scoreSub">자동 검수를 준비하고 있어요</div>
+          </div>
+        </div>
+        <ul class="deduct-list" id="deductList"></ul>
+        <button type="button" id="polishBtn" class="btn btn-primary btn-wide">✨ 어색한 말투 자동 다듬기</button>
+      </div>
+
+      <div class="card cuts-card">
+        <h2 class="sec-title">🖼️ 사진·장면 컷 구성</h2>
+        <p class="sec-sub">표지 1장 + 본문 4칸, 그대로 따라 찍으면 돼요.</p>
+        <div class="cuts-grid" id="cutsGrid"></div>
+      </div>
+
+      <div class="card export-card">
+        <h2 class="sec-title">📦 복사·파일 저장·달력 등록</h2>
+        <div class="export-grid">
+          <button type="button" id="copyTitleBtn" class="btn btn-outline">📋 제목 복사</button>
+          <button type="button" id="copyBodyBtn" class="btn btn-outline">📄 본문 전체 복사</button>
+          <button type="button" id="saveTxtBtn" class="btn btn-soft span-2">💾 텍스트(.txt) 저장</button>
+          <div class="schedule-row span-2">
+            <label for="scheduleDate" class="sr-only">예약 날짜</label>
+            <input type="date" id="scheduleDate">
+            <button type="button" id="saveCalBtn" class="btn btn-primary">📅 달력에 예약 저장</button>
+          </div>
+        </div>
+        <p class="field-hint">저장한 초안은 「예약 달력·보관함」 탭에서 다시 열거나 상태를 바꿀 수 있어요.</p>
+      </div>
+
+      <div class="card links-card">
+        <h2 class="sec-title">🔗 채널 바로가기</h2>
+        <p class="sec-sub">무료 웹페이지에서는 자동 로그인 업로드가 안 돼요. 복사한 뒤 아래 채널로 바로 들어가 붙여넣어 주세요.</p>
+        <div id="channelLinks" class="share-link-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 예약 달력·보관함 -->
+  <section id="panelCalendar" class="hidden" role="tabpanel">
+    <div class="card cal-card">
+      <div class="sec-head">
+        <div>
+          <h2 class="sec-title">📅 예약 달력·보관함</h2>
+          <p class="sec-sub">저장한 초안은 이 브라우저에만 남아요.</p>
+        </div>
+      </div>
+      <div class="cal-head">
+        <button type="button" id="calPrev" class="cal-nav" aria-label="이전 달">‹</button>
+        <strong id="calMonthLabel">—</strong>
+        <button type="button" id="calNext" class="cal-nav" aria-label="다음 달">›</button>
+      </div>
+      <div class="cal-week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+      <div class="cal-grid" id="calGrid"></div>
+      <p class="cal-summary" id="draftSummary">저장된 초안이 아직 없어요</p>
+    </div>
+    <div class="card drafts-card">
+      <div class="draft-head-row">
+        <h2 class="sec-title">📂 선택한 날짜 초안</h2>
+        <span id="draftDateLabel" class="draft-date-label">—</span>
+      </div>
+      <div id="draftEmpty" class="empty-box">아직 저장한 초안이 없어요. 「오늘의 자동 제작」에서 「달력에 예약 저장」을 눌러 보세요.</div>
+      <div id="draftList" class="draft-list"></div>
+    </div>
+    <div class="card note-card">
+      <h3 class="sub-title">보관함 사용법</h3>
+      <ul class="how-list">
+        <li>날짜 점이 있는 날을 누르면 그날 저장한 초안이 보여요.</li>
+        <li><b>다시 열기</b>를 누르면 제작 화면으로 불러와 이어서 고칠 수 있어요.</li>
+        <li>상태는 초안 → 복사 완료 → 올림 완료로 직접 바꿀 수 있어요.</li>
+        <li>브라우저 데이터를 지우면 보관함도 함께 지워져요.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 단일 파일 내려받기·공유 -->
+  <section id="panelShare" class="hidden" role="tabpanel">
+    <div class="card share-card">
+      <h2 class="sec-title">📥 단일 파일 내려받기</h2>
+      <p class="sec-sub">이 작업실은 파일 하나로 동작해요. 내려받으면 인터넷이 없어도 열 수 있어요.</p>
+      <button type="button" id="downloadSelfBtn" class="btn btn-primary btn-wide">💾 단일 파일(.html) 내려받기</button>
+      <p class="field-hint">내려받은 파일은 폰이나 컴퓨터의 다운로드 폴더에서 열면 돼요. 기록은 그 기기의 브라우저에 저장돼요.</p>
+    </div>
+    <div class="card share-card">
+      <h2 class="sec-title">🔗 주소 공유하기</h2>
+      <p class="sec-sub">친구나 가족에게 이 작업실 주소를 보내 보세요.</p>
+      <div class="url-row">
+        <input type="text" id="shareUrl" readonly aria-label="작업실 주소">
+        <button type="button" id="copyUrlBtn" class="btn btn-outline">주소 복사</button>
+      </div>
+      <button type="button" id="shareBtn" class="btn btn-primary btn-wide">📲 공유하기</button>
+    </div>
+    <div class="card note-card">
+      <h3 class="sub-title">정직하게 알려드려요</h3>
+      <ul class="how-list">
+        <li>이 페이지는 가입·로그인·결제 없이 무료로 동작해요.</li>
+        <li>허위 구매자 수나 실행 횟수 같은 통계는 넣지 않았어요.</li>
+        <li>다른 채널에 자동으로 로그인해 올리는 기능은 무료 정적 웹페이지에서 지원하지 않아요. 대신 한 번에 복사하고 채널 바로가기로 이동해 붙여넣어 주세요.</li>
+        <li>트렌드 관심 점수와 빈집 지수는 내장 기준으로 계산한 참고용 추정치예요. 공개 웹 실시간 검색어 조회는 연결될 때만 함께 보여드려요.</li>
+        <li>작성한 글과 달력 초안은 서버로 보내지지 않고 이 브라우저에만 저장돼요.</li>
+      </ul>
+    </div>
+  </section>
+
+  <p class="footnote">나만의 콘텐츠 작업실 · 무료 정적 웹페이지 · 가입 없음<br>기록은 이 브라우저에만 저장돼요.</p>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ───────────── 기본 목록 ───────────── */
+  var CATS = [
+    {key:'all', label:'오늘 전체'},
+    {key:'living', label:'살림·생활꿀팁'},
+    {key:'money', label:'재테크·지원금'},
+    {key:'it', label:'IT·생산성'},
+    {key:'health', label:'건강·다이어트'},
+    {key:'travel', label:'여행·맛집'},
+    {key:'parenting', label:'육아·교육'},
+    {key:'estate', label:'부동산·청약'},
+    {key:'tarot', label:'타로·운세'}
+  ];
+  var CAT_LABELS = {all:'오늘 전체', living:'살림·생활꿀팁', money:'재테크·지원금', it:'IT·생산성', health:'건강·다이어트', travel:'여행·맛집', parenting:'육아·교육', estate:'부동산·청약', tarot:'타로·운세', custom:'직접 주제'};
+
+  var CHANNELS = {
+    blog:{key:'blog', label:'네이버 블로그', emoji:'📝', linkLabel:'네이버 블로그 글쓰기', url:'https://blog.naver.com/PostWriteForm.naver'},
+    shorts:{key:'shorts', label:'유튜브 쇼츠', emoji:'🎬', linkLabel:'유튜브 스튜디오 열기', url:'https://studio.youtube.com'},
+    reels:{key:'reels', label:'인스타 릴스', emoji:'📸', linkLabel:'인스타그램 열기', url:'https://www.instagram.com'},
+    clip:{key:'clip', label:'네이버 클립', emoji:'🎞️', linkLabel:'네이버 클립 열기', url:'https://clip.naver.com'},
+    threads:{key:'threads', label:'쓰레드·SNS', emoji:'💬', linkLabel:'쓰레드 열기', url:'https://www.threads.net'},
+    cardnews:{key:'cardnews', label:'카드뉴스', emoji:'🃏', linkLabel:'인스타그램(카드뉴스)', url:'https://www.instagram.com'}
+  };
+  var CHANNEL_KEYS = ['blog','shorts','reels','clip','threads','cardnews'];
+
+  var VISUALS = {
+    living:['깔끔하게 정돈된 집 안 전경','문제 전후를 나란히 비교한 컷','손으로 직접 정리하는 장면','생활용품 클로즈업','체크리스트 마무리 컷'],
+    money:['통장·계산기·영수증 소품','제도를 도표로 정리한 컷','신청 화면 캡처(개인정보 가림)','숫자 비교 표','마감일을 강조한 마무리 컷'],
+    it:['스마트폰 화면 클로즈업','단계별 화면 캡처','전후 화면 비교','손가락으로 누르는 장면','한 줄 요약 마무리 컷'],
+    health:['따뜻한 실내 분위기','생활 습관을 보여 주는 장면','음식·영양제 소품 클로즈업','간단한 동작 시범','체크리스트 마무리 컷'],
+    travel:['겨울 여행지 풍경','입구나 간판이 보이는 컷','음식 클로즈업','지도와 이동 경로 표시','가격·꿀팁 요약 컷'],
+    parenting:['아이 손과 놀이 소품','집에서 하는 활동 장면','준비물 나열 컷','부모와 아이가 함께하는 장면','한 줄 요약 카드'],
+    estate:['아파트 단지 전경','계약서·서류 소품','지도와 입지 표시','일정을 표시한 달력','주의사항 요약 컷'],
+    tarot:['따뜻한 조명 아래 타로 카드','카드 한 장 클로즈업','상담 화면이나 채팅 예시','질문 카드를 정리한 컷','한 줄 메시지 마무리 컷'],
+    custom:['주제와 어울리는 대표 사진','핵심 포인트를 보여 주는 자료 화면','직접 해보는 손 장면','비교나 예시 자료','한 줄 요약 마무리 컷']
+  };
+
+  /* ───────────── 분야별 내장 최신 데이터(참고용 추정) ───────────── */
+  var TRENDS = [
+    {id:'living-condensation', cat:'living', title:'겨울 창문 결로·제습', status:'급상승', yest:38, today:87, vacancy:84, channel:'blog',
+      basis:'한파 시작과 함께 결로·제습 검색이 2주 새 2배 늘었어요.',
+      points:['결로는 실내외 온도차가 클 때 창문에 물방울로 생겨요.','아침에 10분 환기한 뒤 마른 수건으로 바로 닦아 주세요.','제습제는 옷장 안쪽과 신발장 위쪽에 두면 효과가 좋아요.','제습기는 습도 50%를 기준으로 2~3시간씩 돌려 주세요.'],
+      action:'오늘 아침 창문을 10분 환기하고 결로를 닦아 보세요.', tags:['겨울결로','제습방법','살림꿀팁','환기']},
+    {id:'living-cabbage', cat:'living', title:'김장 배추 남은 것 활용', status:'상승 중', yest:55, today:78, vacancy:72, channel:'blog',
+      basis:'김장철 뒤 남은 배추·양념 활용법 검색이 꾸준히 늘고 있어요.',
+      points:['남은 절임 배추는 물기를 짜서 2~3등분으로 썰어요.','참기름과 통깨를 넣고 무치면 바로 먹는 겉절이가 돼요.','양념은 국물 요리 베이스로 쓰면 따로 간 할 필요가 없어요.','밀폐 용기에 담아 냉장실에서 3일 안에 드시면 좋아요.'],
+      action:'남은 배추 한 줌으로 오늘 저녁 겉절이를 만들어 보세요.', tags:['김장배추활용','겉절이','냉장고정리','살림팁']},
+    {id:'living-xmas-home', cat:'living', title:'크리스마스 집꾸미기 3만 원', status:'급상승', yest:44, today:88, vacancy:79, channel:'reels',
+      basis:'크리스마스 소품·조명 검색이 급증했는데 가성비 꾸미기 콘텐츠가 적어요.',
+      points:['조명 한 줄과 트리 대신 소품 몇 가지면 분위기가 충분해요.','거실 한쪽에 붉은색·초록색 소품을 3개만 모아 주세요.','3만 원 예산은 조명 1만 원, 소품 2만 원으로 나눠 보세요.','다 쓰고 나면 박스에 정리해 다음 해에 그대로 써요.'],
+      action:'오늘 조명 한 줄부터 사서 거실 한쪽에 걸어 보세요.', tags:['크리스마스집꾸미기','홈데코','가성비꾸미기','연말분위기']},
+    {id:'living-washer', cat:'living', title:'세탁기 배수구 악취', status:'상승 중', yest:61, today:80, vacancy:86, channel:'shorts',
+      basis:'세탁기 냄새·배수구 청소 검색이 늘었는데 최신 모델별 방법은 드물어요.',
+      points:['세탁기 문과 고무 패킹 사이 물기를 매번 닦아 주세요.','배수 필터는 2주에 한 번 빼서 머리카락을 털어 주세요.','베이킹소다 한 컵을 넣고 표준 코스로 한 번 돌려 주세요.','청소 뒤에는 문을 열어 두고 말려야 냄새가 덜 나요.'],
+      action:'오늘 세탁기 고무 패킹을 열어 물기를 닦아 보세요.', tags:['세탁기청소','배수구냄새','빨래냄새','살림꿀팁']},
+
+    {id:'money-tax', cat:'money', title:'연말정산 환급금 미리보기', status:'급상승', yest:52, today:95, vacancy:74, channel:'blog',
+      basis:'연말정산·환급금 검색이 12월 들어 3배 늘었고 최신 공제 항목 정리가 적어요.',
+      points:['국세청 홈택스에서 내려받기 자료를 먼저 확인해 보세요.','의료비·교육비·월세 공제는 빠뜨리기 쉬운 항목이에요.','월세 세액공제는 계약서와 무통장 입금 내역이 필요해요.','회사 제출 서류는 1월 중순 전에 모아 두면 편해요.'],
+      action:'오늘 홈택스에 들어가 내려받기 자료부터 확인해 보세요.', tags:['연말정산','환급금조회','월세세액공제','13월의월급']},
+    {id:'money-youth', cat:'money', title:'청년 지원금 신청 마감', status:'급상승', yest:48, today:90, vacancy:82, channel:'blog',
+      basis:'청년 지원금·신청 기간 검색이 급증했고 마감일 정리 글이 아직 적어요.',
+      points:['신청 전에 거주지·나이·소득 기준을 먼저 확인해 주세요.','재직·무직 등 상태에 따라 신청 창구가 달라질 수 있어요.','본인 명의 통장과 주민등록등본을 미리 준비해 두세요.','마감일은 기관마다 다르니 신청 페이지에서 꼭 확인하세요.'],
+      action:'오늘 거주지 시청 누리집에서 청년 지원금 마감일을 확인해 보세요.', tags:['청년지원금','지원금신청','마감일','재테크']},
+    {id:'money-parking', cat:'money', title:'파킹통장 금리 비교', status:'상승 중', yest:66, today:84, vacancy:68, channel:'threads',
+      basis:'수시 입출금 통장 금리 비교 글이 다시 찾아지고 있어요.',
+      points:['금리는 우대 조건이 붙으면 조건을 다 채워야 받을 수 있어요.','예금자 보호 한도는 금융사별로 5천만 원까지 적용돼요.','단기 자금은 언제든 뺄 수 있는지가 금리만큼 중요해요.','금리 바뀐 날짜를 적어 두고 한 달에 한 번 확인해 보세요.'],
+      action:'오늘 쓰는 통장 세 곳의 금리와 우대 조건을 비교해 보세요.', tags:['파킹통장','금리비교','단기자금','재테크초보']},
+    {id:'money-points', cat:'money', title:'카드 포인트 현금화', status:'상승 중', yest:58, today:82, vacancy:88, channel:'shorts',
+      basis:'카드 포인트 현금 전환 검색이 늘었는데 절차 설명이 짧은 글이 많아요.',
+      points:['카드사마다 포인트를 현금으로 바꾸는 메뉴 이름이 달라요.','1포인트가 1원으로 바뀌는지 먼저 확인해 주세요.','전환한 돈은 연결 계좌로 며칠 뒤 들어오는 경우가 있어요.','소멸 예정 포인트를 먼저 바꾸면 손해를 줄일 수 있어요.'],
+      action:'오늘 카드 앱에서 소멸 예정 포인트부터 확인해 보세요.', tags:['카드포인트','포인트현금화','소멸포인트','알뜰소비']},
+
+    {id:'it-meeting', cat:'it', title:'회의록 5분 정리', status:'급상승', yest:47, today:92, vacancy:80, channel:'shorts',
+      basis:'회의록 정리·요약 검색이 늘었고 바로 쓸 수 있는 순서 정리가 적어요.',
+      points:['회의가 끝나면 5분 안에 메모부터 한 줄씩 적어 두세요.','결정된 일·다음 할 일·담당자 세 칸으로 나누면 빨라요.','무료 받아쓰기 도구를 쓰면 긴 회의도 글로 옮기기 쉬워요.','회의록은 시작할 때 제목과 날짜를 먼저 적어 두세요.'],
+      action:'오늘 회의록 양식을 세 칸으로 만들어 두고 첫 회의에 써 보세요.', tags:['회의록정리','업무꿀팁','생산성','직장인']},
+    {id:'it-photo-space', cat:'it', title:'스마트폰 사진 저장 공간', status:'상승 중', yest:63, today:85, vacancy:85, channel:'clip',
+      basis:'사진 용량 정리·백업 검색이 꾸준히 늘고 있는데 방법이 오래됐어요.',
+      points:['중복 사진을 먼저 지우면 저장 공간이 절반 가까이 줄어요.','갤러리 앱에서 같은 날짜 사진을 묶어 정리해 보세요.','중요한 사진은 컴퓨터나 클라우드에 한 번 더 백업해요.','스크린샷은 한 달에 한 번만 모아서 지워도 깔끔해요.'],
+      action:'오늘 갤러리에서 중복 사진 정리를 한 번 실행해 보세요.', tags:['스마트폰정리','사진용량','저장공간','휴대폰꿀팁']},
+    {id:'it-planner', cat:'it', title:'무료 일정 관리 앱 비교', status:'상승 중', yest:59, today:79, vacancy:76, channel:'blog',
+      basis:'새해 계획을 앞두고 일정 관리 도구 비교 글이 다시 찾아져요.',
+      points:['일정은 달력·할 일·메모를 한 화면에서 보는 게 편해요.','가족이나 팀과 함께 쓸 수 있는지 먼저 확인해 보세요.','무료 범위에서 기기 수 제한이 있는지 살펴보세요.','알림 시간을 미리 맞춰 두면 깜빡할 일이 줄어요.'],
+      action:'오늘 쓰는 앱 하나에 내일 할 일 세 개만 적어 보세요.', tags:['일정관리','할일정리','무료앱','생산성']},
+    {id:'it-tabs', cat:'it', title:'브라우저 탭 50개 정리', status:'상승 중', yest:51, today:74, vacancy:89, channel:'reels',
+      basis:'탭 정리·즐겨찾기 정리 검색이 늘었는데 짧은 팁 영상이 적어요.',
+      points:['자주 여는 사이트 다섯 개만 즐겨찾기에 남겨 보세요.','읽을 글은 나중에 보기 대신 메모에 제목만 적어 둬요.','창을 닫기 전에 필요한 탭만 남기면 기억이 덜 흐려져요.','일주일에 한 번 정리하는 시간을 정해 두면 습관이 돼요.'],
+      action:'오늘 열린 탭을 보며 안 쓰는 것부터 다섯 개 닫아 보세요.', tags:['컴퓨터정리','탭정리','업무꿀팁','집중력']},
+
+    {id:'health-bp', cat:'health', title:'겨울 혈압 관리', status:'급상승', yest:43, today:87, vacancy:78, channel:'blog',
+      basis:'한파와 함께 혈압 관리·아침 측정 검색이 2배 늘었어요.',
+      points:['아침 일어나서 1시간 안에 앉은 자세로 재 보세요.','측정 전에는 5분 조용히 쉬고 팔은 심장 높이로 둬요.','찬 바람에 나가기 전에는 목과 손을 따뜻하게 챙겨요.','숫자가 갑자기 오르면 기록하고 병원에서 상담하세요.'],
+      action:'오늘 아침 혈압을 같은 시간에 재서 메모해 보세요.', tags:['혈압관리','겨울건강','아침혈압','건강체크']},
+    {id:'health-hangover', cat:'health', title:'연말 술자리 숙취 해소', status:'급상승', yest:49, today:91, vacancy:73, channel:'shorts',
+      basis:'숙취 해소·회식 대비 검색이 12월에 급증하고 있어요.',
+      points:['술을 마시기 전에 물 한 컵과 달걀 같은 단백질을 먹어요.','마시는 중간에 물을 한 잔씩 섞으면 덜 고생해요.','잘 때 옆에 물을 두고 자다 깨면 조금씩 마셔요.','심한 두통·구토가 계속되면 억지로 해장하지 말고 쉬세요.'],
+      action:'오늘 회식 전에 물 한 컵부터 마셔 두세요.', tags:['숙취해소','연말회식','술자리팁','건강관리']},
+    {id:'health-homet', cat:'health', title:'실내 홈트 10분 루틴', status:'상승 중', yest:64, today:83, vacancy:81, channel:'reels',
+      basis:'홈트·실내 운동 검색이 꾸준한데 겨울용 짧은 루틴이 부족해요.',
+      points:['목·어깨 돌리기로 시작해 2분 동안 몸을 풀어 주세요.','스쿼트·제자리 걷기·팔 들어 올리기를 10회씩 3세트 해요.','동작 사이에 20초 쉬고 숨이 차면 속도를 줄이세요.','매트 대신 수건을 깔아도 무릎에 부담이 적어요.'],
+      action:'오늘 저녁 10분 알람을 맞추고 위 동작 세 개를 해 보세요.', tags:['홈트','실내운동','10분루틴','겨울다이어트']},
+    {id:'health-vitd', cat:'health', title:'비타민D 겨울 보충', status:'상승 중', yest:57, today:80, vacancy:84, channel:'cardnews',
+      basis:'비타민D·겨울 영양제 검색이 늘었고 섭취 시간 안내가 적어요.',
+      points:['비타민D는 지방이 있는 식사와 함께 먹으면 흡수가 잘 돼요.','햇빛을 볼 시간이 적은 겨울에 특히 신경 쓰는 영양소예요.','영양제마다 함량이 다르니 제품 표시를 먼저 확인하세요.','질환이 있거나 약을 먹는다면 복용 전 의사와 상의하세요.'],
+      action:'오늘 먹는 영양제 표시에서 비타민D 함량을 확인해 보세요.', tags:['비타민D','겨울영양제','건강정보','영양제복용법']},
+
+    {id:'travel-onsen', cat:'travel', title:'겨울 온천 당일치기', status:'급상승', yest:46, today:89, vacancy:77, channel:'blog',
+      basis:'온천·당일치기 검색이 한파와 함께 급증하고 있어요.',
+      points:['아침 일찍 출발하면 주말에도 대기 시간을 줄일 수 있어요.','수건과 세면도구는 미리 챙기면 현장 구입을 아낄 수 있어요.','온천 후에는 물을 충분히 마시고 30분 정도 쉬어요.','기차 시간과 막차를 미리 확인하면 일정이 여유로워요.'],
+      action:'오늘 가고 싶은 온천 한 곳의 운영 시간과 막차를 확인해 보세요.', tags:['겨울온천','당일치기여행','국내여행','주말나들이']},
+    {id:'travel-cafe', cat:'travel', title:'연말 분위기 서울 카페', status:'급상승', yest:50, today:93, vacancy:69, channel:'reels',
+      basis:'연말 카페·크리스마스 카페 검색이 빠르게 늘고 있어요.',
+      points:['조명과 트리가 있는 창가 자리를 노리면 사진이 잘 나와요.','평일 오전에 가면 주말보다 한적하게 즐길 수 있어요.','음료 이름과 가격을 미리 적어 두면 영상 자막이 빨라요.','영업시간이 바뀌는 곳이 많아 출발 전에 확인해 주세요.'],
+      action:'오늘 집 근처 연말 분위기 카페 한 곳을 저장해 두세요.', tags:['연말카페','서울카페','크리스마스카페','카페투어']},
+    {id:'travel-sunrise', cat:'travel', title:'새해 해돋이 명소', status:'급상승', yest:39, today:85, vacancy:86, channel:'clip',
+      basis:'해맞이·일출 명소 검색이 연말을 앞두고 급증하는 중이에요.',
+      points:['해가 뜨는 시간은 지역마다 달라 날씨 앱에서 확인해요.','주차장이 좁아 대중교통이나 새벽 출발이 안전해요.','바닷바람을 막을 모자와 장갑, 따뜻한 물을 챙겨요.','구름이 적고 시야가 트인 곳을 골라야 잘 보여요.'],
+      action:'오늘 가고 싶은 해맞이 명소 두 곳을 비교해 두세요.', tags:['해돋이명소','일출여행','새해여행','겨울여행']},
+    {id:'travel-ski', cat:'travel', title:'겨울 국내 스키장 할인', status:'상승 중', yest:55, today:81, vacancy:74, channel:'threads',
+      basis:'스키장 할인·리프트권 검색이 겨울 방학을 앞두고 늘고 있어요.',
+      points:['평일 낮권이 주말권보다 훨씬 저렴한 경우가 많아요.','장비 대여와 강습을 묶은 패키지를 비교해 보세요.','방한 장갑과 고글은 직접 챙기면 대여비를 아낄 수 있어요.','날씨에 따라 운행이 멈추니 전날 공지를 확인하세요.'],
+      action:'오늘 가려는 스키장의 평일 요금과 날씨 공지를 확인해 보세요.', tags:['스키장할인','리프트권','겨울레저','국내여행']},
+
+    {id:'parenting-vacation', cat:'parenting', title:'겨울방학 집콕 놀이', status:'급상승', yest:45, today:88, vacancy:83, channel:'blog',
+      basis:'겨울방학·집콕 놀이 검색이 방학을 앞두고 빠르게 늘고 있어요.',
+      points:['종이·가위·테이프만 있으면 30분 놀이를 만들 수 있어요.','놀이 전에 준비물 세 가지를 아이와 함께 골라 보세요.','방 안에 매트를 깔고 끝나면 스스로 정리하게 해요.','하루 2가지만 골라 번갈아 하면 질리지 않아요.'],
+      action:'오늘 종이와 테이프로 아이와 10분 종이 접기 놀이를 해보세요.', tags:['겨울방학','집콕놀이','아이놀이','육아꿀팁']},
+    {id:'parenting-dictation', cat:'parenting', title:'초등 받아쓰기 습관', status:'상승 중', yest:58, today:80, vacancy:82, channel:'reels',
+      basis:'받아쓰기·맞춤법 공부 검색이 학기말과 함께 늘고 있어요.',
+      points:['하루 5문장만, 같은 시간에 짧게 하는 게 오래가요.','틀린 글자만 다시 써 보게 하면 부담이 줄어요.','소리 내어 읽고 받아쓰면 집중도가 높아져요.','잘 쓴 날은 칭찬 한마디로 마무리해 주세요.'],
+      action:'오늘 저녁 아이와 짧은 문장 다섯 개로 받아쓰기를 해보세요.', tags:['받아쓰기','초등공부','맞춤법','가정학습']},
+    {id:'parenting-xmas-gift', cat:'parenting', title:'크리스마스 선물 학년별', status:'급상승', yest:52, today:90, vacancy:71, channel:'blog',
+      basis:'크리스마스 선물 추천 검색이 12월 중순부터 급증하고 있어요.',
+      points:['저학년은 만들기·그리기처럼 손으로 쓰는 선물이 좋아요.','고학년은 취미와 좋아하는 활동을 먼저 물어보세요.','가격대를 2만~4만 원으로 정하면 고르기가 쉬워요.','포장은 집에 있는 종이봉투와 리본으로 충분해요.'],
+      action:'오늘 아이가 갖고 싶은 것 한 가지를 자연스럽게 물어보세요.', tags:['크리스마스선물','어린이선물','학년별추천','연말선물']},
+    {id:'parenting-stuffy', cat:'parenting', title:'겨울철 아이 코막힘', status:'상승 중', yest:60, today:82, vacancy:79, channel:'cardnews',
+      basis:'아이 코막힘·가습기 관리 검색이 건조한 겨울에 늘고 있어요.',
+      points:['실내 습도를 40~60%로 유지하면 코가 덜 건조해요.','잘 때 머리를 살짝 높이면 숨쉬기가 편해질 수 있어요.','생리식염수 세척은 아이가 싫어하면 억지로 하지 마세요.','열이 나거나 오래 계속되면 소아과에서 진료를 받으세요.'],
+      action:'오늘 아이 방 습도계 숫자를 확인하고 환기를 해보세요.', tags:['아이코막힘','겨울육아','가습기관리','소아건강']},
+
+    {id:'estate-2027', cat:'estate', title:'2027년 청약 일정 정리', status:'급상승', yest:41, today:88, vacancy:80, channel:'blog',
+      basis:'청약 일정·변경 내용 검색이 연말에 늘었는데 최신 정리가 적어요.',
+      points:['청약 일정은 지역과 단지마다 달라 공고문을 꼭 확인하세요.','무주택 기간과 납입 횟수는 미리 점검해 두면 좋아요.','가점 계산은 청약 홈페이지 모의 계산기로 해볼 수 있어요.','신청 전에 자금 계획과 대출 한도를 함께 확인해 주세요.'],
+      action:'오늘 청약 홈페이지에서 내 가점부터 계산해 보세요.', tags:['청약일정','청약가점','내집마련','부동산']},
+    {id:'estate-deposit', cat:'estate', title:'전세보증금 반환 확인', status:'상승 중', yest:62, today:85, vacancy:75, channel:'shorts',
+      basis:'전세보증금·반환 시기 검색이 연말 이사철에 늘고 있어요.',
+      points:['계약 만료 두 달 전에는 집주인에게 갱신 의사를 알려요.','보증금 반환은 문자나 내용 증명으로 기록을 남기세요.','집이 경매로 넘어가기 전에는 임차권 등기 명령을 검토해요.','이사 갈 집 계약 전에는 등기부등본을 다시 확인하세요.'],
+      action:'오늘 내 전세 계약 만료일을 달력에 표시해 두세요.', tags:['전세보증금','전세계약','임차인권리','이사준비']},
+    {id:'estate-right', cat:'estate', title:'재개발 입주권과 분양권', status:'상승 중', yest:54, today:77, vacancy:87, channel:'cardnews',
+      basis:'입주권·분양권 차이 검색이 꾸준하지만 표로 정리한 글이 적어요.',
+      points:['입주권은 기존 조합원 권리라서 취득 조건이 달라요.','분양권은 청약 당첨으로 생긴 권리예요.','둘 다 세금과 전매 제한이 다르니 계약 전에 확인하세요.','권리 분석은 전문가 상담을 한 번 받는 게 안전해요.'],
+      action:'오늘 관심 단지의 권리 종류부터 공고문에서 확인해 보세요.', tags:['입주권','분양권','재개발','부동산공부']},
+    {id:'estate-move', cat:'estate', title:'겨울 이사 체크리스트', status:'상승 중', yest:56, today:78, vacancy:84, channel:'clip',
+      basis:'겨울 이사·이사 준비 검색이 연말 이사 수요와 함께 늘고 있어요.',
+      points:['이사 날짜 확정 후 전입 신고와 주소 변경을 함께 적어 둬요.','도시가스·전기·인터넷 이전 신청은 1주 전에 해 두세요.','파손되기 쉬운 그릇은 수건으로 감싸 박스 맨 위에 둬요.','추운 날은 난방과 온수 전날 이전 요청을 꼭 하세요.'],
+      action:'오늘 이사 체크리스트를 메모에 10줄로 적어 보세요.', tags:['겨울이사','이사준비','이사체크리스트','전입신고']},
+
+    {id:'tarot-2027', cat:'tarot', title:'2027 신년 타로 운세', status:'급상승', yest:48, today:94, vacancy:72, channel:'blog',
+      basis:'신년 운세·타로 검색이 연말을 앞두고 빠르게 늘고 있어요.',
+      points:['신년 운세는 올해 목표를 한 문장으로 적고 질문을 나눠요.','재물·연애·일 중 지금 가장 신경 쓰이는 하나부터 봐요.','카드는 미래를 정하는 게 아니라 선택을 비춰 주는 도구예요.','결과가 불안해도 마음에 남는 카드 한 장만 기억해 두세요.'],
+      action:'오늘 2027년 목표를 한 문장으로 적고 질문 하나를 만들어 보세요.', tags:['신년운세','2027운세','타로상담','새해계획']},
+    {id:'tarot-some', cat:'tarot', title:'연애운 썸 심리 타로', status:'급상승', yest:45, today:87, vacancy:79, channel:'shorts',
+      basis:'썸·연애 심리 타로 검색이 꾸준히 높고 짧은 영상 비중이 커요.',
+      points:['질문은 "그 사람은 어떤 마음일까"처럼 한 가지로 좁혀요.','연락의 속도보다 대화에서 느꼈던 장면을 먼저 떠올려요.','카드가 애매하면 상대의 말과 행동을 곁들여 읽어 봐요.','상대를 바꾸려는 질문보다 내가 무엇을 원하는지 적어요.'],
+      action:'오늘 상대와 나눈 대화 중 가장 기억나는 한 장면을 적어 보세요.', tags:['연애운','썸타로','심리타로','연애상담']},
+    {id:'tarot-money', cat:'tarot', title:'띠별 12월 재물운', status:'상승 중', yest:60, today:84, vacancy:81, channel:'reels',
+      basis:'띠별 운세·재물운 검색이 연말 정산 시즌에 늘고 있어요.',
+      points:['재물운은 씀씀이를 살피는 질문으로 시작하면 좋아요.','카드는 "어디에 돈이 새는지"를 묻는 데 잘 맞아요.','작은 지출을 한 달만 적어도 패턴이 보여요.','운세는 참고로 보고 내 결정은 내가 해요.'],
+      action:'오늘 이번 주 지출 다섯 줄만 메모해 보세요.', tags:['띠별운세','12월운세','재물운','알뜰습관']},
+    {id:'tarot-one', cat:'tarot', title:'오늘의 타로 카드 한 장', status:'상승 중', yest:57, today:82, vacancy:88, channel:'clip',
+      basis:'하루 한 장 타로·오늘의 카드 검색이 꾸준하고 빈틈이 커요.',
+      points:['아침에 카드 한 장을 뽑고 한 단어로 기억해 둬요.','질문은 "오늘 나에게 필요한 태도"로 정해 보세요.','카드 그림에서 눈에 먼저 들어온 부분을 적어 봐요.','저녁에 하루를 돌아보며 카드와 연결해 한 줄 남겨요.'],
+      action:'오늘 카드 한 장을 뽑고 느낀 점을 한 줄로 적어 보세요.', tags:['오늘의카드','타로한장','데일리타로','타로일기']}
+  ];
+
+  /* ───────────── 검수 규칙 ───────────── */
+  var CLICHE_RULES = [
+    {re:/에\s*대해\s*알아보겠습니다/g, penalty:6, sample:'~에 대해 알아보겠습니다'},
+    {re:/알아보도록\s*하겠습니다/g, penalty:6, sample:'~알아보도록 하겠습니다'},
+    {re:/살펴보겠습니다/g, penalty:5, sample:'~살펴보겠습니다'},
+    {re:/결론적으로/g, penalty:5, sample:'결론적으로'},
+    {re:/다양한\s*측면에서/g, penalty:5, sample:'다양한 측면에서'},
+    {re:/시사하는\s*바가\s*큽니다/g, penalty:6, sample:'시사하는 바가 큽니다'},
+    {re:/요약하자면/g, penalty:4, sample:'요약하자면'},
+    {re:/으로\s*알려져\s*있습니다/g, penalty:4, sample:'~으로 알려져 있습니다'},
+    {re:/라는\s*점이\s*중요합니다/g, penalty:3, sample:'~라는 점이 중요합니다'},
+    {re:/매우\s*중요합니다/g, penalty:3, sample:'매우 중요합니다'},
+    {re:/뿐만\s*아니라/g, penalty:3, sample:'뿐만 아니라'},
+    {re:/또한/g, penalty:2, sample:'또한'},
+    {re:/따라서/g, penalty:3, sample:'따라서'},
+    {re:/그러므로/g, penalty:3, sample:'그러므로'},
+    {re:/첫\s*번째로/g, penalty:2, sample:'첫 번째로'},
+    {re:/두\s*번째로/g, penalty:2, sample:'두 번째로'},
+    {re:/세\s*번째로/g, penalty:2, sample:'세 번째로'},
+    {re:/중요한\s*것은/g, penalty:3, sample:'중요한 것은'},
+    {re:/것입니다/g, penalty:2, sample:'~것입니다'}
+  ];
+  var BANNED_RULES = [
+    {re:/100\s*%\s*보장(?:입니다|이에요|예요|해요|됩니다)?/g, penalty:10, sample:'100% 보장'},
+    {re:/100\s*%(?!\s*보장)/g, penalty:5, sample:'100%'},
+    {re:/무조건/g, penalty:8, sample:'무조건'},
+    {re:/완치(?:됩니다|했어요|해요)?/g, penalty:10, sample:'완치'},
+    {re:/부작용\s*없음/g, penalty:10, sample:'부작용 없음'},
+    {re:/의사도\s*놀랄/g, penalty:10, sample:'의사도 놀랄'},
+    {re:/인생\s*역전/g, penalty:8, sample:'인생 역전'},
+    {re:/억만장자/g, penalty:8, sample:'억만장자'},
+    {re:/유일무이한/g, penalty:6, sample:'유일무이한'},
+    {re:/국내\s*1위/g, penalty:8, sample:'국내 1위'},
+    {re:/최고의/g, penalty:5, sample:'최고의'},
+    {re:/기적/g, penalty:6, sample:'기적'},
+    {re:/대박/g, penalty:5, sample:'대박'},
+    {re:/한\s*번에\s*해결/g, penalty:5, sample:'한 번에 해결'},
+    {re:/절대\s*후회/g, penalty:6, sample:'절대 후회'},
+    {re:/반드시\s*성공/g, penalty:8, sample:'반드시 성공'},
+    {re:/완벽/g, penalty:4, sample:'완벽'},
+    {re:/평생\s*보장/g, penalty:10, sample:'평생 보장'},
+    {re:/지금\s*바로\s*사야/g, penalty:6, sample:'지금 바로 사야'}
+  ];
+  var FIX_RULES = [
+    [/에\s*대해\s*알아보겠습니다/g, ' 이야기를 해볼게요'],
+    [/알아보도록\s*하겠습니다/g, '살펴볼게요'],
+    [/알아보겠습니다/g, '살펴볼게요'],
+    [/살펴보겠습니다/g, '살펴볼게요'],
+    [/결론적으로,?\s*/g, '정리하면, '],
+    [/다양한\s*측면에서/g, '여러 각도에서'],
+    [/시사하는\s*바가\s*큽니다/g, '알아 둘 점이 많아요'],
+    [/요약하자면,?\s*/g, '한 줄로 말하면, '],
+    [/으로\s*알려져\s*있습니다/g, '로 많이들 해요'],
+    [/라는\s*점이\s*중요합니다/g, '라는 점을 기억해 주세요'],
+    [/매우\s*중요합니다/g, '꼭 챙겨 주세요'],
+    [/뿐만\s*아니라/g, '그리고'],
+    [/또한,?\s*/g, '그리고 '],
+    [/따라서,?\s*/g, '그래서 '],
+    [/그러므로,?\s*/g, '그래서 '],
+    [/첫\s*번째로/g, '먼저'],
+    [/두\s*번째로/g, '다음으로'],
+    [/세\s*번째로/g, '그다음으로'],
+    [/중요한\s*것은/g, '핵심은'],
+    [/것입니다/g, '거예요'],
+    [/100\s*%\s*보장(?:입니다|이에요|예요|해요|됩니다)?/g, '도움이 돼요'],
+    [/100\s*%/g, '확실히'],
+    [/무조건/g, '꼭'],
+    [/완치(?:됩니다|했어요|해요)?/g, '회복돼요'],
+    [/부작용\s*없음/g, '부담이 적어요'],
+    [/의사도\s*놀랄/g, '눈에 띄는'],
+    [/인생\s*역전/g, '큰 변화'],
+    [/억만장자/g, '알뜰한'],
+    [/유일무이한/g, '특별한'],
+    [/국내\s*1위/g, '많이 찾는'],
+    [/최고의/g, '좋은'],
+    [/기적/g, '반가운 변화'],
+    [/대박/g, '좋은 결과'],
+    [/한\s*번에\s*해결/g, '쉽게 정리'],
+    [/절대\s*후회/g, '후회 적게'],
+    [/반드시\s*성공/g, '도움이 될'],
+    [/완벽/g, '알맞게'],
+    [/평생\s*보장/g, '오래 쓰는'],
+    [/지금\s*바로\s*사야/g, '필요할 때']
+  ];
+  var LONG_LIMIT = 66;
+  var LONG_SPLIT_AT = 56;
+
+  /* ───────────── 도우미 ───────────── */
+  function $(sel, root){ return (root || document).querySelector(sel); }
+  function $$(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function escapeHtml(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function visibleLen(s){ return String(s || '').replace(/\s+/g, '').length; }
+  function josa(word, withBatchim, withoutBatchim){
+    var w = String(word || '').trim();
+    if(!w) return withoutBatchim;
+    var code = w.charCodeAt(w.length - 1);
+    if(code < 0xAC00 || code > 0xD7A3) return withoutBatchim;
+    return (code - 0xAC00) % 28 > 0 ? withBatchim : withoutBatchim;
+  }
+  function pad2(n){ return String(n).padStart(2, '0'); }
+  function ymd(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function parseYmd(s){
+    var p = String(s).split('-').map(Number);
+    return new Date(p[0], (p[1] || 1) - 1, p[2] || 1);
+  }
+  function todayStr(){ return ymd(new Date()); }
+  function korDateShort(s){
+    var d = parseYmd(s);
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+  }
+  function korDateFull(s){
+    var d = parseYmd(s);
+    var wd = ['일','월','화','수','목','금','토'][d.getDay()];
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + wd + '요일';
+  }
+  function timeShort(iso){
+    try{
+      var d = new Date(iso);
+      return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    }catch(e){ return ''; }
+  }
+  function currentPageUrl(){
+    try{ return location.href.split('#')[0].split('?')[0]; }
+    catch(e){ return 'https://ddakdagury80-crypto.github.io/studio/'; }
+  }
+
+  var toastTimer = null;
+  function showToast(msg){
+    var el = $('#toast');
+    if(!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+  }
+
+  function copyText(text){
+    function fallback(){
+      try{
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        ta.style.left = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      }catch(e){ return false; }
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(text).then(function(){ return true; }, function(){ return fallback(); });
+    }
+    return Promise.resolve(fallback());
+  }
+
+  /* ───────────── 상태 ───────────── */
+  var state = {
+    tab:'today',
+    cat:'all',
+    channel:'blog',
+    current:null,
+    currentTrend:null,
+    selectedTitleIdx:0,
+    currentDraftId:null,
+    calMonth:null,
+    selectedDate:null,
+    drafts:[],
+    liveTitles:[]
+  };
+  var DRAFT_KEY = 'creatorStudioDrafts_v1';
+
+  function loadDrafts(){
+    try{
+      var raw = localStorage.getItem(DRAFT_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    }catch(e){ return []; }
+  }
+  function persistDrafts(){
+    try{ localStorage.setItem(DRAFT_KEY, JSON.stringify(state.drafts)); return true; }
+    catch(e){ showToast('저장 공간이 부족해 보관함에 저장하지 못했어요.'); return false; }
+  }
+
+  /* ───────────── 검수기 ───────────── */
+  function analyzeText(text){
+    var t = text || '';
+    var items = [];
+    var total = 0;
+    CLICHE_RULES.forEach(function(r){
+      var m = t.match(r.re);
+      var count = m ? m.length : 0;
+      if(count){
+        var penalty = Math.min(12, r.penalty * Math.min(count, 2));
+        total += penalty;
+        items.push({type:'cliche', icon:'💬', label:'어색한 상투어', count:count, text:'"' + r.sample + '"', penalty:penalty});
+      }
+    });
+    BANNED_RULES.forEach(function(r){
+      var m = t.match(r.re);
+      var count = m ? m.length : 0;
+      if(count){
+        var penalty = Math.min(12, r.penalty * Math.min(count, 2));
+        total += penalty;
+        items.push({type:'banned', icon:'🚫', label:'과장·금지어', count:count, text:'"' + r.sample + '"', penalty:penalty});
+      }
+    });
+    var blocks = t.split(/\n+/).map(function(s){ return s.trim(); }).filter(Boolean);
+    var longBlocks = blocks.filter(function(b){ return visibleLen(b) > LONG_LIMIT; });
+    if(longBlocks.length){
+      var lp = Math.min(8, 4 * longBlocks.length);
+      total += lp;
+      items.push({type:'long', icon:'📱', label:'모바일 3줄 초과 긴 문단', count:longBlocks.length, text:LONG_LIMIT + '자 넘는 문단', penalty:lp});
+    }
+    var ex = (t.match(/[!！]/g) || []).length;
+    if(ex > 2){
+      var ep = Math.min(10, (ex - 2) * 2);
+      total += ep;
+      items.push({type:'exclaim', icon:'❗', label:'과도한 느낌표', count:ex, text:'느낌표 ' + ex + '개', penalty:ep});
+    }
+    var score = Math.max(40, 100 - total);
+    return {score:score, items:items, total:total};
+  }
+
+  function splitLongLine(line){
+    var trimmed = line.trim();
+    if(!trimmed) return [line];
+    if(visibleLen(trimmed) <= LONG_LIMIT || trimmed.charAt(0) === '#') return [line];
+    var out = [];
+    var parts = trimmed.match(/[^.!?]+[.!?]?\s*/g) || [trimmed];
+    var cur = '';
+    function pushCur(){
+      if(cur.trim()){ out.push(cur.trim()); cur = ''; }
+    }
+    parts.forEach(function(p){
+      if(visibleLen(cur + p) <= LONG_SPLIT_AT){
+        cur += p;
+      }else{
+        pushCur();
+        var rest = p.trim();
+        while(visibleLen(rest) > LONG_SPLIT_AT){
+          var cut = 0, vis = 0, i;
+          for(i = 0; i < rest.length; i++){
+            if(!/\s/.test(rest.charAt(i))) vis++;
+            if(vis > LONG_SPLIT_AT){ cut = i; break; }
+          }
+          if(cut <= 0) cut = rest.length;
+          out.push(rest.slice(0, cut).trim());
+          rest = rest.slice(cut).trim();
+        }
+        cur = rest ? (rest + ' ') : '';
+      }
+    });
+    pushCur();
+    return out.length ? out : [line];
+  }
+
+  function polishText(text){
+    var t = String(text || '').replace(/\r\n/g, '\n');
+    FIX_RULES.forEach(function(pair){
+      t = t.replace(pair[0], pair[1]);
+    });
+    var kept = 0;
+    t = t.replace(/[!！]/g, function(){
+      kept++;
+      return kept <= 2 ? '!' : '.';
+    });
+    var lines = t.split('\n');
+    var out = [];
+    lines.forEach(function(line){
+      splitLongLine(line).forEach(function(l){ out.push(l); });
+    });
+    t = out.join('\n');
+    t = t.replace(/[ \t]{2,}/g, ' ')
+         .replace(/[ \t]+([,.!?])/g, '$1')
+         .replace(/([,.]){2,}/g, '$1')
+         .replace(/,\s*,/g, ',')
+         .replace(/[ \t]+\n/g, '\n')
+         .replace(/\n{3,}/g, '\n\n')
+         .trim();
+    return t;
+  }
+
+  function gradeLabel(score){
+    if(score >= 95) return '올리기 좋은 상태';
+    if(score >= 85) return '조금만 다듬으면 좋아요';
+    if(score >= 70) return '수정이 필요해요';
+    return '표현을 많이 고쳐 주세요';
+  }
+
+  function updateChecker(res){
+    var panel = $('#checkerPanel');
+    if(!panel) return;
+    panel.dataset.score = String(res.score);
+    $('#scoreNum').textContent = res.score + '점';
+    $('#scoreLabel').textContent = gradeLabel(res.score);
+    var deducted = 100 - res.score;
+    $('#scoreSub').textContent = res.items.length ? ('100점 만점 · ' + res.items.length + '가지 감점 요인 · 총 ' + deducted + '점 감점') : '100점 만점 · 감점 없음';
+    var ring = $('#scoreRing');
+    ring.style.setProperty('--score', String(res.score));
+    ring.style.setProperty('--ring-color', res.score >= 90 ? '#10b981' : (res.score >= 75 ? '#f59e0b' : '#ef4444'));
+    var list = $('#deductList');
+    if(!res.items.length){
+      list.innerHTML = '<li class="deduct-ok"><span class="d-icon">✓</span><span class="d-text">감점 없음 · 바로 올려도 좋아요</span></li>';
+    }else{
+      list.innerHTML = res.items.map(function(it){
+        return '<li><span class="d-icon">' + it.icon + '</span><span class="d-text"><b>' + escapeHtml(it.label) + '</b> ' + it.count + '곳 · ' + escapeHtml(it.text) + '</span><span class="penalty">-' + it.penalty + '점</span></li>';
+      }).join('');
+    }
+    updateStep4Detail(res);
+  }
+
+  function updateStep4Detail(res){
+    var wb = $('#workbench');
+    if(!wb || wb.dataset.state !== 'done') return;
+    var step = $('.step[data-step="4"]', wb);
+    if(!step) return;
+    var detail = $('.step-detail', step);
+    if(detail) detail.textContent = '자동 검수 ' + res.score + '점 · 감점 ' + res.items.length + '건';
+  }
+
+  /* ───────────── 콘텐츠 생성 ───────────── */
+  function hashtags(tags){
+    return tags.map(function(t){ return '#' + String(t).replace(/\s+/g, ''); }).join(' ');
+  }
+
+  function makeTitles(t, ch){
+    var topic = t.title;
+    var patterns = {
+      blog:[
+        topic + ', 지금 꼭 알아둘 핵심 정리',
+        topic + ' 방법 4가지 (초보도 바로 가능)',
+        topic + ' 전에 꼭 확인할 것',
+        topic + ' 후기·주의사항 한 번에 보기',
+        '모르면 손해! ' + topic + ' 핵심 요약'
+      ],
+      shorts:[
+        topic + ', 이거 모르면 손해 봐요',
+        '30초 만에 끝내는 ' + topic,
+        topic + ' 핵심 4가지',
+        topic + ', 지금 바로 확인하세요',
+        '오늘 바로 해야 하는 ' + topic
+      ],
+      reels:[
+        '저장해 둘 ' + topic + ' 꿀팁',
+        topic + ', 이렇게 하면 달라져요',
+        topic + ' 3초 요약',
+        '요즘 다 하는 ' + topic,
+        topic + ' 초보 탈출 루틴'
+      ],
+      clip:[
+        topic + ' 45초 정리',
+        topic + ', 이것만 기억하세요',
+        '초보자를 위한 ' + topic,
+        topic + ' 꿀팁 4가지',
+        topic + ' 이렇게 시작하세요'
+      ],
+      threads:[
+        topic + ' 정리해 봤어요',
+        topic + ', 다들 이렇게 하고 있어요',
+        topic + ' 꿀팁 4개 풀어봅니다',
+        topic + ' 고민이면 이 글 저장',
+        topic + ', 오늘부터 하나만'
+      ],
+      cardnews:[
+        topic + ' 한눈에 정리 (5장)',
+        topic + ' 핵심 4가지 카드뉴스',
+        topic + ' 초보 체크리스트',
+        topic + ', 1분이면 이해 끝',
+        topic + ' 오늘의 요약'
+      ]
+    };
+    var arr = (patterns[ch] || patterns.blog).slice();
+    var seen = {};
+    var uniq = [];
+    arr.forEach(function(x){
+      if(!seen[x]){ seen[x] = 1; uniq.push(x); }
+    });
+    while(uniq.length < 5) uniq.push(topic + ' 핵심 정리 ' + (uniq.length + 1));
+    return uniq.slice(0, 5);
+  }
+
+  function makeBody(t, ch){
+    var p = t.points;
+    var topic = t.title;
+    var tags = hashtags(t.tags || []);
+    if(ch === 'shorts'){
+      return [
+        '[0~3초] ' + topic + ' 이거 놓치면 아쉬워요!',
+        '[3~10초] ' + topic + ', 지금부터 살펴보겠습니다.',
+        p[0],
+        p[1],
+        '[10~20초] ' + p[2],
+        '[20~28초] ' + p[3],
+        '[28~30초] ' + t.action,
+        '마음에 들면 저장해 두세요!'
+      ].join('\n');
+    }
+    if(ch === 'reels'){
+      return [
+        '[화면 1 · 0~3초] ' + topic + ', 저장해 둘 꿀팁이에요!',
+        '[화면 2 · 3~15초] 다양한 측면에서 정리해 봤어요.',
+        p[0],
+        p[1],
+        '[화면 3 · 15~25초] ' + p[2],
+        p[3],
+        '[화면 4 · 25~30초] ' + t.action,
+        '오늘 하나만 해봐도 충분해요!'
+      ].join('\n');
+    }
+    if(ch === 'clip'){
+      return [
+        '[0~5초] 초보자도 바로 따라 하는 ' + topic,
+        '[5~15초] ' + topic + ', 차근차근 살펴보겠습니다.',
+        p[0],
+        p[1],
+        '[15~30초] ' + p[2],
+        p[3],
+        '[30~40초] ' + t.action,
+        '[40~45초] 오늘 하나만 해봐도 충분해요! 저장해 두세요!'
+      ].join('\n');
+    }
+    if(ch === 'threads'){
+      return [
+        '1/ ' + topic + ', 이건 알아두면 좋아요.',
+        t.basis,
+        '',
+        '2/ ' + p[0],
+        p[1],
+        '',
+        '3/ ' + p[2],
+        p[3],
+        '',
+        '4/ ' + t.action,
+        '저장해 두고 하나씩 해보세요.',
+        '',
+        '5/ 결론적으로, ' + topic + josa(topic, '은', '는') + ' 오늘 하나만 해도 충분해요.',
+        tags
+      ].join('\n');
+    }
+    if(ch === 'cardnews'){
+      return [
+        '1장 · 표지',
+        topic,
+        '오늘 꼭 알아둘 4가지',
+        '',
+        '2장 · 첫 번째 포인트',
+        p[0],
+        p[1],
+        '',
+        '3장 · 두 번째 포인트',
+        p[2],
+        '',
+        '4장 · 세 번째 포인트',
+        p[3],
+        '',
+        '5장 · 오늘 바로 해볼 일',
+        t.action,
+        '다양한 측면에서 정리했어요. 저장해 두세요!'
+      ].join('\n');
+    }
+    /* blog */
+    return [
+      '오늘은 ' + topic + '에 대해 알아보겠습니다.',
+      '',
+      t.basis,
+      '',
+      '1) ' + p[0],
+      p[1],
+      '',
+      '2) ' + p[2],
+      p[3],
+      '',
+      '바로 해볼 일',
+      t.action,
+      '',
+      '궁금한 점은 댓글로 남겨 주세요. 다음 글에서 이어서 정리해 드릴게요.',
+      '',
+      tags
+    ].join('\n');
+  }
+
+  function makeCuts(t, ch){
+    var vis = VISUALS[t.cat] || VISUALS.custom;
+    var chLabel = (CHANNELS[ch] || CHANNELS.blog).label;
+    return [
+      {badge:'표지', role:'표지 1장', image:vis[0] + ' — ' + t.title + ' 관련 장면',
+        caption:t.title + ' · 오늘 꼭 알아둘 핵심', tip:'제목을 화면 가운데에 크게, 8글자 안팎으로 나눠 넣으세요.'},
+      {badge:'본문 1', role:'본문 첫 칸', image:vis[1],
+        caption:t.points[0], tip:'핵심 단어에 색을 넣어 강조하세요. ' + chLabel + ' 비율에 맞게 잘라요.'},
+      {badge:'본문 2', role:'본문 둘째 칸', image:vis[2],
+        caption:t.points[1], tip:'전후 비교나 단계 표시가 있으면 눈이 머물러요.'},
+      {badge:'본문 3', role:'본문 셋째 칸', image:vis[3],
+        caption:t.points[2], tip:'글자는 두 줄 안으로 줄이고 여백을 남겨 주세요.'},
+      {badge:'본문 4', role:'본문 넷째 칸', image:vis[4],
+        caption:t.points[3] + ' ' + t.action, tip:'마지막 칸에는 저장·팔로우 유도 문구를 작게 넣어 보세요.'}
+    ];
+  }
+
+  function buildCustomTrend(raw){
+    var topic = String(raw || '').trim().replace(/\s+/g, ' ').slice(0, 30);
+    var cat = 'custom';
+    var kw = [
+      {cat:'tarot', words:['타로','운세','사주','점술','신년운세','연애운']},
+      {cat:'estate', words:['청약','부동산','전세','월세','아파트','분양','입주권']},
+      {cat:'money', words:['지원금','연말정산','환급','재테크','적금','예금','주식','코인','포인트']},
+      {cat:'health', words:['건강','다이어트','혈압','영양제','운동','숙취','비타민']},
+      {cat:'travel', words:['여행','온천','맛집','카페','호텔','스키장','해돋이']},
+      {cat:'parenting', words:['육아','아이','초등','방학','놀이','받아쓰기','선물']},
+      {cat:'it', words:['스마트폰','앱','컴퓨터','회의록','생산성','일정']},
+      {cat:'living', words:['살림','청소','제습','결로','세탁기','요리','집꾸미기']}
+    ];
+    kw.forEach(function(group){
+      if(cat !== 'custom') return;
+      for(var i = 0; i < group.words.length; i++){
+        if(topic.indexOf(group.words[i]) >= 0){ cat = group.cat; break; }
+      }
+    });
+    var keyTag = topic.replace(/[^\uAC00-\uD7A3a-zA-Z0-9]/g, '').slice(0, 10) || '오늘의주제';
+    return {
+      id:'custom-' + Date.now(),
+      cat:cat, custom:true, title:topic,
+      status:'직접 주제', yest:0, today:0, vacancy:0, channel:null,
+      basis:'직접 입력한 주제예요. 핵심 포인트를 바탕으로 초안을 만들었어요.',
+      points:[
+        topic + josa(topic, '은', '는') + ' 먼저 목표를 한 줄로 적어 보세요.',
+        '사람들이 가장 궁금해할 질문 3가지에 먼저 답해 주세요.',
+        '직접 해본 경험이나 사례를 하나 넣으면 믿음이 가요.',
+        '마지막에 오늘 바로 해볼 수 있는 작은 행동을 제안해요.'
+      ],
+      action:'오늘 ' + topic + ' 관련 정보를 하나 찾아 직접 해보고 한 줄로 적어 보세요.',
+      tags:[keyTag, '꿀팁', '정보공유', '오늘의기록']
+    };
+  }
+
+  function buildPayload(t, ch){
+    var titles = makeTitles(t, ch);
+    return {
+      topic:t.title,
+      channel:ch,
+      channelLabel:CHANNELS[ch].label,
+      titles:titles,
+      title:titles[0],
+      body:makeBody(t, ch),
+      points:t.points.slice(),
+      basis:t.basis,
+      action:t.action,
+      tags:t.tags.slice(),
+      cuts:makeCuts(t, ch),
+      category:t.cat,
+      trend:{
+        id:t.id, cat:t.cat, title:t.title, status:t.status, yest:t.yest, today:t.today,
+        vacancy:t.vacancy, basis:t.basis, points:t.points.slice(), action:t.action,
+        tags:t.tags.slice(), custom:!!t.custom, channel:t.channel || null
+      },
+      createdAt:new Date().toISOString()
+    };
+  }
+
+  /* ───────────── 화면 그리기 ───────────── */
+  function renderCategoryChips(){
+    var box = $('#categoryChips');
+    box.innerHTML = CATS.map(function(c){
+      return '<button type="button" class="chip cat-chip' + (c.key === state.cat ? ' active' : '') + '" data-cat="' + c.key + '">' + escapeHtml(c.label) + '</button>';
+    }).join('');
+  }
+
+  function renderChannelChips(){
+    var box = $('#channelChips');
+    box.innerHTML = CHANNEL_KEYS.map(function(k){
+      var c = CHANNELS[k];
+      return '<button type="button" class="chip channel-chip' + (k === state.channel ? ' active' : '') + '" data-channel="' + k + '">' + c.emoji + ' ' + escapeHtml(c.label) + '</button>';
+    }).join('');
+  }
+
+  function renderChannelLinks(){
+    var box = $('#channelLinks');
+    box.innerHTML = CHANNEL_KEYS.map(function(k){
+      var c = CHANNELS[k];
+      return '<a class="share-link' + (k === state.channel ? ' active' : '') + '" data-channel="' + k + '" href="' + c.url + '" target="_blank" rel="noopener">' +
+        '<span class="sl-left"><span class="sl-emoji">' + c.emoji + '</span><span>' + escapeHtml(c.linkLabel) + '</span></span>' +
+        '<span class="sl-right"><span class="pick-badge">선택한 채널</span><span class="go">열기 →</span></span></a>';
+    }).join('');
+  }
+
+  function updateChannelUI(){
+    $$('#channelChips .channel-chip').forEach(function(b){
+      b.classList.toggle('active', b.dataset.channel === state.channel);
+    });
+    $$('#channelLinks .share-link').forEach(function(a){
+      a.classList.toggle('active', a.dataset.channel === state.channel);
+    });
+  }
+
+  function renderTrends(){
+    var list = $('#trendList');
+    var arr = TRENDS.filter(function(t){ return state.cat === 'all' || t.cat === state.cat; });
+    arr = arr.slice().sort(function(a, b){
+      var da = (a.today - a.yest), db = (b.today - b.yest);
+      if(db !== da) return db - da;
+      return b.today - a.today;
+    });
+    if(state.cat === 'all') arr = arr.slice(0, 12);
+    if(!arr.length){
+      list.innerHTML = '<div class="trend-empty">이 분야 데이터를 준비하고 있어요.</div>';
+      return;
+    }
+    list.innerHTML = arr.map(function(t, idx){
+      var ch = CHANNELS[t.channel] || CHANNELS.blog;
+      var delta = t.today - t.yest;
+      var stCls = t.status === '급상승' ? 'hot' : 'up';
+      return '<article class="trend-card" data-trend-id="' + escapeHtml(t.id) + '" data-channel="' + escapeHtml(t.channel) + '" data-cat="' + escapeHtml(t.cat) + '">' +
+        '<div class="trend-top">' +
+          '<span class="trend-rank">' + (idx + 1) + '</span>' +
+          '<span class="trend-cat">' + escapeHtml(CAT_LABELS[t.cat] || t.cat) + '</span>' +
+          '<span class="status-pill ' + stCls + '">' + escapeHtml(t.status) + '</span>' +
+        '</div>' +
+        '<h3 class="trend-title">' + escapeHtml(t.title) + '</h3>' +
+        '<p class="trend-summary">' + escapeHtml(t.basis) + '</p>' +
+        '<div class="score-line"><span>관심 점수</span> <b>어제 ' + t.yest + '</b> <span>→</span> <b class="today">오늘 ' + t.today + '</b> <span class="delta">(+' + delta + ')</span></div>' +
+        '<div class="trend-meta-row">' +
+          '<span class="pill pill-violet trend-channel">' + ch.emoji + ' ' + escapeHtml(ch.label) + ' 추천</span>' +
+        '</div>' +
+        '<div class="vacancy-row"><span class="vacancy-label">빈집 지수</span><div class="vacancy-bar"><i style="width:' + t.vacancy + '%"></i></div><b>' + t.vacancy + ' 빈집 추정</b></div>' +
+        '<p class="trend-basis"><b>근거 요약</b> · ' + escapeHtml(t.basis) + '</p>' +
+        '<button type="button" class="trend-make-btn">이 트렌드로 바로 만들기 →</button>' +
+      '</article>';
+    }).join('');
+  }
+
+  function renderLiveStrip(titles){
+    var strip = $('#liveStrip');
+    var box = $('#liveChips');
+    if(!titles || !titles.length){ strip.classList.add('hidden'); box.innerHTML = ''; return; }
+    box.innerHTML = titles.map(function(t){
+      return '<button type="button" class="live-chip" data-topic="' + escapeHtml(t) + '">' + escapeHtml(t) + '</button>';
+    }).join('');
+    strip.classList.remove('hidden');
+  }
+
+  function updateChannelHeader(payload){
+    $('#wbTopic').textContent = payload.topic;
+    $('#wbChannel').textContent = CHANNELS[payload.channel].emoji + ' ' + CHANNELS[payload.channel].label;
+  }
+
+  function renderResult(payload){
+    state.current = payload;
+    state.selectedTitleIdx = Math.max(0, payload.titles.indexOf(payload.title));
+    if(state.selectedTitleIdx < 0 || state.selectedTitleIdx >= payload.titles.length) state.selectedTitleIdx = 0;
+    updateChannelHeader(payload);
+    var panel = $('#resultPanel');
+    panel.classList.remove('hidden');
+    $('#resultTopic').textContent = payload.topic;
+    $('#resultCategory').textContent = CAT_LABELS[payload.category] || '직접 주제';
+    $('#resultChannel').textContent = CHANNELS[payload.channel].emoji + ' ' + CHANNELS[payload.channel].label;
+    $('#statTitles').textContent = '제목 ' + payload.titles.length + '종';
+    $('#statCuts').textContent = '컷 가이드 ' + payload.cuts.length + '장';
+    $('#pointList').innerHTML = payload.points.map(function(p){
+      return '<li>' + escapeHtml(p) + '</li>';
+    }).join('');
+    renderTitles(payload);
+    var editor = $('#bodyEditor');
+    editor.value = payload.body;
+    updateChecker(analyzeText(payload.body));
+    renderCuts(payload);
+    updateChannelUI();
+    $('#scheduleDate').value = state.selectedDate || todayStr();
+  }
+
+  function renderTitles(payload){
+    var box = $('#titleList');
+    box.innerHTML = payload.titles.map(function(t, i){
+      var sel = i === state.selectedTitleIdx;
+      return '<div class="title-item' + (sel ? ' selected' : '') + '" data-index="' + i + '" role="button" tabindex="0" aria-pressed="' + (sel ? 'true' : 'false') + '">' +
+        '<span class="title-idx">' + (i + 1) + '</span>' +
+        '<span class="title-text">' + escapeHtml(t) + '</span>' +
+        '<span class="title-pick">선택</span>' +
+        '<button type="button" class="mini-btn title-copy-btn">복사</button>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderCuts(payload){
+    var box = $('#cutsGrid');
+    box.innerHTML = payload.cuts.map(function(c){
+      return '<div class="cut-card">' +
+        '<div class="cut-head"><span class="cut-badge">' + escapeHtml(c.badge) + '</span><span class="cut-role">' + escapeHtml(c.role) + '</span>' +
+        '<button type="button" class="cut-copy-btn" data-caption="' + escapeHtml(c.caption) + '">문구 복사</button></div>' +
+        '<p class="cut-line"><b>이미지 가이드</b>' + escapeHtml(c.image) + '</p>' +
+        '<p class="cut-caption"><b>화면 문구</b> · ' + escapeHtml(c.caption) + '</p>' +
+        '<p class="cut-tip">촬영 팁 · ' + escapeHtml(c.tip) + '</p>' +
+      '</div>';
+    }).join('');
+  }
+
+  function selectTitle(idx){
+    if(!state.current || idx < 0 || idx >= state.current.titles.length) return;
+    state.selectedTitleIdx = idx;
+    state.current.title = state.current.titles[idx];
+    renderTitles(state.current);
+  }
+
+  /* ───────────── 5단계 제작 실행 ───────────── */
+  var genToken = 0;
+  var runSeq = 0;
+  var STEP_DETAILS = {
+    1:'주제와 핵심 소재를 확인해요',
+    2:'채널에 맞는 제목과 본문을 만들어요',
+    3:'표지와 본문 4칸 가이드를 만들어요',
+    4:'상투어·금지어·긴 문단·느낌표를 점검해요',
+    5:'복사와 저장 도구를 준비해요'
+  };
+
+  function resetSteps(){
+    $$('#wbSteps .step').forEach(function(s, i){
+      s.classList.remove('active', 'done');
+      $('.step-dot', s).textContent = String(i + 1);
+      $('.step-detail', s).textContent = STEP_DETAILS[i + 1];
+      $('.step-status', s).textContent = '대기';
+    });
+  }
+  function activateStep(n){
+    var s = $('.step[data-step="' + n + '"]');
+    if(!s) return;
+    s.classList.add('active');
+    $('.step-status', s).textContent = '진행 중';
+  }
+  function doneStep(n, detail){
+    var s = $('.step[data-step="' + n + '"]');
+    if(!s) return;
+    s.classList.remove('active');
+    s.classList.add('done');
+    $('.step-dot', s).textContent = '✓';
+    $('.step-status', s).textContent = '완료';
+    if(detail) $('.step-detail', s).textContent = detail;
+  }
+  function setProgress(pct){
+    pct = Math.max(0, Math.min(100, pct));
+    $('#progressBar').style.width = pct + '%';
+    $('#progressPct').textContent = pct + '%';
+    var bar = $('#progress');
+    if(bar) bar.setAttribute('aria-valuenow', String(pct));
+  }
+
+  function startMake(trend, opts){
+    opts = opts || {};
+    var token = ++genToken;
+    var ch;
+    if(opts.channel){
+      ch = opts.channel;
+      state.channel = ch;
+    }else if(trend.channel){
+      ch = trend.channel;
+      state.channel = ch;
+    }else{
+      ch = state.channel;
+    }
+    updateChannelUI();
+    if(!opts.keepDraft) state.currentDraftId = null;
+    state.currentTrend = trend;
+    var payload = buildPayload(trend, ch);
+    state.current = payload;
+    state.selectedTitleIdx = 0;
+
+    var wb = $('#workbench');
+    var result = $('#resultPanel');
+    result.classList.add('hidden');
+    wb.classList.remove('hidden');
+    wb.dataset.state = 'running';
+    wb.dataset.run = String(++runSeq);
+    updateChannelHeader(payload);
+    resetSteps();
+    setProgress(0);
+    activateStep(1);
+    setProgress(6);
+    try{ wb.scrollIntoView({block:'start', behavior:'auto'}); }catch(e){}
+    $('#scheduleDate').value = todayStr();
+
+    function later(fn, delay){
+      setTimeout(function(){ if(token !== genToken) return; fn(); }, delay);
+    }
+    var t = 0;
+    t += 300;
+    later(function(){
+      doneStep(1, '핵심 포인트 ' + payload.points.length + '개 · 소재 각도 정리 완료');
+      setProgress(20); activateStep(2);
+    }, t);
+    t += 380;
+    later(function(){
+      doneStep(2, '제목 ' + payload.titles.length + '종 · ' + CHANNELS[ch].label + ' 본문 작성 완료');
+      setProgress(46); activateStep(3);
+    }, t);
+    t += 340;
+    later(function(){
+      doneStep(3, '표지 1장 + 본문 4칸 가이드 완료');
+      setProgress(68); activateStep(4);
+    }, t);
+    t += 360;
+    later(function(){
+      var res = analyzeText(payload.body);
+      doneStep(4, '자동 검수 ' + res.score + '점 · 감점 ' + res.items.length + '건');
+      setProgress(88); activateStep(5);
+    }, t);
+    t += 320;
+    later(function(){
+      doneStep(5, '복사·파일 저장·달력 등록 준비 완료');
+      setProgress(100);
+      wb.dataset.state = 'done';
+      renderResult(payload);
+    }, t);
+  }
+
+  /* ───────────── 달력·보관함 ───────────── */
+  function renderCalendar(){
+    if(!state.calMonth) state.calMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    if(!state.selectedDate) state.selectedDate = todayStr();
+    var y = state.calMonth.getFullYear();
+    var m = state.calMonth.getMonth();
+    $('#calMonthLabel').textContent = y + '년 ' + (m + 1) + '월';
+    var firstDow = new Date(y, m, 1).getDay();
+    var daysInMonth = new Date(y, m + 1, 0).getDate();
+    var today = todayStr();
+    var html = '';
+    var i;
+    for(i = 0; i < firstDow; i++) html += '<span class="cal-blank"></span>';
+    for(i = 1; i <= daysInMonth; i++){
+      var ds = y + '-' + pad2(m + 1) + '-' + pad2(i);
+      var cnt = state.drafts.filter(function(x){ return x.date === ds; }).length;
+      var cls = 'cal-day';
+      if(ds === today) cls += ' today';
+      if(ds === state.selectedDate) cls += ' selected';
+      if(cnt > 0) cls += ' has-draft';
+      html += '<button type="button" class="' + cls + '" data-date="' + ds + '" aria-label="' + (m + 1) + '월 ' + i + '일' + (cnt ? ', 저장된 초안 ' + cnt + '개' : '') + '">' + i + '</button>';
+    }
+    $('#calGrid').innerHTML = html;
+    updateDraftSummary();
+    renderDraftList();
+  }
+
+  function updateDraftSummary(){
+    var counts = {'초안':0, '복사 완료':0, '올림 완료':0};
+    state.drafts.forEach(function(d){ counts[d.status] = (counts[d.status] || 0) + 1; });
+    var el = $('#draftSummary');
+    if(!state.drafts.length){
+      el.textContent = '저장된 초안이 아직 없어요';
+    }else{
+      el.textContent = '저장된 초안 ' + state.drafts.length + '개 · 초안 ' + (counts['초안'] || 0) + ' · 복사 완료 ' + (counts['복사 완료'] || 0) + ' · 올림 완료 ' + (counts['올림 완료'] || 0);
+    }
+  }
+
+  function renderDraftList(){
+    var date = state.selectedDate || todayStr();
+    $('#draftDateLabel').textContent = korDateFull(date);
+    var arr = state.drafts.filter(function(d){ return d.date === date; }).sort(function(a, b){
+      return String(a.createdAt).localeCompare(String(b.createdAt));
+    });
+    var empty = $('#draftEmpty');
+    var list = $('#draftList');
+    if(!arr.length){
+      empty.classList.remove('hidden');
+      empty.textContent = state.drafts.length
+        ? '이 날짜에 저장된 초안이 없어요. 달력에서 점이 있는 날짜를 눌러 보세요.'
+        : '아직 저장한 초안이 없어요. 「오늘의 자동 제작」에서 「달력에 예약 저장」을 눌러 보세요.';
+      list.innerHTML = '';
+      return;
+    }
+    empty.classList.add('hidden');
+    list.innerHTML = arr.map(function(d){
+      var payload = d.payload || {};
+      var score = payload.score != null ? payload.score : (payload.body ? analyzeText(payload.body).score : null);
+      var statuses = ['초안', '복사 완료', '올림 완료'];
+      var opts = statuses.map(function(s){
+        return '<option value="' + s + '"' + (d.status === s ? ' selected' : '') + '>' + s + '</option>';
+      }).join('');
+      return '<div class="draft-card" data-draft-id="' + escapeHtml(d.id) + '">' +
+        '<div class="draft-top">' +
+          '<span class="draft-channel">' + escapeHtml(CHANNELS[d.channel] ? (CHANNELS[d.channel].emoji + ' ' + CHANNELS[d.channel].label) : (d.channelLabel || '채널')) + '</span>' +
+          '<select class="draft-status-select" aria-label="초안 상태">' + opts + '</select>' +
+        '</div>' +
+        '<div class="draft-title">' + escapeHtml(d.title || payload.title || '제목 없음') + '</div>' +
+        '<div class="draft-meta">' + escapeHtml(korDateShort(d.date)) + ' 저장' + (score != null ? ' · 검수 ' + score + '점' : '') + (d.payload && d.payload.topic ? ' · 주제: ' + escapeHtml(d.payload.topic) : '') + '</div>' +
+        '<div class="draft-actions">' +
+          '<button type="button" class="mini-btn draft-open-btn">다시 열기</button>' +
+          '<button type="button" class="mini-btn draft-del-btn">삭제</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function openDraft(draft){
+    if(!draft || !draft.payload) return;
+    var payload = draft.payload;
+    if(!payload.channel || !CHANNELS[payload.channel]) payload.channel = 'blog';
+    if(!payload.titles || !payload.titles.length) payload.titles = makeTitles(payload.trend || buildCustomTrend(payload.topic || '오늘의 주제'), payload.channel);
+    if(!payload.body) payload.body = makeBody(payload.trend || buildCustomTrend(payload.topic || '오늘의 주제'), payload.channel);
+    if(!payload.cuts) payload.cuts = makeCuts(payload.trend || buildCustomTrend(payload.topic || '오늘의 주제'), payload.channel);
+    state.channel = payload.channel;
+    state.currentDraftId = draft.id;
+    state.currentTrend = payload.trend || null;
+    state.selectedDate = draft.date;
+    $('#scheduleDate').value = draft.date;
+    var wb = $('#workbench');
+    wb.classList.remove('hidden');
+    wb.dataset.state = 'done';
+    wb.dataset.run = String(++runSeq);
+    resetSteps();
+    var details = [
+      '보관함 초안의 핵심 포인트 ' + (payload.points ? payload.points.length : 0) + '개',
+      '제목 ' + payload.titles.length + '종 · ' + CHANNELS[payload.channel].label + ' 본문',
+      '표지 1장 + 본문 4칸 가이드',
+      '자동 검수 ' + analyzeText(payload.body).score + '점',
+      '보관함에서 불러온 초안이에요'
+    ];
+    for(var i = 1; i <= 5; i++) doneStep(i, details[i - 1]);
+    setProgress(100);
+    renderResult(payload);
+    $('#scheduleDate').value = draft.date;
+    switchTab('today');
+    try{ $('#resultPanel').scrollIntoView({block:'start', behavior:'auto'}); }catch(e){}
+    showToast(korDateShort(draft.date) + ' 초안을 불러왔어요.');
+  }
+
+  /* ───────────── 내보내기 ───────────── */
+  function snapshotCurrent(){
+    if(!state.current) return null;
+    state.current.body = $('#bodyEditor').value;
+    state.current.title = state.current.titles[state.selectedTitleIdx] || state.current.title;
+    state.current.score = analyzeText(state.current.body).score;
+    state.current.updatedAt = new Date().toISOString();
+    return state.current;
+  }
+
+  function onSaveCalendar(){
+    if(!state.current){ showToast('먼저 오늘의 자동 제작으로 초안을 만들어 주세요.'); return; }
+    var date = $('#scheduleDate').value || todayStr();
+    var payload = snapshotCurrent();
+    var now = new Date().toISOString();
+    var clone = JSON.parse(JSON.stringify(payload));
+    var existing = state.currentDraftId ? state.drafts.filter(function(d){ return d.id === state.currentDraftId; })[0] : null;
+    if(existing){
+      existing.date = date;
+      existing.channel = clone.channel;
+      existing.channelLabel = clone.channelLabel;
+      existing.title = clone.title;
+      existing.topic = clone.topic;
+      existing.payload = clone;
+      existing.updatedAt = now;
+    }else{
+      var id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      state.drafts.push({
+        id:id, date:date, channel:clone.channel, channelLabel:clone.channelLabel,
+        title:clone.title, topic:clone.topic, status:'초안', payload:clone,
+        createdAt:now, updatedAt:now
+      });
+      state.currentDraftId = id;
+    }
+    if(!persistDrafts()) return;
+    var d = parseYmd(date);
+    state.calMonth = new Date(d.getFullYear(), d.getMonth(), 1);
+    state.selectedDate = date;
+    renderCalendar();
+    showToast(korDateShort(date) + ' 예약으로 달력에 저장했어요.');
+  }
+
+  function saveTxt(){
+    if(!state.current){ showToast('먼저 오늘의 자동 제작으로 초안을 만들어 주세요.'); return; }
+    var payload = snapshotCurrent();
+    var score = analyzeText(payload.body).score;
+    var content = '\uFEFF제목: ' + payload.title + '\n\n' + payload.body +
+      '\n\n---\n채널: ' + CHANNELS[payload.channel].label +
+      '\n주제: ' + payload.topic +
+      '\n검수 점수: ' + score + '점';
+    var safe = String(payload.title || '콘텐츠-초안').replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim().slice(0, 36) || '콘텐츠-초안';
+    var fileName = safe + '-' + todayStr() + '.txt';
+    var blob = new Blob([content], {type:'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+    showToast('텍스트 파일로 저장했어요.');
+  }
+
+  async function downloadSelf(){
+    var html = '';
+    try{
+      var u = location.href.split('#')[0].split('?')[0];
+      var res = await fetch(u + '?t=' + Date.now(), {cache:'no-store'});
+      if(!res.ok) throw new Error('HTTP ' + res.status);
+      html = await res.text();
+    }catch(e){
+      html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    }
+    var blob = new Blob([html], {type:'text/html;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '나만의-콘텐츠-작업실.html';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+    showToast('단일 파일로 내려받았어요. 폰이나 컴퓨터에서 바로 열 수 있어요.');
+  }
+
+  async function sharePage(){
+    var url = currentPageUrl();
+    var data = {title:'나만의 콘텐츠 작업실', text:'트렌드 찾기·대본 작성·말투 검수·복사까지 무료로', url:url};
+    if(navigator.share){
+      try{
+        await navigator.share(data);
+        showToast('공유 창을 열었어요.');
+        return;
+      }catch(e){
+        if(e && e.name === 'AbortError') return;
+      }
+    }
+    var ok = await copyText(url);
+    showToast(ok ? '공유 주소를 복사했어요. 원하는 곳에 붙여넣어 주세요.' : '주소를 직접 복사해 주세요.');
+  }
+
+  /* ───────────── 탭 전환 ───────────── */
+  function switchTab(name){
+    state.tab = name;
+    $$('.tab-btn').forEach(function(b){
+      var on = b.dataset.tab === name;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    $('#panelToday').classList.toggle('hidden', name !== 'today');
+    $('#panelCalendar').classList.toggle('hidden', name !== 'calendar');
+    $('#panelShare').classList.toggle('hidden', name !== 'share');
+    if(name === 'calendar') renderCalendar();
+    if(name === 'share') $('#shareUrl').value = currentPageUrl();
+    try{ window.scrollTo(0, 0); }catch(e){}
+  }
+
+  /* ───────────── 공개 웹 실시간 검색어 시도 ───────────── */
+  function parseLiveTitles(txt){
+    var out = [];
+    var re = /^###\s+\[([^\]\n]{1,40})\]\(/gm;
+    var m;
+    while((m = re.exec(txt))){
+      var t = m[1].replace(/\s+/g, ' ').trim();
+      if(t && out.indexOf(t) < 0) out.push(t);
+      if(out.length >= 8) break;
+    }
+    return out;
+  }
+
+  var liveBusy = false;
+  function refreshLiveTrends(){
+    if(liveBusy) return;
+    liveBusy = true;
+    var status = $('#radarStatus');
+    status.dataset.live = 'loading';
+    status.textContent = '기본 내장 최신 데이터 32개 준비됨 · 공개 웹 실시간 검색어 확인 중…';
+    var ctrl = new AbortController();
+    var timer = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 4500);
+    var url = 'https://r.jina.ai/https://trends.google.com/trending/rss?geo=KR';
+    fetch(url, {cache:'no-store', signal:ctrl.signal, headers:{'Accept':'text/plain'}})
+      .then(function(res){
+        if(!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })
+      .then(function(txt){
+        var titles = parseLiveTitles(txt);
+        if(titles.length < 2) throw new Error('empty');
+        state.liveTitles = titles;
+        renderLiveStrip(titles);
+        status.dataset.live = 'ok';
+        status.textContent = '공개 웹 실시간 검색어 ' + titles.length + '개를 함께 불러왔어요. 아래 트렌드 점수는 내장 기준 참고용 추정치예요.';
+      })
+      .catch(function(){
+        state.liveTitles = [];
+        renderLiveStrip([]);
+        status.dataset.live = 'fallback';
+        status.textContent = '공개 웹 조회가 지금 연결되지 않아 내장 최신 데이터(참고용 추정)로 보여드려요.';
+      })
+      .then(function(){
+        clearTimeout(timer);
+        liveBusy = false;
+      });
+  }
+
+  /* ───────────── 이벤트 연결 ───────────── */
+  function bindEvents(){
+    $$('.tab-btn').forEach(function(b){
+      b.addEventListener('click', function(){ switchTab(b.dataset.tab); });
+    });
+
+    $('#categoryChips').addEventListener('click', function(e){
+      var b = e.target.closest('.cat-chip');
+      if(!b) return;
+      state.cat = b.dataset.cat;
+      $$('#categoryChips .cat-chip').forEach(function(x){ x.classList.toggle('active', x === b); });
+      renderTrends();
+    });
+
+    $('#trendList').addEventListener('click', function(e){
+      var btn = e.target.closest('.trend-make-btn');
+      if(!btn) return;
+      var card = btn.closest('.trend-card');
+      if(!card) return;
+      var t = TRENDS.filter(function(x){ return x.id === card.dataset.trendId; })[0];
+      if(t) startMake(t);
+    });
+
+    $('#channelChips').addEventListener('click', function(e){
+      var b = e.target.closest('.channel-chip');
+      if(!b) return;
+      var key = b.dataset.channel;
+      if(state.channel === key && state.current && state.current.channel === key) return;
+      state.channel = key;
+      updateChannelUI();
+      if(state.current && state.current.trend){
+        startMake(state.current.trend, {channel:key, keepDraft:true});
+      }else{
+        showToast(CHANNELS[key].label + ' 채널을 골랐어요.');
+      }
+    });
+
+    $('#liveChips').addEventListener('click', function(e){
+      var b = e.target.closest('.live-chip');
+      if(!b) return;
+      var topic = b.dataset.topic;
+      $('#customTopic').value = topic;
+      startMake(buildCustomTrend(topic));
+    });
+
+    $('#customMakeBtn').addEventListener('click', function(){
+      var v = $('#customTopic').value.trim().replace(/\s+/g, ' ');
+      if(!v){ showToast('만들 주제를 먼저 적어 주세요.'); $('#customTopic').focus(); return; }
+      startMake(buildCustomTrend(v));
+    });
+    $('#customTopic').addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){ e.preventDefault(); $('#customMakeBtn').click(); }
+    });
+
+    $('#liveRetryBtn').addEventListener('click', function(){
+      if(liveBusy) return;
+      refreshLiveTrends();
+      showToast('공개 웹에서 실시간 검색어를 다시 확인하고 있어요.');
+    });
+
+    $('#titleList').addEventListener('click', function(e){
+      var copyBtn = e.target.closest('.title-copy-btn');
+      if(copyBtn){
+        var item = copyBtn.closest('.title-item');
+        var idx = Number(item.dataset.index);
+        selectTitle(idx);
+        copyText(state.current.titles[idx]).then(function(ok){
+          showToast(ok ? '제목 ' + (idx + 1) + '을 복사했어요.' : '복사가 막혔어요. 길게 눌러 직접 복사해 주세요.');
+        });
+        return;
+      }
+      var card = e.target.closest('.title-item');
+      if(card){ selectTitle(Number(card.dataset.index)); }
+    });
+    $('#titleList').addEventListener('keydown', function(e){
+      if(e.key !== 'Enter' && e.key !== ' ') return;
+      var card = e.target.closest('.title-item');
+      if(card){ e.preventDefault(); selectTitle(Number(card.dataset.index)); }
+    });
+
+    var editor = $('#bodyEditor');
+    editor.addEventListener('input', function(){
+      if(!state.current) return;
+      state.current.body = editor.value;
+      updateChecker(analyzeText(editor.value));
+    });
+
+    $('#polishBtn').addEventListener('click', function(){
+      if(!state.current) return;
+      var before = editor.value;
+      var beforeRes = analyzeText(before);
+      var fixed = polishText(before);
+      if(beforeRes.score === 100 && fixed === before){
+        showToast('이미 자연스러운 문장이에요 · 100점');
+        return;
+      }
+      editor.value = fixed;
+      state.current.body = fixed;
+      var afterRes = analyzeText(fixed);
+      updateChecker(afterRes);
+      showToast(afterRes.score >= 100 ? '말투를 자연스럽게 다듬었어요 · 100점' : ('말투를 다듬었어요 · ' + afterRes.score + '점 (남은 감점 ' + afterRes.items.length + '건)'));
+    });
+
+    $('#cutsGrid').addEventListener('click', function(e){
+      var b = e.target.closest('.cut-copy-btn');
+      if(!b) return;
+      copyText(b.dataset.caption).then(function(ok){
+        showToast(ok ? '컷 문구를 복사했어요.' : '복사가 막혔어요. 길게 눌러 직접 복사해 주세요.');
+      });
+    });
+
+    $('#copyTitleBtn').addEventListener('click', function(){
+      if(!state.current){ showToast('먼저 초안을 만들어 주세요.'); return; }
+      var title = state.current.titles[state.selectedTitleIdx] || state.current.title;
+      copyText(title).then(function(ok){ showToast(ok ? '제목을 복사했어요.' : '복사가 막혔어요. 길게 눌러 직접 복사해 주세요.'); });
+    });
+    $('#copyBodyBtn').addEventListener('click', function(){
+      if(!state.current){ showToast('먼저 초안을 만들어 주세요.'); return; }
+      var body = editor.value;
+      copyText(body).then(function(ok){ showToast(ok ? ('본문 전체를 복사했어요. (' + body.length + '자)') : '복사가 막혔어요. 길게 눌러 직접 복사해 주세요.'); });
+    });
+    $('#saveTxtBtn').addEventListener('click', saveTxt);
+    $('#saveCalBtn').addEventListener('click', onSaveCalendar);
+
+    $('#calPrev').addEventListener('click', function(){
+      state.calMonth = new Date(state.calMonth.getFullYear(), state.calMonth.getMonth() - 1, 1);
+      renderCalendar();
+    });
+    $('#calNext').addEventListener('click', function(){
+      state.calMonth = new Date(state.calMonth.getFullYear(), state.calMonth.getMonth() + 1, 1);
+      renderCalendar();
+    });
+    $('#calGrid').addEventListener('click', function(e){
+      var b = e.target.closest('.cal-day');
+      if(!b) return;
+      state.selectedDate = b.dataset.date;
+      renderCalendar();
+    });
+    $('#draftList').addEventListener('change', function(e){
+      var sel = e.target.closest('.draft-status-select');
+      if(!sel) return;
+      var card = sel.closest('.draft-card');
+      var draft = state.drafts.filter(function(d){ return d.id === card.dataset.draftId; })[0];
+      if(!draft) return;
+      draft.status = sel.value;
+      draft.updatedAt = new Date().toISOString();
+      persistDrafts();
+      updateDraftSummary();
+      showToast('상태를 「' + draft.status + '」로 바꿨어요.');
+    });
+    $('#draftList').addEventListener('click', function(e){
+      var card = e.target.closest('.draft-card');
+      if(!card) return;
+      var id = card.dataset.draftId;
+      var draft = state.drafts.filter(function(d){ return d.id === id; })[0];
+      if(!draft) return;
+      var openBtn = e.target.closest('.draft-open-btn');
+      if(openBtn){ openDraft(draft); return; }
+      var delBtn = e.target.closest('.draft-del-btn');
+      if(delBtn){
+        if(!delBtn.classList.contains('confirm')){
+          delBtn.classList.add('confirm');
+          delBtn.textContent = '한 번 더 누르면 삭제';
+          showToast('한 번 더 누르면 초안이 삭제돼요.');
+          return;
+        }
+        state.drafts = state.drafts.filter(function(d){ return d.id !== id; });
+        if(state.currentDraftId === id) state.currentDraftId = null;
+        persistDrafts();
+        renderCalendar();
+        showToast('초안을 삭제했어요.');
+      }
+    });
+
+    $('#downloadSelfBtn').addEventListener('click', downloadSelf);
+    $('#shareBtn').addEventListener('click', sharePage);
+    $('#copyUrlBtn').addEventListener('click', function(){
+      copyText(currentPageUrl()).then(function(ok){
+        showToast(ok ? '작업실 주소를 복사했어요.' : '주소를 직접 복사해 주세요.');
+      });
+    });
+  }
+
+  /* ───────────── 시작 ───────────── */
+  function init(){
+    state.drafts = loadDrafts();
+    var now = new Date();
+    state.calMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    state.selectedDate = todayStr();
+    renderCategoryChips();
+    renderChannelChips();
+    renderChannelLinks();
+    renderTrends();
+    renderCalendar();
+    $('#scheduleDate').value = todayStr();
+    $('#shareUrl').value = currentPageUrl();
+    bindEvents();
+    refreshLiveTrends();
+  }
+
+  /* 읽기 전용 점검용(앱 동작에는 쓰지 않아요) */
+  window.__creatorStudio = {TRENDS:TRENDS, CHANNELS:CHANNELS, analyzeText:analyzeText, polishText:polishText, buildPayload:buildPayload, buildCustomTrend:buildCustomTrend};
+
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
