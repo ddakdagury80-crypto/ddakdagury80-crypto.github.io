@@ -4,5 +4,6 @@ Disallow: /arcana-live/promo/
 Disallow: /arcana-live/sql/
 Disallow: /shorts/
 Disallow: /studio/
+Disallow: /tarot-book/
 
 Sitemap: https://ddakdagury80-crypto.github.io/arcana-live/sitemap.xml
