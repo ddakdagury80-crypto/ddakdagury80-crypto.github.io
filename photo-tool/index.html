@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1729">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Cache-Control" content="no-store">
+<meta name="description" content="사진을 또렷하게 다듬고, 가릴 곳은 모자이크·흐리게·검은 막대로 가리는 무료 도구. 모든 작업은 내 기기 안에서만 처리됩니다.">
+<title>사진 보정 · 가림 도구</title>
+<style>
+  :root{
+    --bg:#0a1120;
+    --bg-2:#0e1a2f;
+    --card:#14223c;
+    --card-2:#182a48;
+    --field:#0d182c;
+    --line:rgba(148,178,220,.18);
+    --line-gold:rgba(230,192,92,.32);
+    --ink:#f2f6fd;
+    --ink-2:#c3d1e6;
+    --muted:#8fa2bf;
+    --gold:#e6c05c;
+    --gold-bright:#f6e3a1;
+    --gold-deep:#b8902f;
+    --sky:#6fc6ff;
+    --sky-deep:#2f7fd0;
+    --ink-dark:#231a05;
+    --shadow:0 10px 28px rgba(0,0,0,.35);
+    --radius:20px;
+  }
+  *,*::before,*::after{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(120% 55% at 50% 0%, #1b3358 0%, #101e36 42%, #0a1120 100%) fixed;
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","맑은 고딕",sans-serif;
+    font-size:15px;line-height:1.55;
+    -webkit-tap-highlight-color:transparent;
+    overflow-x:hidden;
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+  }
+  .hidden{display:none !important;}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+  button,input,select{font-family:inherit;color:inherit;max-width:100%;}
+  button{cursor:pointer;}
+  h1,h2,h3,p{margin:0;}
+  img,canvas{max-width:100%;}
+
+  /* ===== 머리말 ===== */
+  .app-header{
+    position:relative;
+    background:
+      radial-gradient(180px 140px at 92% 0%, rgba(230,192,92,.22), transparent 70%),
+      radial-gradient(200px 160px at 0% 100%, rgba(111,198,255,.16), transparent 70%),
+      linear-gradient(150deg,#0f213c 0%,#16294a 55%,#1c3760 100%);
+    border-bottom:1px solid var(--line-gold);
+    padding:calc(16px + env(safe-area-inset-top,0px)) 14px 16px;
+    border-radius:0 0 26px 26px;
+    box-shadow:0 10px 28px rgba(0,0,0,.32);
+  }
+  .header-inner{max-width:560px;margin:0 auto;}
+  .brand{display:flex;align-items:center;gap:11px;}
+  .brand-icon{
+    flex:none;width:46px;height:46px;border-radius:15px;
+    background:radial-gradient(circle at 32% 28%, rgba(246,227,161,.34), rgba(230,192,92,.08) 70%);
+    border:1px solid rgba(230,192,92,.55);
+    display:flex;align-items:center;justify-content:center;
+    font-size:25px;line-height:1;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.05), 0 4px 14px rgba(0,0,0,.25);
+  }
+  .brand-text{min-width:0;flex:1;}
+  .brand h1{font-size:20px;font-weight:900;letter-spacing:-.02em;line-height:1.22;color:#fff;}
+  .brand-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
+  .badge{
+    font-size:11px;font-weight:700;line-height:1.3;
+    background:rgba(148,178,220,.14);border:1px solid rgba(148,178,220,.24);
+    color:var(--ink-2);padding:3px 8px;border-radius:999px;white-space:nowrap;
+  }
+  .badge.version-badge{
+    background:linear-gradient(140deg,#f6e3a1,#e0b84a);
+    color:var(--ink-dark);border-color:#f6e3a1;font-weight:900;font-size:11.6px;
+    box-shadow:0 2px 8px rgba(0,0,0,.25);
+  }
+  .share-btn{
+    width:100%;min-height:46px;margin-top:12px;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    border-radius:14px;border:1.5px solid rgba(230,192,92,.55);
+    background:rgba(230,192,92,.12);color:var(--gold-bright);
+    font-size:14px;font-weight:900;letter-spacing:-.02em;
+    transition:transform .08s ease, background .15s ease;
+  }
+  .share-btn:active{transform:translateY(1px);background:rgba(230,192,92,.2);}
+  .share-btn:focus-visible,.btn:focus-visible,.tab:focus-visible,.seg-btn:focus-visible,.btn-mini:focus-visible{outline:2px solid var(--sky);outline-offset:2px;}
+
+  .privacy-strip{
+    max-width:560px;margin:0 auto;padding:8px 12px;
+    display:flex;justify-content:center;align-items:center;gap:6px;
+    font-size:11.8px;font-weight:700;line-height:1.4;text-align:center;
+    color:#bfe4ff;
+  }
+  .privacy-strip .lock{flex:none;font-size:13px;}
+
+  /* ===== 본문 ===== */
+  main{
+    max-width:560px;margin:0 auto;
+    padding:4px 12px calc(36px + env(safe-area-inset-bottom,0px));
+    display:flex;flex-direction:column;gap:12px;
+  }
+  .card{
+    background:linear-gradient(180deg, var(--card-2) 0%, var(--card) 100%);
+    border:1px solid var(--line-gold);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.05);
+    padding:14px;
+  }
+  .card-title{font-size:14.5px;font-weight:900;letter-spacing:-.01em;color:var(--gold-bright);display:flex;align-items:center;gap:6px;margin-bottom:10px;}
+
+  /* 빈 안내 카드 */
+  .empty-state{text-align:center;padding:6px 2px 4px;}
+  .empty-art{
+    width:84px;height:84px;margin:2px auto 12px;border-radius:26px;
+    background:radial-gradient(circle at 32% 28%, rgba(111,198,255,.28), rgba(111,198,255,.05) 70%);
+    border:1px solid rgba(111,198,255,.4);
+    display:flex;align-items:center;justify-content:center;font-size:40px;line-height:1;
+    box-shadow:0 8px 24px rgba(0,0,0,.28);
+  }
+  .empty-state h2{font-size:17px;font-weight:900;color:#fff;letter-spacing:-.02em;}
+  .empty-state p{margin-top:6px;font-size:12.8px;color:var(--muted);line-height:1.55;}
+  .empty-actions{display:flex;flex-direction:column;gap:8px;margin-top:14px;}
+
+  /* 버튼 */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    min-height:48px;padding:10px 14px;border-radius:14px;
+    border:1.5px solid transparent;
+    font-size:14.5px;font-weight:900;letter-spacing:-.02em;line-height:1.25;
+    background:#1e3254;color:var(--ink);
+    transition:transform .08s ease, filter .15s ease;
+    text-align:center;
+  }
+  .btn:active{transform:translateY(1px) scale(.99);}
+  .btn small{font-size:11px;font-weight:700;opacity:.8;}
+  .btn-lg{min-height:54px;font-size:16.5px;border-radius:16px;}
+  .btn-primary{background:linear-gradient(140deg,#f6de8e,#d9ac3e);color:var(--ink-dark);border-color:#f8e9b4;box-shadow:0 6px 18px rgba(217,172,62,.26);}
+  .btn-gold{background:linear-gradient(140deg,#f6de8e,#d9ac3e);color:var(--ink-dark);border-color:#f8e9b4;box-shadow:0 6px 18px rgba(217,172,62,.22);}
+  .btn-sky{background:linear-gradient(140deg,#4a9ae2,#2b6db4);color:#fff;border-color:rgba(150,212,255,.55);box-shadow:0 6px 18px rgba(47,127,208,.24);}
+  .btn-ghost{background:rgba(148,178,220,.08);border-color:rgba(148,178,220,.3);color:var(--ink-2);}
+  .btn.active{filter:brightness(1.12);box-shadow:0 0 0 2px rgba(111,198,255,.55) inset;}
+  .btn-mini{
+    min-height:44px;padding:8px 12px;border-radius:12px;
+    border:1px solid rgba(148,178,220,.32);background:rgba(148,178,220,.1);
+    color:var(--ink-2);font-size:12.5px;font-weight:800;white-space:nowrap;
+  }
+
+  /* 사진 영역 */
+  .photo-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;}
+  .file-info{font-size:12px;font-weight:700;color:var(--ink-2);min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .canvas-holder{display:flex;justify-content:center;}
+  .canvas-frame{position:relative;display:inline-block;max-width:100%;line-height:0;border-radius:14px;overflow:hidden;border:1px solid rgba(148,178,220,.24);background:
+      repeating-conic-gradient(#101b30 0% 25%, #0c1526 0% 50%) 0 0 / 18px 18px;}
+  #viewCanvas{display:block;max-width:100%;max-height:62vh;width:auto;height:auto;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;}
+  #overlayCanvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;}
+  .compare-chip{
+    position:absolute;left:8px;top:8px;z-index:2;
+    padding:4px 10px;border-radius:999px;
+    background:rgba(13,23,41,.86);border:1px solid var(--gold);
+    color:var(--gold-bright);font-size:11.5px;font-weight:900;letter-spacing:-.01em;
+    line-height:1.4;
+  }
+  .note{margin-top:8px;font-size:11.6px;color:var(--sky);font-weight:700;line-height:1.45;}
+  .hint{margin-top:9px;font-size:11.8px;color:var(--muted);line-height:1.5;}
+
+  /* 탭 */
+  .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .tab{
+    min-height:50px;padding:8px 6px;border-radius:15px;
+    border:1.5px solid rgba(148,178,220,.26);
+    background:rgba(20,34,60,.85);
+    color:var(--ink-2);font-size:13.6px;font-weight:900;letter-spacing:-.03em;line-height:1.25;
+    display:flex;align-items:center;justify-content:center;gap:4px;
+    transition:background .15s ease, color .15s ease, transform .08s ease;
+  }
+  .tab:active{transform:translateY(1px);}
+  .tab.active{
+    background:linear-gradient(140deg,#f6de8e,#d9ac3e);
+    border-color:#f8e9b4;color:var(--ink-dark);
+    box-shadow:0 6px 18px rgba(217,172,62,.26);
+  }
+
+  /* 슬라이더 */
+  .slider-row{display:block;padding:8px 0 2px;border-top:1px solid rgba(148,178,220,.12);}
+  .slider-row:first-of-type{border-top:none;}
+  .slider-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:0;}
+  .slider-name{font-size:13.2px;font-weight:800;color:var(--ink);letter-spacing:-.01em;}
+  .slider-name small{font-size:11px;font-weight:600;color:var(--muted);margin-left:4px;}
+  .slider-val{
+    min-width:44px;text-align:center;padding:2px 8px;border-radius:999px;
+    background:rgba(230,192,92,.12);border:1px solid rgba(230,192,92,.32);
+    color:var(--gold-bright);font-size:12px;font-weight:900;font-variant-numeric:tabular-nums;
+  }
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;
+    width:100%;height:44px;margin:0;background:transparent;touch-action:pan-y;
+  }
+  input[type=range]::-webkit-slider-runnable-track{
+    height:10px;border-radius:999px;
+    background:linear-gradient(90deg,#3d639a,#243a5e);
+    border:1px solid rgba(148,178,220,.28);
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:28px;height:28px;margin-top:-10px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff6d2,#e6c05c 58%,#b8902f);
+    border:2px solid #fff8dc;
+    box-shadow:0 2px 8px rgba(0,0,0,.5);
+  }
+  input[type=range]::-moz-range-track{
+    height:10px;border-radius:999px;background:linear-gradient(90deg,#3d639a,#243a5e);
+    border:1px solid rgba(148,178,220,.28);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:26px;height:26px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff6d2,#e6c05c 58%,#b8902f);
+    border:2px solid #fff8dc;box-shadow:0 2px 8px rgba(0,0,0,.5);
+  }
+
+  /* 탭 1 */
+  .quick-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+  #compareBtn{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+  #compareBtn small{display:block;font-size:10.5px;font-weight:700;opacity:.82;}
+  .btn-lines{display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.2;}
+  .quick-note{font-size:11.6px;color:var(--muted);line-height:1.5;margin:0 0 8px;}
+  .panel-foot{display:flex;gap:8px;margin-top:8px;}
+  .panel-foot .btn{flex:1;}
+
+  /* 탭 2 */
+  .seg-block{margin-bottom:10px;}
+  .seg-title{font-size:12px;font-weight:800;color:var(--muted);margin-bottom:5px;letter-spacing:-.01em;}
+  .seg{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
+    background:var(--field);border:1px solid rgba(148,178,220,.2);
+    border-radius:14px;padding:4px;
+  }
+  .seg.two{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .seg-btn{
+    min-height:44px;padding:6px 3px;border-radius:11px;
+    border:1px solid transparent;background:transparent;
+    color:var(--ink-2);font-size:12.6px;font-weight:800;letter-spacing:-.03em;line-height:1.2;
+    transition:background .12s ease,color .12s ease;
+  }
+  .seg-btn.active{
+    background:linear-gradient(140deg,#2a4a78,#1c3457);
+    border-color:rgba(230,192,92,.62);color:var(--gold-bright);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+  }
+
+  /* 저장 */
+  .save-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .save-row .btn{flex-direction:column;gap:1px;padding:9px 8px;min-height:56px;}
+  .save-row .btn .sub{font-size:10.8px;font-weight:700;opacity:.82;}
+
+  footer{max-width:560px;margin:0 auto;padding:0 16px 26px;text-align:center;font-size:11px;color:#667a9a;line-height:1.6;}
+
+  /* 안내 메시지 */
+  .toast{
+    position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));
+    transform:translate(-50%, 16px);
+    max-width:calc(100vw - 32px);width:max-content;
+    padding:11px 16px;border-radius:14px;
+    background:rgba(15,26,47,.96);border:1px solid var(--gold);
+    color:var(--gold-bright);font-size:12.8px;font-weight:800;line-height:1.4;text-align:center;
+    box-shadow:0 10px 28px rgba(0,0,0,.5);
+    opacity:0;pointer-events:none;
+    transition:opacity .18s ease, transform .18s ease;
+    z-index:50;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  @media (min-width:480px){
+    .brand h1{font-size:22px;}
+    .save-row .btn{flex-direction:row;gap:6px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">🪄</div>
+      <div class="brand-text">
+        <h1>사진 보정 · 가림 도구</h1>
+        <div class="brand-tags">
+          <span class="badge version-badge">버전 12.23</span>
+          <span class="badge">가입·광고 없음</span>
+          <span class="badge">무료</span>
+        </div>
+      </div>
+    </div>
+    <button type="button" id="shareBtn" class="share-btn">🔗 공유하기</button>
+  </div>
+</header>
+<div class="privacy-strip"><span class="lock" aria-hidden="true">🔒</span><span>모든 작업은 내 폰 안에서만 처리돼 사진이 밖으로 나가지 않아요</span></div>
+
+<main>
+  <!-- 사진 올리기 / 미리보기 -->
+  <section class="card" aria-label="사진 올리기">
+    <div id="emptyState" class="empty-state">
+      <div class="empty-art" aria-hidden="true">📷</div>
+      <h2>사진을 올려 보세요</h2>
+      <p>흐린 사진은 또렷하게 다듬고,<br>가릴 곳은 모자이크로 가릴 수 있어요.<br>JPG · PNG · WebP 사진을 고를 수 있어요.</p>
+      <div class="empty-actions">
+        <button type="button" id="pickBtnBig" class="btn btn-primary btn-lg">📷 사진 고르기</button>
+        <button type="button" id="sampleBtn" class="btn btn-ghost">🎨 예시 사진으로 먼저 해 보기</button>
+      </div>
+    </div>
+
+    <div id="photoArea" class="hidden">
+      <div class="photo-meta">
+        <span id="fileInfo" class="file-info">사진</span>
+        <button type="button" id="changeBtn" class="btn-mini">📷 다른 사진</button>
+      </div>
+      <div class="canvas-holder">
+        <div class="canvas-frame" id="canvasFrame">
+          <canvas id="viewCanvas" width="300" height="200" aria-label="사진 작업 화면"></canvas>
+          <canvas id="overlayCanvas" width="300" height="200" aria-hidden="true"></canvas>
+          <span id="compareChip" class="compare-chip hidden">원본</span>
+        </div>
+      </div>
+      <div id="resizeNote" class="note hidden"></div>
+    </div>
+
+    <input type="file" id="fileInput" class="sr-only" accept="image/jpeg,image/png,image/webp,image/*" aria-label="사진 고르기">
+  </section>
+
+  <!-- 탭 -->
+  <div class="tabs" role="tablist" aria-label="작업 고르기">
+    <button type="button" id="tabEdit" class="tab active" role="tab" aria-selected="true" aria-controls="panelEdit">✨ 선명하게 다듬기</button>
+    <button type="button" id="tabMask" class="tab" role="tab" aria-selected="false" aria-controls="panelMask">🟦 모자이크 · 가림</button>
+  </div>
+
+  <!-- 탭 1: 선명하게 다듬기 -->
+  <section id="panelEdit" class="card" role="tabpanel" aria-labelledby="tabEdit">
+    <div class="quick-row">
+      <button type="button" id="autoBtn" class="btn btn-primary">🪄 원터치 자동 보정</button>
+      <button type="button" id="compareBtn" class="btn btn-sky"><span class="btn-lines"><span>👁️ 원본 비교</span><small>누르고 있는 동안</small></span></button>
+    </div>
+    <p class="quick-note">자동 보정은 대비·선명도·채도를 알맞게 한 번에 맞춰요. 마음에 안 들면 아래에서 하나씩 조절해 보세요.</p>
+
+    <label class="slider-row" for="brightness">
+      <span class="slider-head"><span class="slider-name">밝기</span><span class="slider-val" id="valBrightness">0</span></span>
+      <input type="range" id="brightness" min="-100" max="100" step="1" value="0">
+    </label>
+    <label class="slider-row" for="contrast">
+      <span class="slider-head"><span class="slider-name">대비</span><span class="slider-val" id="valContrast">0</span></span>
+      <input type="range" id="contrast" min="-100" max="100" step="1" value="0">
+    </label>
+    <label class="slider-row" for="sharpness">
+      <span class="slider-head"><span class="slider-name">선명도<small>또렷하게</small></span><span class="slider-val" id="valSharpness">0</span></span>
+      <input type="range" id="sharpness" min="0" max="100" step="1" value="0">
+    </label>
+    <label class="slider-row" for="saturation">
+      <span class="slider-head"><span class="slider-name">채도</span><span class="slider-val" id="valSaturation">0</span></span>
+      <input type="range" id="saturation" min="-100" max="100" step="1" value="0">
+    </label>
+    <label class="slider-row" for="denoise">
+      <span class="slider-head"><span class="slider-name">노이즈 부드럽게<small>거친 점 정리</small></span><span class="slider-val" id="valDenoise">0</span></span>
+      <input type="range" id="denoise" min="0" max="100" step="1" value="0">
+    </label>
+
+    <div class="panel-foot">
+      <button type="button" id="resetEditBtn" class="btn btn-ghost">↺ 보정 초기화</button>
+    </div>
+  </section>
+
+  <!-- 탭 2: 모자이크 · 가림 -->
+  <section id="panelMask" class="card hidden" role="tabpanel" aria-labelledby="tabMask">
+    <div class="seg-block">
+      <div class="seg-title">가리는 방식</div>
+      <div class="seg" id="maskTypeSeg" role="group" aria-label="가리는 방식">
+        <button type="button" class="seg-btn active" data-type="mosaic" aria-pressed="true">모자이크</button>
+        <button type="button" class="seg-btn" data-type="blur" aria-pressed="false">흐리게</button>
+        <button type="button" class="seg-btn" data-type="black" aria-pressed="false">검은 막대</button>
+      </div>
+    </div>
+    <div class="seg-block">
+      <div class="seg-title">가리는 도구</div>
+      <div class="seg two" id="toolSeg" role="group" aria-label="가리는 도구">
+        <button type="button" class="seg-btn active" data-tool="rect" aria-pressed="true">네모로 가리기</button>
+        <button type="button" class="seg-btn" data-tool="brush" aria-pressed="false">손가락 문지르기</button>
+      </div>
+    </div>
+    <label class="slider-row" for="strength">
+      <span class="slider-head"><span class="slider-name">강도<small>칸 크기 · 흐림 정도</small></span><span class="slider-val" id="valStrength">55</span></span>
+      <input type="range" id="strength" min="10" max="100" step="1" value="55">
+    </label>
+    <div class="panel-foot">
+      <button type="button" id="undoBtn" class="btn btn-ghost">↩️ 되돌리기</button>
+      <button type="button" id="clearMaskBtn" class="btn btn-ghost">🧽 가림 전체 지우기</button>
+    </div>
+    <p id="maskHint" class="hint">사진 위를 손가락으로 끌어 네모를 그리면 그 안이 가려져요. 보정한 사진 위에 그대로 얹혀서 함께 저장돼요.</p>
+  </section>
+
+  <!-- 저장 -->
+  <section class="card" aria-label="저장하기">
+    <div class="card-title">💾 저장하기</div>
+    <div class="save-row">
+      <button type="button" id="saveJpg" class="btn btn-gold">🖼️ JPG 저장<span class="sub">작은 용량</span></button>
+      <button type="button" id="savePng" class="btn btn-sky">💎 PNG 저장<span class="sub">깔끔한 화질</span></button>
+    </div>
+    <p class="hint">보정과 가림을 모두 마친 사진이 사진 원래 크기 그대로 저장돼요. 긴 변이 2400픽셀보다 큰 사진은 폰이 버티도록 불러올 때 그만큼만 줄여요.</p>
+  </section>
+</main>
+
+<footer>사진은 서버로 보내지 않아요 · 가입도 결제도 없어요</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  const $ = function(id){ return document.getElementById(id); };
+
+  const MAX_SAVE_SIDE = 2400;
+  const PREVIEW_MAX_SIDE = 1080;
+  const ADJ_DEFAULT = { brightness:0, contrast:0, sharpness:0, saturation:0, denoise:0 };
+  const AUTO_PRESET = { brightness:6, contrast:18, sharpness:45, saturation:14, denoise:0 };
+  const BRUSH_RADIUS = 0.055; // 사진 가로 길이에 대한 손가락 굵기 비율
+
+  const state = {
+    img: null,
+    w: 0, h: 0,
+    pvW: 0, pvH: 0,
+    adj: Object.assign({}, ADJ_DEFAULT),
+    regions: [],
+    undoStack: [],
+    compare: false,
+    tab: 'edit',
+    maskType: 'mosaic',
+    tool: 'rect',
+    strength: 55,
+    loadedName: ''
+  };
+
+  // 화면 요소
+  const viewCanvas = $('viewCanvas');
+  const overlayCanvas = $('overlayCanvas');
+  const viewCtx = viewCanvas.getContext('2d', { willReadFrequently: true });
+  const overlayCtx = overlayCanvas.getContext('2d');
+  const emptyState = $('emptyState');
+  const photoArea = $('photoArea');
+  const fileInfo = $('fileInfo');
+  const resizeNote = $('resizeNote');
+  const compareChip = $('compareChip');
+  const compareBtn = $('compareBtn');
+  const fileInput = $('fileInput');
+  const toastEl = $('toast');
+
+  const clamp = function(v, a, b){ return v < a ? a : (v > b ? b : v); };
+
+  // ---------- 안내 메시지 ----------
+  let toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2600);
+  }
+
+  function requireImage(){
+    if (state.img) return true;
+    toast('먼저 사진을 골라 주세요');
+    return false;
+  }
+
+  // ---------- 이미지 처리 (순수 캔버스) ----------
+  function hasAdj(){
+    const a = state.adj;
+    return !!(a.brightness || a.contrast || a.sharpness || a.saturation || a.denoise);
+  }
+
+  // 약한 상자 흐림 (가로 → 세로 분리, 합으로 계산)
+  function boxBlur(data, w, h, r){
+    if (r <= 0) return;
+    const win = 2 * r + 1;
+    const tmp = new Uint8ClampedArray(data.length);
+    for (let y = 0; y < h; y++){
+      const row = y * w * 4;
+      for (let ch = 0; ch < 3; ch++){
+        let sum = 0;
+        for (let x = -r; x <= r; x++){
+          const xx = x < 0 ? 0 : (x >= w ? w - 1 : x);
+          sum += data[row + xx * 4 + ch];
+        }
+        for (let x = 0; x < w; x++){
+          tmp[row + x * 4 + ch] = sum / win;
+          const xOut = x - r < 0 ? 0 : (x - r >= w ? w - 1 : x - r);
+          const xIn = x + r + 1 < 0 ? 0 : (x + r + 1 >= w ? w - 1 : x + r + 1);
+          sum += data[row + xIn * 4 + ch] - data[row + xOut * 4 + ch];
+        }
+      }
+    }
+    for (let x = 0; x < w; x++){
+      for (let ch = 0; ch < 3; ch++){
+        let sum = 0;
+        for (let y = -r; y <= r; y++){
+          const yy = y < 0 ? 0 : (y >= h ? h - 1 : y);
+          sum += tmp[(yy * w + x) * 4 + ch];
+        }
+        for (let y = 0; y < h; y++){
+          data[(y * w + x) * 4 + ch] = sum / win;
+          const yOut = y - r < 0 ? 0 : (y - r >= h ? h - 1 : y - r);
+          const yIn = y + r + 1 < 0 ? 0 : (y + r + 1 >= h ? h - 1 : y + r + 1);
+          sum += tmp[(yIn * w + x) * 4 + ch] - tmp[(yOut * w + x) * 4 + ch];
+        }
+      }
+    }
+  }
+
+  // 3×3 언샤프(선명) 필터: 중심 - 상하좌우 평균을 강조
+  function unsharp3x3(data, w, h, amount){
+    if (amount <= 0 || w < 3 || h < 3) return;
+    const src = new Uint8ClampedArray(data);
+    const k = amount * 0.75;
+    const stride = w * 4;
+    for (let y = 1; y < h - 1; y++){
+      let idx = (y * w + 1) * 4;
+      for (let x = 1; x < w - 1; x++, idx += 4){
+        for (let ch = 0; ch < 3; ch++){
+          const i = idx + ch;
+          const c = src[i];
+          const nb = src[i - 4] + src[i + 4] + src[i - stride] + src[i + stride];
+          const v = c + k * (4 * c - nb);
+          data[i] = v < 0 ? 0 : (v > 255 ? 255 : v);
+        }
+      }
+    }
+  }
+
+  function applyAdjustments(data, w, h, adj){
+    const maxSide = Math.max(w, h);
+    if (adj.denoise > 0){
+      const r = Math.max(1, Math.round((adj.denoise / 100) * 0.006 * maxSide));
+      boxBlur(data, w, h, r);
+    }
+    if (adj.brightness !== 0 || adj.contrast !== 0){
+      const c = adj.contrast * 1.2;
+      const factor = (259 * (c + 255)) / (255 * (259 - c));
+      const delta = adj.brightness * 0.85;
+      const lut = new Uint8ClampedArray(256);
+      for (let i = 0; i < 256; i++){
+        const v = factor * (i - 128) + 128 + delta;
+        lut[i] = v < 0 ? 0 : (v > 255 ? 255 : v);
+      }
+      for (let i = 0; i < data.length; i += 4){
+        data[i] = lut[data[i]];
+        data[i + 1] = lut[data[i + 1]];
+        data[i + 2] = lut[data[i + 2]];
+      }
+    }
+    if (adj.saturation !== 0){
+      const s = 1 + adj.saturation / 100;
+      for (let i = 0; i < data.length; i += 4){
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+        const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+        const nr = luma + (r - luma) * s;
+        const ng = luma + (g - luma) * s;
+        const nb = luma + (b - luma) * s;
+        data[i] = nr < 0 ? 0 : (nr > 255 ? 255 : nr);
+        data[i + 1] = ng < 0 ? 0 : (ng > 255 ? 255 : ng);
+        data[i + 2] = nb < 0 ? 0 : (nb > 255 ? 255 : nb);
+      }
+    }
+    if (adj.sharpness > 0){
+      unsharp3x3(data, w, h, adj.sharpness / 100);
+    }
+  }
+
+  function pixelate(data, w, h, block){
+    const B = Math.max(2, block | 0);
+    for (let by = 0; by < h; by += B){
+      const ey = Math.min(h, by + B);
+      for (let bx = 0; bx < w; bx += B){
+        const ex = Math.min(w, bx + B);
+        let r = 0, g = 0, b = 0, a = 0, n = 0;
+        for (let y = by; y < ey; y++){
+          let i = (y * w + bx) * 4;
+          for (let x = bx; x < ex; x++, i += 4){
+            r += data[i]; g += data[i + 1]; b += data[i + 2]; a += data[i + 3]; n++;
+          }
+        }
+        r /= n; g /= n; b /= n; a /= n;
+        for (let y = by; y < ey; y++){
+          let i = (y * w + bx) * 4;
+          for (let x = bx; x < ex; x++, i += 4){
+            data[i] = r; data[i + 1] = g; data[i + 2] = b; data[i + 3] = a;
+          }
+        }
+      }
+    }
+  }
+
+  // 가림 한 조각(네모 또는 손가락 자국)을 그린다
+  function drawRegion(ctx, cw, ch, reg){
+    const maxSide = Math.max(cw, ch);
+    let x0 = Math.floor(reg.x * cw);
+    let y0 = Math.floor(reg.y * ch);
+    let x1 = Math.ceil((reg.x + reg.w) * cw);
+    let y1 = Math.ceil((reg.y + reg.h) * ch);
+    x0 = clamp(x0, 0, cw - 1); y0 = clamp(y0, 0, ch - 1);
+    x1 = clamp(x1, 1, cw); y1 = clamp(y1, 1, ch);
+    const bw = x1 - x0, bh = y1 - y0;
+    if (bw <= 0 || bh <= 0) return;
+
+    // 1) 모양 마스크
+    const mask = document.createElement('canvas');
+    mask.width = bw; mask.height = bh;
+    const mctx = mask.getContext('2d');
+    mctx.fillStyle = '#fff';
+    mctx.strokeStyle = '#fff';
+    if (reg.tool === 'rect'){
+      mctx.fillRect(0, 0, bw, bh);
+    } else {
+      const pts = reg.points || [];
+      if (!pts.length) return;
+      const lw = Math.max(2, reg.radius * 2 * cw);
+      mctx.lineWidth = lw;
+      mctx.lineCap = 'round';
+      mctx.lineJoin = 'round';
+      const px = function(p){ return p.x * cw - x0; };
+      const py = function(p){ return p.y * ch - y0; };
+      if (pts.length === 1){
+        mctx.beginPath();
+        mctx.arc(px(pts[0]), py(pts[0]), lw / 2, 0, Math.PI * 2);
+        mctx.fill();
+      } else {
+        mctx.beginPath();
+        mctx.moveTo(px(pts[0]), py(pts[0]));
+        for (let i = 1; i < pts.length; i++) mctx.lineTo(px(pts[i]), py(pts[i]));
+        mctx.stroke();
+      }
+    }
+
+    // 2) 효과 그림
+    const layer = document.createElement('canvas');
+    layer.width = bw; layer.height = bh;
+    const lctx = layer.getContext('2d');
+    const strength = reg.strength;
+
+    if (reg.type === 'mosaic'){
+      const imgData = ctx.getImageData(x0, y0, bw, bh);
+      const block = Math.round((0.012 + (strength / 100) * 0.055) * maxSide);
+      pixelate(imgData.data, bw, bh, block);
+      lctx.putImageData(imgData, 0, 0);
+    } else if (reg.type === 'blur'){
+      const rad = Math.max(2, Math.round((0.01 + (strength / 100) * 0.045) * maxSide));
+      const pad = Math.ceil(rad * 1.6);
+      const padCanvas = document.createElement('canvas');
+      padCanvas.width = bw + pad * 2;
+      padCanvas.height = bh + pad * 2;
+      const pctx = padCanvas.getContext('2d');
+      pctx.drawImage(ctx.canvas, x0 - pad, y0 - pad, bw + pad * 2, bh + pad * 2, 0, 0, bw + pad * 2, bh + pad * 2);
+      lctx.filter = 'blur(' + rad + 'px)';
+      lctx.drawImage(padCanvas, -pad, -pad);
+      lctx.filter = 'none';
+    } else { // 검은 막대
+      lctx.fillStyle = '#000000';
+      lctx.fillRect(0, 0, bw, bh);
+    }
+
+    // 3) 마스크 모양대로 잘라 원본 위에 얹기
+    lctx.globalCompositeOperation = 'destination-in';
+    lctx.drawImage(mask, 0, 0);
+    lctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(layer, x0, y0);
+  }
+
+  function paintComposite(ctx, cw, ch){
+    ctx.drawImage(state.img, 0, 0, cw, ch);
+    if (hasAdj()){
+      const imgData = ctx.getImageData(0, 0, cw, ch);
+      applyAdjustments(imgData.data, cw, ch, state.adj);
+      ctx.putImageData(imgData, 0, 0);
+    }
+    for (let i = 0; i < state.regions.length; i++){
+      drawRegion(ctx, cw, ch, state.regions[i]);
+    }
+  }
+
+  function renderPreview(){
+    if (!state.img) return;
+    viewCtx.setTransform(1, 0, 0, 1, 0, 0);
+    viewCtx.filter = 'none';
+    viewCtx.globalAlpha = 1;
+    viewCtx.clearRect(0, 0, state.pvW, state.pvH);
+    if (state.compare){
+      viewCtx.drawImage(state.img, 0, 0, state.pvW, state.pvH);
+      return;
+    }
+    paintComposite(viewCtx, state.pvW, state.pvH);
+  }
+
+  let rafPending = false;
+  function scheduleRender(){
+    if (rafPending) return;
+    rafPending = true;
+    requestAnimationFrame(function(){
+      rafPending = false;
+      renderPreview();
+    });
+  }
+
+  // ---------- 사진 불러오기 ----------
+  function loadViaImg(file){
+    return new Promise(function(resolve, reject){
+      const url = URL.createObjectURL(file);
+      const im = new Image();
+      im.onload = function(){ URL.revokeObjectURL(url); resolve(im); };
+      im.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('image load failed')); };
+      im.src = url;
+    });
+  }
+
+  async function loadFile(file){
+    if (!file || !file.type || file.type.indexOf('image/') !== 0){
+      toast('사진 파일(JPG·PNG·WebP)을 골라 주세요');
+      return;
+    }
+    try {
+      let src;
+      if (window.createImageBitmap){
+        try {
+          src = await createImageBitmap(file, { imageOrientation: 'from-image' });
+        } catch (e1){
+          src = await loadViaImg(file);
+        }
+      } else {
+        src = await loadViaImg(file);
+      }
+      setupImage(src, file.name || '사진');
+      if (src && typeof src.close === 'function') src.close();
+    } catch (err){
+      toast('사진을 열지 못했어요. 다른 사진으로 다시 해 보세요');
+    }
+  }
+
+  function setupImage(source, name){
+    const sw = source.naturalWidth || source.width;
+    const sh = source.naturalHeight || source.height;
+    if (!sw || !sh){
+      toast('사진을 읽지 못했어요. 다른 사진으로 해 보세요');
+      return;
+    }
+    const scale = Math.min(1, MAX_SAVE_SIDE / Math.max(sw, sh));
+    const w = Math.max(1, Math.round(sw * scale));
+    const h = Math.max(1, Math.round(sh * scale));
+
+    const base = document.createElement('canvas');
+    base.width = w; base.height = h;
+    const bx = base.getContext('2d');
+    bx.imageSmoothingEnabled = true;
+    bx.imageSmoothingQuality = 'high';
+    bx.drawImage(source, 0, 0, w, h);
+
+    state.img = base;
+    state.w = w; state.h = h;
+    state.adj = Object.assign({}, ADJ_DEFAULT);
+    state.regions = [];
+    state.undoStack = [];
+    state.compare = false;
+    state.loadedName = name;
+
+    const ps = Math.min(1, PREVIEW_MAX_SIDE / Math.max(w, h));
+    state.pvW = Math.max(1, Math.round(w * ps));
+    state.pvH = Math.max(1, Math.min(Math.round(h * ps), 100000));
+    viewCanvas.width = state.pvW;
+    viewCanvas.height = state.pvH;
+    overlayCanvas.width = state.pvW;
+    overlayCanvas.height = state.pvH;
+
+    emptyState.classList.add('hidden');
+    photoArea.classList.remove('hidden');
+    compareChip.classList.add('hidden');
+    compareBtn.classList.remove('active');
+    fileInfo.textContent = name + ' · ' + w + '×' + h + '픽셀';
+
+    if (scale < 1){
+      resizeNote.textContent = '사진이 커서 긴 변을 ' + MAX_SAVE_SIDE + '픽셀에 맞춰 줄였어요. (원래 ' + sw + '×' + sh + '픽셀 → ' + w + '×' + h + '픽셀)';
+      resizeNote.classList.remove('hidden');
+    } else {
+      resizeNote.textContent = '';
+      resizeNote.classList.add('hidden');
+    }
+
+    syncSliders();
+    clearOverlay();
+    renderPreview();
+    toast('사진을 불러왔어요. 아래에서 다듬거나 가려 보세요');
+  }
+
+  // 예시 사진(연습용) 그리기
+  function roundRectPath(ctx, x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function makeSampleImage(){
+    const c = document.createElement('canvas');
+    c.width = 960; c.height = 720;
+    const x = c.getContext('2d');
+    let g = x.createLinearGradient(0, 0, 0, 500);
+    g.addColorStop(0, '#22345f');
+    g.addColorStop(0.55, '#7a568d');
+    g.addColorStop(1, '#f2a26e');
+    x.fillStyle = g;
+    x.fillRect(0, 0, 960, 720);
+
+    const sg = x.createRadialGradient(700, 360, 8, 700, 360, 150);
+    sg.addColorStop(0, '#fff7d6');
+    sg.addColorStop(0.45, '#ffd27a');
+    sg.addColorStop(1, 'rgba(255,180,90,0)');
+    x.fillStyle = sg;
+    x.beginPath(); x.arc(700, 360, 150, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#ffe9a8';
+    x.beginPath(); x.arc(700, 360, 46, 0, Math.PI * 2); x.fill();
+
+    x.fillStyle = '#3b3864';
+    x.beginPath();
+    x.moveTo(0, 440); x.lineTo(150, 300); x.lineTo(290, 415); x.lineTo(440, 270);
+    x.lineTo(610, 430); x.lineTo(770, 320); x.lineTo(960, 440);
+    x.lineTo(960, 540); x.lineTo(0, 540); x.closePath(); x.fill();
+
+    x.fillStyle = '#20304e';
+    x.beginPath();
+    x.moveTo(0, 510); x.quadraticCurveTo(240, 415, 480, 505);
+    x.quadraticCurveTo(730, 420, 960, 510);
+    x.lineTo(960, 720); x.lineTo(0, 720); x.closePath(); x.fill();
+
+    g = x.createLinearGradient(0, 520, 0, 720);
+    g.addColorStop(0, '#1f4d72'); g.addColorStop(1, '#0b1f38');
+    x.fillStyle = g; x.fillRect(0, 525, 960, 195);
+
+    x.fillStyle = 'rgba(255,214,130,.38)';
+    for (let i = 0; i < 7; i++){
+      const wRef = 170 - i * 18;
+      x.fillRect(700 - wRef / 2, 545 + i * 21, wRef, 7);
+    }
+
+    x.fillStyle = '#d9b25a';
+    x.beginPath(); x.arc(170, 620, 26, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#f6f2e6';
+    roundRectPath(x, 90, 470, 372, 122, 16); x.fill();
+    x.strokeStyle = '#b8902f'; x.lineWidth = 4; x.stroke();
+    x.fillStyle = '#1f2a44';
+    x.textBaseline = 'middle';
+    x.font = '900 42px sans-serif';
+    x.fillText('010-1234-5678', 118, 514);
+    x.font = '700 24px sans-serif';
+    x.fillStyle = '#5a6785';
+    x.fillText('연습용 예시 사진', 120, 560);
+    return c;
+  }
+
+  // ---------- 슬라이더 ----------
+  const sliderDefs = [
+    ['brightness', 'valBrightness'],
+    ['contrast', 'valContrast'],
+    ['sharpness', 'valSharpness'],
+    ['saturation', 'valSaturation'],
+    ['denoise', 'valDenoise']
+  ];
+  sliderDefs.forEach(function(def){
+    const el = $(def[0]);
+    const out = $(def[1]);
+    el.addEventListener('input', function(){
+      state.adj[def[0]] = Number(el.value);
+      out.textContent = el.value;
+      if (state.img){
+        if (state.compare) setCompare(false);
+        scheduleRender();
+      }
+    });
+  });
+
+  function syncSliders(){
+    sliderDefs.forEach(function(def){
+      const el = $(def[0]);
+      const out = $(def[1]);
+      el.value = state.adj[def[0]];
+      out.textContent = state.adj[def[0]];
+    });
+  }
+
+  $('autoBtn').addEventListener('click', function(){
+    if (!requireImage()) return;
+    setCompare(false);
+    Object.assign(state.adj, AUTO_PRESET);
+    syncSliders();
+    renderPreview();
+    toast('대비·선명도·채도를 알맞게 맞췄어요');
+  });
+
+  $('resetEditBtn').addEventListener('click', function(){
+    if (!requireImage()) return;
+    setCompare(false);
+    Object.assign(state.adj, ADJ_DEFAULT);
+    syncSliders();
+    renderPreview();
+    toast('보정을 원래대로 돌렸어요');
+  });
+
+  // ---------- 원본 비교 (누르고 있기) ----------
+  function setCompare(on){
+    if (!state.img) return;
+    if (state.compare === on) return;
+    state.compare = on;
+    compareChip.classList.toggle('hidden', !on);
+    compareBtn.classList.toggle('active', on);
+    renderPreview();
+  }
+  compareBtn.addEventListener('pointerdown', function(e){
+    if (!state.img) return;
+    e.preventDefault();
+    try { compareBtn.setPointerCapture(e.pointerId); } catch (err){}
+    setCompare(true);
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function(evt){
+    compareBtn.addEventListener(evt, function(){ setCompare(false); });
+  });
+  compareBtn.addEventListener('keydown', function(e){
+    if ((e.key === ' ' || e.key === 'Enter') && !e.repeat){
+      e.preventDefault();
+      setCompare(true);
+    }
+  });
+  compareBtn.addEventListener('keyup', function(e){
+    if (e.key === ' ' || e.key === 'Enter'){
+      e.preventDefault();
+      setCompare(false);
+    }
+  });
+  compareBtn.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+
+  // ---------- 탭 전환 ----------
+  function setTab(tab){
+    state.tab = tab;
+    const isEdit = tab === 'edit';
+    $('tabEdit').classList.toggle('active', isEdit);
+    $('tabMask').classList.toggle('active', !isEdit);
+    $('tabEdit').setAttribute('aria-selected', isEdit ? 'true' : 'false');
+    $('tabMask').setAttribute('aria-selected', isEdit ? 'false' : 'true');
+    $('panelEdit').classList.toggle('hidden', !isEdit);
+    $('panelMask').classList.toggle('hidden', isEdit);
+  }
+  $('tabEdit').addEventListener('click', function(){ setTab('edit'); });
+  $('tabMask').addEventListener('click', function(){ setTab('mask'); });
+
+  // ---------- 가림 방식 · 도구 ----------
+  function setMaskType(type){
+    state.maskType = type;
+    document.querySelectorAll('#maskTypeSeg .seg-btn').forEach(function(b){
+      const on = b.dataset.type === type;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  document.querySelectorAll('#maskTypeSeg .seg-btn').forEach(function(b){
+    b.addEventListener('click', function(){ setMaskType(b.dataset.type); });
+  });
+
+  function updateMaskHint(){
+    $('maskHint').textContent = state.tool === 'rect'
+      ? '사진 위를 손가락으로 끌어 네모를 그리면 그 안이 가려져요. 보정한 사진 위에 그대로 얹혀서 함께 저장돼요.'
+      : '사진 위를 손가락으로 문질러 가리고 싶은 곳을 칠해요. 보정한 사진 위에 그대로 얹혀서 함께 저장돼요.';
+  }
+  function setTool(tool){
+    state.tool = tool;
+    document.querySelectorAll('#toolSeg .seg-btn').forEach(function(b){
+      const on = b.dataset.tool === tool;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    updateMaskHint();
+  }
+  document.querySelectorAll('#toolSeg .seg-btn').forEach(function(b){
+    b.addEventListener('click', function(){ setTool(b.dataset.tool); });
+  });
+
+  const strengthEl = $('strength');
+  strengthEl.addEventListener('input', function(){
+    state.strength = Number(strengthEl.value);
+    $('valStrength').textContent = strengthEl.value;
+  });
+
+  // ---------- 되돌리기 · 전체 지우기 ----------
+  function pushUndo(){
+    state.undoStack.push(JSON.stringify(state.regions));
+    if (state.undoStack.length > 40) state.undoStack.shift();
+  }
+  $('undoBtn').addEventListener('click', function(){
+    if (!state.img){ requireImage(); return; }
+    if (!state.undoStack.length){ toast('되돌릴 가림이 없어요'); return; }
+    state.regions = JSON.parse(state.undoStack.pop());
+    renderPreview();
+    toast('한 단계 되돌렸어요');
+  });
+  $('clearMaskBtn').addEventListener('click', function(){
+    if (!state.img){ requireImage(); return; }
+    if (!state.regions.length){ toast('지울 가림이 없어요'); return; }
+    pushUndo();
+    state.regions = [];
+    renderPreview();
+    toast('가림을 모두 지웠어요');
+  });
+
+  // ---------- 캔버스 위 손가락 그리기 ----------
+  let drag = null;
+  let activeStroke = null;
+  let strokeLast = null;
+
+  function normPoint(e){
+    const r = viewCanvas.getBoundingClientRect();
+    return {
+      x: clamp((e.clientX - r.left) / (r.width || 1), 0, 1),
+      y: clamp((e.clientY - r.top) / (r.height || 1), 0, 1)
+    };
+  }
+
+  function updateStrokeBBox(reg){
+    let minX = 1, maxX = 0, minY = 1, maxY = 0;
+    for (let i = 0; i < reg.points.length; i++){
+      const p = reg.points[i];
+      if (p.x < minX) minX = p.x;
+      if (p.x > maxX) maxX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.y > maxY) maxY = p.y;
+    }
+    const ry = reg.radius * (state.w / state.h);
+    const x0 = clamp(minX - reg.radius, 0, 1);
+    const y0 = clamp(minY - ry, 0, 1);
+    const x1 = clamp(maxX + reg.radius, 0, 1);
+    const y1 = clamp(maxY + ry, 0, 1);
+    reg.x = x0; reg.y = y0;
+    reg.w = Math.max(0.001, x1 - x0);
+    reg.h = Math.max(0.001, y1 - y0);
+  }
+
+  function clearOverlay(){
+    overlayCtx.setTransform(1, 0, 0, 1, 0, 0);
+    overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+  }
+
+  function drawOverlayRect(){
+    if (!drag) return;
+    clearOverlay();
+    const rect = viewCanvas.getBoundingClientRect();
+    const scale = (rect.width > 0 ? state.pvW / rect.width : 1);
+    const x0 = Math.min(drag.start.x, drag.cur.x) * state.pvW;
+    const y0 = Math.min(drag.start.y, drag.cur.y) * state.pvH;
+    const w = Math.abs(drag.cur.x - drag.start.x) * state.pvW;
+    const h = Math.abs(drag.cur.y - drag.start.y) * state.pvH;
+    overlayCtx.fillStyle = 'rgba(230,192,92,.18)';
+    overlayCtx.strokeStyle = '#f6e3a1';
+    overlayCtx.lineWidth = Math.max(1.5, 2 * scale);
+    overlayCtx.setLineDash([Math.max(4, 7 * scale), Math.max(3, 5 * scale)]);
+    overlayCtx.fillRect(x0, y0, w, h);
+    overlayCtx.strokeRect(x0, y0, w, h);
+    overlayCtx.setLineDash([]);
+  }
+
+  viewCanvas.addEventListener('pointerdown', function(e){
+    if (!state.img || state.tab !== 'mask' || state.compare) return;
+    e.preventDefault();
+    try { viewCanvas.setPointerCapture(e.pointerId); } catch (err){}
+    const p = normPoint(e);
+    if (state.tool === 'rect'){
+      drag = { start: p, cur: p, pointerId: e.pointerId };
+      drawOverlayRect();
+    } else {
+      pushUndo();
+      const reg = {
+        type: state.maskType,
+        tool: 'brush',
+        strength: state.strength,
+        radius: BRUSH_RADIUS,
+        points: [p],
+        x: p.x, y: p.y, w: 0.001, h: 0.001
+      };
+      updateStrokeBBox(reg);
+      state.regions.push(reg);
+      activeStroke = reg;
+      strokeLast = { x: e.clientX, y: e.clientY };
+      scheduleRender();
+    }
+  });
+
+  viewCanvas.addEventListener('pointermove', function(e){
+    if (drag){
+      drag.cur = normPoint(e);
+      drawOverlayRect();
+      return;
+    }
+    if (activeStroke){
+      const dist = Math.hypot(e.clientX - strokeLast.x, e.clientY - strokeLast.y);
+      if (dist >= 3){
+        strokeLast = { x: e.clientX, y: e.clientY };
+        activeStroke.points.push(normPoint(e));
+        updateStrokeBBox(activeStroke);
+        scheduleRender();
+      }
+    }
+  });
+
+  function finishPointer(e){
+    if (drag){
+      if (e && typeof e.clientX === 'number') drag.cur = normPoint(e);
+      const rect = viewCanvas.getBoundingClientRect();
+      const x0 = Math.min(drag.start.x, drag.cur.x);
+      const x1 = Math.max(drag.start.x, drag.cur.x);
+      const y0 = Math.min(drag.start.y, drag.cur.y);
+      const y1 = Math.max(drag.start.y, drag.cur.y);
+      drag = null;
+      clearOverlay();
+      if ((x1 - x0) * rect.width >= 8 && (y1 - y0) * rect.height >= 8){
+        pushUndo();
+        state.regions.push({
+          type: state.maskType,
+          tool: 'rect',
+          strength: state.strength,
+          x: x0, y: y0, w: x1 - x0, h: y1 - y0,
+          points: null, radius: 0
+        });
+        renderPreview();
+      }
+    }
+    if (activeStroke){
+      if (e && typeof e.clientX === 'number') activeStroke.points.push(normPoint(e));
+      updateStrokeBBox(activeStroke);
+      activeStroke = null;
+      strokeLast = null;
+      renderPreview();
+    }
+  }
+  viewCanvas.addEventListener('pointerup', finishPointer);
+  viewCanvas.addEventListener('pointercancel', finishPointer);
+  viewCanvas.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+
+  // ---------- 사진 고르기 버튼 ----------
+  function openPicker(){ fileInput.click(); }
+  $('pickBtnBig').addEventListener('click', openPicker);
+  $('changeBtn').addEventListener('click', openPicker);
+  fileInput.addEventListener('change', function(e){
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (f) loadFile(f);
+  });
+  $('sampleBtn').addEventListener('click', function(){
+    setupImage(makeSampleImage(), '예시 사진');
+  });
+
+  // ---------- 저장 ----------
+  function buildFilename(kind){
+    const d = new Date();
+    const p = function(n){ return String(n).padStart(2, '0'); };
+    const stamp = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes());
+    return '사진보정가림_' + stamp + '.' + (kind === 'jpg' ? 'jpg' : 'png');
+  }
+
+  function triggerDownload(blob, name){
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 15000);
+  }
+
+  function saveImage(kind){
+    if (!state.img){ requireImage(); return; }
+    const w = state.w, h = state.h;
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.clearRect(0, 0, w, h);
+    if (kind === 'jpg'){
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+    }
+    try {
+      paintComposite(ctx, w, h);
+    } catch (err){
+      toast('저장하는 중에 문제가 생겼어요. 다시 한 번 눌러 주세요');
+      return;
+    }
+    const mime = kind === 'jpg' ? 'image/jpeg' : 'image/png';
+    c.toBlob(function(blob){
+      if (!blob){
+        toast('저장하지 못했어요. 다시 한 번 눌러 주세요');
+        return;
+      }
+      triggerDownload(blob, buildFilename(kind));
+      toast(kind === 'jpg' ? 'JPG 사진으로 저장했어요 (작은 용량)' : 'PNG 사진으로 저장했어요 (깔끔한 화질)');
+    }, mime, kind === 'jpg' ? 0.93 : undefined);
+  }
+  $('saveJpg').addEventListener('click', function(){ saveImage('jpg'); });
+  $('savePng').addEventListener('click', function(){ saveImage('png'); });
+
+  // ---------- 공유하기 ----------
+  async function copyUrl(url){
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        await navigator.clipboard.writeText(url);
+        toast('주소를 복사했어요. 붙여넣어 보내면 돼요');
+        return;
+      }
+    } catch (err){ /* 아래 대체 방법으로 */ }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '0';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, url.length);
+      const ok = document.execCommand('copy');
+      ta.remove();
+      toast(ok ? '주소를 복사했어요. 붙여넣어 보내면 돼요' : '주소를 복사하지 못했어요. 위 주소를 길게 눌러 복사해 주세요');
+    } catch (err2){
+      toast('주소를 복사하지 못했어요. 위 주소를 길게 눌러 복사해 주세요');
+    }
+  }
+
+  $('shareBtn').addEventListener('click', async function(){
+    const url = location.href.split('#')[0];
+    const data = {
+      title: '사진 보정 · 가림 도구',
+      text: '사진은 또렷하게 다듬고, 가릴 곳은 가리는 무료 도구예요.',
+      url: url
+    };
+    try {
+      if (navigator.share){
+        await navigator.share(data);
+        toast('공유 창을 열었어요');
+        return;
+      }
+      await copyUrl(url);
+    } catch (err){
+      // 취소했거나 공유에 실패했을 때도 주소 복사로 이어 가요
+      await copyUrl(url);
+    }
+  });
+
+  // 처음 상태
+  setTab('edit');
+  setMaskType('mosaic');
+  setTool('rect');
+  $('valStrength').textContent = strengthEl.value;
+  syncSliders();
+})();
+</script>
+</body>
+</html>
