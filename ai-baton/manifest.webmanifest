@@ -1,0 +1,17 @@
+{
+  "name": "AI 바통터치",
+  "short_name": "AI 바통터치",
+  "description": "어느 AI로 가도 바로 이어 작업하는 로그 — 무료 정적 웹앱",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#161b26",
+  "background_color": "#F6F7F9",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

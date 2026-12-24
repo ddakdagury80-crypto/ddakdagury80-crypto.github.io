@@ -1,0 +1,1385 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#161b26">
+<meta name="robots" content="noindex, nofollow">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AI 바통터치">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>AI 바통터치</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #000000;
+    --on-key: #FFFFFF;
+    --green: #16A34A;
+    --amber: #D97706;
+    --red: #DC2626;
+    --radius-card: 20px;
+    --radius-in: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .08);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --green: #4ADE80;
+      --amber: #FBBF24;
+      --red: #F87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+  button, input, textarea, select, a.btn {
+    font-family: inherit;
+    font-size: 15px;
+    color: inherit;
+    border: 0;
+    outline: none;
+    background: none;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  button:active, a.btn:active, .chip:active, .check-row:active {
+    transform: scale(.97);
+  }
+  .glyph {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    display: inline-block;
+    vertical-align: middle;
+  }
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 16px 16px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  /* Header */
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 2px 2px;
+  }
+  .top-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .top-title img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+  .top h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .top-sub {
+    font-size: 12px;
+    color: var(--quiet);
+    line-height: 1.3;
+  }
+  .icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+    text-decoration: none;
+  }
+  /* Project chips */
+  .chips-wrap {
+    min-width: 0;
+    overflow-x: auto;
+    display: flex;
+    gap: 8px;
+    padding: 2px 0 4px;
+    scrollbar-width: none;
+  }
+  .chips-wrap::-webkit-scrollbar { display: none; }
+  .chip {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--quiet);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .chip.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .chip.add {
+    background: var(--fill);
+    color: var(--text);
+  }
+  /* Hero backdrop card */
+  .hero {
+    position: relative;
+    border-radius: var(--radius-card);
+    padding: 20px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #161b26 0%, #242f46 55%, #192231 100%);
+    color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    isolation: isolate;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 88% 6%, rgb(255 255 255 / .12), transparent 46%),
+      radial-gradient(circle at 4% 100%, rgb(96 140 255 / .18), transparent 52%);
+  }
+  .hero > * { position: relative; z-index: 1; }
+  .hero-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .hero-name {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .hero-meta {
+    font-size: 13px;
+    color: rgb(255 255 255 / .76);
+    margin-top: 4px;
+  }
+  .hero-stats {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .hero-stat {
+    background: rgb(255 255 255 / .14);
+    border-radius: var(--radius-in);
+    padding: 8px 12px;
+    font-size: 13px;
+    color: rgb(255 255 255 / .9);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .hero-stat b { font-size: 15px; color: #fff; }
+  .hero-actions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+  .hero-primary {
+    min-height: 48px;
+    border-radius: var(--radius-in);
+    background: #FFFFFF;
+    color: #111214;
+    font-weight: 700;
+    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 16px;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+    text-decoration: none;
+  }
+  .hero-ghost {
+    min-height: 48px;
+    border-radius: var(--radius-in);
+    background: rgb(255 255 255 / .16);
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 14px;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  /* Quiet cards */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-note {
+    font-size: 12px;
+    color: var(--quiet);
+  }
+  .fill-box {
+    width: 100%;
+    background: var(--fill);
+    border-radius: var(--radius-in);
+    padding: 12px 14px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text);
+    resize: vertical;
+  }
+  .fill-box:focus, input.field:focus, select.field:focus, textarea.field:focus {
+    box-shadow: 0 0 0 2px var(--key);
+  }
+  input.field, select.field, textarea.field {
+    width: 100%;
+    min-height: 44px;
+    background: var(--fill);
+    border-radius: var(--radius-in);
+    padding: 10px 14px;
+    font-size: 14px;
+    color: var(--text);
+  }
+  textarea.field {
+    min-height: 86px;
+    resize: vertical;
+    line-height: 1.5;
+  }
+  .field::placeholder, .fill-box::placeholder { color: var(--faint); }
+  .row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .row > .grow { flex: 1; min-width: 0; }
+  .btn-main {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: var(--radius-in);
+    background: var(--key);
+    color: var(--on-key);
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 120ms ease-out;
+    text-decoration: none;
+  }
+  .btn-soft {
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius-in);
+    background: var(--fill);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 120ms ease-out;
+    text-decoration: none;
+  }
+  .btn-danger {
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius-in);
+    background: var(--fill);
+    color: var(--red);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  /* Checklist rows */
+  .list { display: flex; flex-direction: column; gap: 4px; }
+  .check-row {
+    min-height: 44px;
+    padding: 6px 4px;
+    border-radius: var(--radius-in);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .check-box {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    border: 1.5px solid var(--quiet);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    background: transparent;
+    color: var(--on-key);
+  }
+  .check-row.done .check-box {
+    background: var(--key);
+    border-color: var(--key);
+  }
+  .check-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .check-row.done .check-text {
+    color: var(--quiet);
+    text-decoration: line-through;
+  }
+  .row-del {
+    min-width: 36px;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--quiet);
+    cursor: pointer;
+    flex-shrink: 0;
+    border-radius: 999px;
+  }
+  /* AI tag selector */
+  .ai-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .ai-pill {
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--quiet);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+  }
+  .ai-pill.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  /* Log timeline */
+  .log-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+  }
+  .log-body {
+    flex: 1;
+    min-width: 0;
+  }
+  .log-meta {
+    font-size: 12px;
+    color: var(--quiet);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 2px;
+  }
+  .log-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--text);
+  }
+  .log-text {
+    font-size: 14px;
+    line-height: 1.48;
+  }
+  .empty {
+    font-size: 13px;
+    color: var(--quiet);
+    padding: 8px 2px;
+  }
+  /* Preview grid on wide screens */
+  @media (min-width: 680px) {
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+  }
+  /* Modal / Sheet */
+  .sheet-bg {
+    position: fixed;
+    inset: 0;
+    background: rgb(0 0 0 / .45);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 50;
+    padding: 12px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  .sheet-bg.open { display: flex; }
+  .sheet {
+    width: 100%;
+    max-width: 560px;
+    max-height: 86vh;
+    overflow-y: auto;
+    background: var(--card);
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: 0 8px 28px rgb(0 0 0 / .24);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sheet h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(16px);
+    background: var(--key);
+    color: var(--on-key);
+    padding: 11px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms ease-out, transform 160ms ease-out;
+    z-index: 90;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+    box-shadow: 0 8px 24px rgb(0 0 0 / .18);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .copy-area {
+    width: 100%;
+    min-height: 220px;
+    background: var(--fill);
+    border-radius: var(--radius-in);
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text);
+    white-space: pre-wrap;
+    font-family: Pretendard, system-ui, sans-serif;
+  }
+  .hint-line {
+    font-size: 12px;
+    color: var(--quiet);
+    line-height: 1.45;
+  }
+  .usage-note {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: var(--radius-in);
+    background: var(--fill);
+    color: var(--quiet);
+    font-size: 13px;
+    line-height: 1.45;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .usage-note .glyph { color: var(--faint); }
+  .install-btn {
+    align-self: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--quiet);
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    margin: 2px auto 0;
+    transition: transform 120ms ease-out;
+  }
+  .install-btn:active { transform: scale(.97); }
+  [hidden] { display: none !important; }
+  details.archive > summary {
+    list-style: none;
+    cursor: pointer;
+  }
+  details.archive > summary::-webkit-details-marker { display: none; }
+  .archive-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 32px;
+  }
+  .archive-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .archive-chevron {
+    color: var(--faint);
+    display: inline-flex;
+    transition: transform 160ms ease-out;
+  }
+  details.archive[open] .archive-chevron { transform: rotate(180deg); }
+  .archive-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .archive-body textarea.fill-box { min-height: 150px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="top-title">
+      <img src="icon-192.png" alt="AI 바통터치 앱 아이콘" width="34" height="34">
+      <div>
+        <h1>AI 바통터치</h1>
+        <div class="top-sub">어느 AI로 가도 바로 이어 작업하는 로그</div>
+      </div>
+    </div>
+    <button class="icon-btn" id="openImportBtn" type="button">
+      <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+      가져오기
+    </button>
+  </header>
+
+  <nav class="chips-wrap" id="projectChips" aria-label="작업 선택"></nav>
+
+  <section class="hero" aria-label="현재 작업 이어가기">
+    <div class="hero-head">
+      <div style="min-width:0">
+        <h2 class="hero-name" id="heroName"></h2>
+        <div class="hero-meta" id="heroMeta"></div>
+      </div>
+      <button class="hero-ghost" id="editProjBtn" type="button" style="min-height:38px;padding:0 12px;font-size:13px">관리</button>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">남은 일 <b id="statTodo">0</b>개</div>
+      <div class="hero-stat">완료 <b id="statDone">0</b>개</div>
+      <div class="hero-stat">로그 <b id="statLogs">0</b>줄</div>
+    </div>
+    <div class="hero-actions">
+      <button class="hero-primary" id="copyHandoffBtn" type="button">
+        <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
+        다른 AI로 이어가기
+      </button>
+      <button class="hero-ghost" id="previewHandoffBtn" type="button">미리보기</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">
+        <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        빠른 로그 남기기
+      </h2>
+      <span class="card-note">방금 끝낸 일 · 막힌 점</span>
+    </div>
+    <div class="ai-pills" id="aiPills"></div>
+    <div class="row">
+      <input class="field grow" id="quickLogInput" type="text" placeholder="예: 로그인 화면 속도 1.6초 줄임, 다음은 카카오 로그인">
+      <button class="btn-main" id="addLogBtn" type="button">저장</button>
+    </div>
+    <div class="usage-note">
+      <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+      <span>이 앱은 무료 정적 웹앱이라 사용량이 들지 않아요. 기록은 이 기기 브라우저에만 저장돼요.</span>
+    </div>
+  </section>
+
+  <div class="grid-2">
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">
+          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          목표
+        </h2>
+        <span class="card-note" id="goalSavedNote">자동 저장</span>
+      </div>
+      <textarea class="fill-box" id="goalInput" rows="3" placeholder="이 작업으로 이루려는 목표를 한두 줄로 적어 두세요."></textarea>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">
+          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg>
+          꼭 지킬 규칙
+        </h2>
+        <span class="card-note">다음 AI에 그대로 전달</span>
+      </div>
+      <textarea class="fill-box" id="rulesInput" rows="3" placeholder="예: 한국어로만 답하기, 무료 범위만 쓰기, 쉬운 말로 설명하기"></textarea>
+    </section>
+  </div>
+
+  <section class="card">
+    <details class="archive" id="archiveBox">
+      <summary class="archive-summary">
+        <span class="card-title">
+          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
+          전체 자료 · 단계별 원문 보관
+        </span>
+        <span class="archive-right">
+          <span class="card-note" id="archiveSavedNote">자동 저장</span>
+          <span class="archive-chevron"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px"><path d="m6 9 6 6 6-6"/></svg></span>
+        </span>
+      </summary>
+      <div class="archive-body">
+        <div class="hint-line">전체 단계·원문·자료를 줄이지 말고 통째로 붙여 두세요. <b>다른 AI로 이어가기</b> 복사문에 그대로 함께 담겨요.</div>
+        <textarea class="fill-box" id="archiveInput" rows="6" placeholder="예: 1단계 모집 문구 원문 … / 2단계 무료 특강 대본 … / 3단계 판매 안내 … 빠진 단계 없이 그대로 붙여 넣기"></textarea>
+      </div>
+    </details>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">
+        <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.8 10A10 10 0 1 1 17 3.34"/><path d="m9 11 3 3L22 4"/></svg>
+        남은 일 · 완료 체크
+      </h2>
+      <span class="card-note" id="todoSummary">0 / 0</span>
+    </div>
+    <div class="list" id="todoList"></div>
+    <div class="row">
+      <input class="field grow" id="newTodoInput" type="text" placeholder="다음에 이어서 할 일 추가">
+      <button class="btn-soft" id="addTodoBtn" type="button">추가</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">
+        <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        작업 로그
+      </h2>
+      <span class="card-note">최신순</span>
+    </div>
+    <div class="list" id="logList"></div>
+    <div class="hint-line">다른 AI에서 작업이 끝나면 "지금까지 한 일과 남은 일을 3줄로 요약해 줘"라고 한 뒤, 상단 <b>가져오기</b>에 붙여 넣으면 이 로그에 그대로 쌓여요.</div>
+  </section>
+
+  <button class="install-btn" id="installBtn" type="button">
+    <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+    홈 화면에 추가
+  </button>
+</div>
+
+<!-- Preview / Copy Sheet -->
+<div class="sheet-bg" id="previewSheet">
+  <div class="sheet" role="dialog" aria-label="이어가기 주문서 미리보기">
+    <div class="card-head">
+      <h2>다른 AI에 붙여 넣을 내용</h2>
+      <button class="icon-btn" type="button" data-close="previewSheet">
+        <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <textarea class="copy-area" id="handoffPreviewText" readonly></textarea>
+    <div class="row">
+      <button class="btn-main grow" id="copyFromSheetBtn" type="button"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> 복사하기</button>
+      <a class="btn-soft" id="downloadMdBtn" download="ai-baton-handoff.md" href="#">파일 저장</a>
+    </div>
+    <div class="hint-line"><b>복사하기</b>를 누른 뒤 챗GPT · 클로드 · 제미나이 어디든 첫 메시지로 붙여 넣으면 바로 이어서 작업해 줘요. 복사가 안 되면 위 상자를 길게 눌러 복사하세요.</div>
+  </div>
+</div>
+
+<!-- Import Sheet -->
+<div class="sheet-bg" id="importSheet">
+  <div class="sheet" role="dialog" aria-label="다른 AI 결과 가져오기">
+    <div class="card-head">
+      <h2>다른 AI 요약 붙여넣기</h2>
+      <button class="icon-btn" type="button" data-close="importSheet">
+        <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="ai-pills" id="importAiPills"></div>
+    <textarea class="field" id="importText" rows="5" placeholder="다른 AI가 요약해 준 내용을 그대로 붙여 넣으세요.&#10;줄마다 '다음:', '남은 일:', '[남은 일:]'으로 시작하면 남은 일에도 자동으로 들어가요."></textarea>
+    <button class="btn-main" id="applyImportBtn" type="button">현재 작업 로그에 합치기</button>
+  </div>
+</div>
+
+<!-- New Project / Manage Sheet -->
+<div class="sheet-bg" id="projectSheet">
+  <div class="sheet" role="dialog" aria-label="작업 추가 및 관리">
+    <div class="card-head">
+      <h2 id="projectSheetTitle">새 작업 추가</h2>
+      <button class="icon-btn" type="button" data-close="projectSheet">
+        <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <input class="field" id="projNameInput" type="text" placeholder="작업 이름 (예: 유튜브 쇼츠 채널)">
+    <input class="field" id="projGoalInput" type="text" placeholder="목표 한 줄 (선택)">
+    <button class="btn-main" id="saveProjBtn" type="button">저장하기</button>
+    <div id="deleteProjWrap" style="display:none;flex-direction:column;gap:8px;padding-top:6px">
+      <button class="btn-danger" id="askDeleteProjBtn" type="button">이 작업 삭제하기</button>
+      <div id="confirmDeleteRow" style="display:none" class="row">
+        <span class="hint-line grow" style="color:var(--red)">정말 삭제할까요? 되돌릴 수 없어요.</span>
+        <button class="btn-soft" id="cancelDeleteBtn" type="button">취소</button>
+        <button class="btn-danger" id="doDeleteBtn" type="button">삭제</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function() {
+  const AIS = ['피클', '챗GPT', '클로드', '제미나이', '직접'];
+  const DEFAULT_PROJECTS = [
+    {
+      id: 'arcana',
+      name: '아르카나 라이브',
+      goal: '1대1 타로 상담 웹앱을 상담사·내담자가 편하게 쓰도록 무료 범위에서 다듬어 운영하기',
+      rules: '한국어로만 답하기 · 쉬운 말로 단계별 안내 · 무료 범위 우선 · DB/라이브 변경 전 먼저 허락 받기 · 링크는 단독 줄로 주기',
+      todos: [
+        { id: 't1', text: '카카오 원터치 로그인 연결 마무리', done: false },
+        { id: 't2', text: '이미지 압축 · 4.6MB 갤러리 영상 경량화 검토', done: false },
+        { id: 't3', text: '입장 시 50 MC 자동 차감 여부 결정', done: false },
+        { id: 't4', text: '구글 원터치 로그인 전체 공개 전환', done: true },
+        { id: 't5', text: '이용약관 · 개인정보처리방침 페이지 배포', done: true },
+        { id: 't6', text: '로그인 화면 속도 개선(이중 다운로드 제거 · 동시 조회)', done: true }
+      ],
+      logs: [
+        { id: 'l1', time: '12/24 11:25', ai: '피클', text: '이용약관·개인정보처리방침 배포(커밋 2e1b1a4) + 구글 로그인 전체 공개(프로덕션) 전환 완료' },
+        { id: 'l2', time: '12/24 10:02', ai: '피클', text: '로그인 화면 속도 개선 배포(커밋 8e726cf): 업데이트 확인 267KB→0.21KB, 상담사 목록 표시 1.82초→0.45초' },
+        { id: 'l3', time: '12/24 09:22', ai: '피클', text: '모바일 터치 후 상담사 카드 마키 멈춤 수정(커밋 56bdbc9)' },
+        { id: 'l4', time: '12/24 06:09', ai: '피클', text: '데카메론풍 → 본심 카드 이름 변경 및 상담사 핵심·말하기 예시 156개 보강(커밋 82328fe)' }
+      ]
+    },
+    {
+      id: 'tarotbook',
+      name: '타로 전자책 · 특강',
+      goal: '전체 흐름으로 판매 시작하기 — ① 모집(오픈채팅방에 사람 모으기) → ② 무료 특강(30~40분)으로 알려 주기 → ③ 48쪽 타로 리딩북 제작(완료) → ④ 판매(14,900원 · 계좌이체 · 인원 모이면 특강 날짜 공지) → ⑤ 유진 홍보 영상(진짜 원화)으로 알리기',
+      rules: '전체 단계(모집 → 오픈채팅방 → 무료 특강 → 제작 → 판매 → 홍보)를 통째로 유지하고 뒤 단계만 잘라 내지 않기 · 글쓴이는 타로뽑는 고양이 유진(은발 고양이 귀 미소년 원화만 사용) · 가격 14,900원 · 계좌이체(계좌번호는 1:1 안내) · 특강 날짜는 인원 모이면 공지 · 본문 48쪽 기준 유지 · 한국어로만 답하기 · 가짜 후기/통계 금지',
+      todos: [
+        { id: 'tb1', text: '오픈채팅방 개설 후 모집글에 방 주소 붙이기 (모집 단계)', done: false },
+        { id: 'tb2', text: '실제 무료 특강 날짜·시간 정하기 — 인원 모이면 공지 (특강 단계)', done: false },
+        { id: 'tb3', text: '영수증·환불 기준 정하기 (판매 단계)', done: false },
+        { id: 'tb4', text: '판매 시작 전 웹 전자책 비밀번호 8자 이상으로 강화', done: false },
+        { id: 'tb5', text: '유진 홍보 영상 자막·세로 크롭 필요 여부 확인 (홍보 단계)', done: false },
+        { id: 'tb6', text: '판매 조건 확정: 14,900원 · 계좌이체 · 인원 모이면 날짜 공지', done: true },
+        { id: 'tb7', text: '오픈채팅방 모집 문구 세트 완성(방 이름·소개글·입장 고정 공지·외부 모집글·특강 끝 판매 안내 멘트)', done: true },
+        { id: 'tb8', text: '모집·30~40분 무료 특강 대본·판매 안내 통합 자료 완성(74,923자, 1~48쪽 원문 포함)', done: true },
+        { id: 'tb9', text: '48쪽 리딩북 「빙빙 돌리지 않고 질문에 딱 결론 내리는 타로」 완성 + 웹 전체 암호 잠금 배포', done: true },
+        { id: 'tb10', text: '진짜 유진 원화 기반 10초 홍보 영상 제작', done: true }
+      ],
+      logs: [
+        { id: 'tbl1', time: '12/23 06:47', ai: '피클', text: '[홍보] 진짜 유진 원화 기반 16:9 10초 홍보 영상 제작 완료 (대사: 무료 특강방에서 만나요!)' },
+        { id: 'tbl2', time: '12/22 11:53', ai: '피클', text: '[제작·판매] 웹 전자책 1~48쪽 암호 잠금 배포 완료 (14,900원 · 계좌이체 · 인원 모이면 날짜 공지)' },
+        { id: 'tbl3', time: '12/22 11:47', ai: '직접', text: '[판매 결정] 가격 14,900원 · 계좌이체(계좌번호 1:1 안내) · 특강 날짜는 인원 모이면 공지로 확정' },
+        { id: 'tbl4', time: '12/22 09:42', ai: '피클', text: '[모집·특강] 모집·30~40분 무료 특강 대본·판매 안내 통합 자료 완성 (downloads/타로-모집-강의-전자책판매-통합자료.md, 74,923자)' },
+        { id: 'tbl5', time: '12/22 09:25', ai: '피클', text: '[제작] 웹 전자책 배포 — 48쪽 전체 + 천천히 읽어 주기 (https://ddakdagury80-crypto.github.io/tarot-book/)' },
+        { id: 'tbl6', time: '12/22 09:02', ai: '피클', text: '[제작] 48쪽 타로 리딩북 「빙빙 돌리지 않고 질문에 딱 결론 내리는 타로」 완성본 전달 (질문 15선·조합 8·받아치기 10·말 실수 10쌍·78장 요약표)' }
+      ],
+      archive: '■ 한 줄 흐름\n무료 타로 특강으로 사람을 모은다 → 오픈채팅방에 모여 특강(30~40분) 진행 → 특강 끝에 48쪽 타로 리딩북 판매(14,900원 · 계좌이체) → 인원이 모이면 특강 날짜 공지\n\n■ 1단계 · 책 제작 (완료)\n- 제목: 「빙빙 돌리지 않고 질문에 딱 결론 내리는 타로」 / 글쓴이: 타로뽑는 고양이 유진\n- 분량: 48쪽 (처음 85~96쪽 → 알짜 48쪽으로 줄임)\n- 구성: 질문 15선, 조합 8가지, 받아치기 10개, 말 실수 10쌍, 78장 정·역방향 요약표(156행)\n- 파일: downloads/실전-타로-리딩북-완성본.pdf, downloads/실전-타로-리딩북-맛보기-10장.pdf, work/tarot-reading-book/완성본.html\n\n■ 2단계 · 웹 전자책 (완료)\n- 주소: https://ddakdagury80-crypto.github.io/tarot-book/ (커밋 5359b70, bee67b7)\n- 기능: 48쪽 전체 + 천천히 읽어 주기(기본 0.85배, 한국어 목소리 선택, 쪽별 듣기, 금색 하이라이트, 자동 다음 쪽)\n- 잠금: 1~48쪽 전체 AES-256-GCM 암호(PBKDF2-SHA256 20만 회), 평문 0자\n- 비밀번호: 금고 TAROT_BOOK_PASSWORD (6자 미만 → 판매 전 8자 이상으로 바꾸기)\n- 검색 노출 방지: noindex + robots.txt /tarot-book/\n\n■ 3단계 · 판매 조건 (확정)\n- 가격: 14,900원\n- 결제: 계좌이체 (수수료 0원, 계좌번호는 1:1 개별 안내)\n- 특강 시기: 아직 미정 — 인원이 모이면 바로 날짜 공지\n- 꾸준히 팔게 되면 사업자등록·통신판매업 신고 챙기기\n\n■ 4단계 · 모집과 오픈채팅방 (문구 완성, 방 개설만 남음)\n- 완성: 오픈채팅방 이름·소개글, 입장 고정 공지문, 외부 모집글, 특강 끝·판매 안내 멘트\n- 남은 것: 오픈채팅방 개설 후 모집글에 방 주소 붙이기, 실제 특강 날짜·시간, 영수증·환불 기준\n\n■ 5단계 · 무료 특강 (30~40분 대본 준비 완료)\n- 대본과 판매 안내 멘트는 통합 자료에 포함\n\n■ 6단계 · 홍보 (유진 홍보 영상 완성)\n- 캐릭터: 타로뽑는 고양이 유진 — 은발 고양이 귀 미소년 원화(달빛 성 배경)가 원본, 다른 모습으로 만들지 않기\n- 영상: downloads/yujin-cat-tarot-promo-10s-2026-12-23.mp4 (16:9 10초, 원화 그대로)\n- 대사: 안녕하세요, 타로뽑는 고양이 유진이에요. 카드 뜻 외우지 말고, 질문에 딱 결론부터 내려 볼까요? 무료 특강방에서 만나요!\n- 확인 대기: 자막·세로 크롭 필요 여부\n\n■ 통합 자료\n- downloads/타로-모집-강의-전자책판매-통합자료.md (74,923자 — 모집·특강 대본·판매 안내·1~48쪽 원문 전체)'
+    },
+    {
+      id: 'ai-baton',
+      name: 'AI 바통터치 미니앱',
+      goal: '사용량 때문에 여러 AI를 옮겨 다니는 사람들이 작업 로그를 그대로 이어 쓸 수 있는 도구 만들기',
+      rules: '어느 AI에 붙여도 바로 이해되는 짧은 한국어 형식 유지 · 사용자가 말하지 않아도 로그가 쌓이기 쉽게 구성',
+      todos: [
+        { id: 'ab1', text: '직접 써 보고 불편한 버튼·항목 정리하기', done: false },
+        { id: 'ab2', text: '기본 미니앱 화면 · 복사 · 가져오기 · 자동 저장 구현', done: true }
+      ],
+      logs: [
+        { id: 'abl1', time: '12/24 11:45', ai: '피클', text: 'AI 바통터치 미니앱 첫 버전 제작 완료 (목표·규칙·남은 일·로그·원터치 복사·가져오기)' }
+      ]
+    }
+  ];
+
+  // Each piece has its own localStorage key so concurrent updates never clobber.
+  const K_IDS = 'baton_project_ids';
+  const K_LAST = 'baton_selected_id';
+  const pKey = (id, field) => `baton_p_${id}_${field}`;
+
+  function safeGet(k, fallback) {
+    try {
+      const v = localStorage.getItem(k);
+      if (v === null) return fallback;
+      return JSON.parse(v);
+    } catch { return fallback; }
+  }
+  function safeSet(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+  }
+  function safeRemove(k) {
+    try { localStorage.removeItem(k); } catch {}
+  }
+  function seedIfEmpty() {
+    if (localStorage.getItem(K_IDS) !== null) return;
+    const ids = DEFAULT_PROJECTS.map(p => p.id);
+    safeSet(K_IDS, ids);
+    DEFAULT_PROJECTS.forEach(p => {
+      safeSet(pKey(p.id, 'name'), p.name);
+      safeSet(pKey(p.id, 'goal'), p.goal);
+      safeSet(pKey(p.id, 'rules'), p.rules);
+      safeSet(pKey(p.id, 'todos'), p.todos);
+      safeSet(pKey(p.id, 'logs'), p.logs);
+      safeSet(pKey(p.id, 'archive'), p.archive || '');
+    });
+    try { sessionStorage.setItem(K_LAST, ids[0]); } catch {}
+  }
+  function nowLabel() {
+    const d = new Date();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mi = String(d.getMinutes()).padStart(2, '0');
+    return `${mm}/${dd} ${hh}:${mi}`;
+  }
+  function getIds() {
+    const arr = safeGet(K_IDS, []);
+    return Array.isArray(arr) ? arr : [];
+  }
+  function getProject(id) {
+    return {
+      id,
+      name: safeGet(pKey(id, 'name'), '이름 없는 작업'),
+      goal: safeGet(pKey(id, 'goal'), ''),
+      rules: safeGet(pKey(id, 'rules'), ''),
+      todos: safeGet(pKey(id, 'todos'), []),
+      logs: safeGet(pKey(id, 'logs'), []),
+      archive: safeGet(pKey(id, 'archive'), '')
+    };
+  }
+
+  let selectedId = null;
+  let currentAi = '피클';
+  let importAi = '챗GPT';
+  let editingProjId = null;
+  let toastTimer = null;
+  let saveTimer = null;
+
+  const $ = id => document.getElementById(id);
+
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  const MAX_LOG_LINES = 40;
+  function buildHandoffText(p) {
+    const done = p.todos.filter(t => t.done).map(t => `- ${t.text}`);
+    const todo = p.todos.filter(t => !t.done).map(t => `- ${t.text}`);
+    const logs = p.logs.slice(0, MAX_LOG_LINES).map(l => `- [${l.time} · ${l.ai}] ${l.text}`);
+    if (p.logs.length > MAX_LOG_LINES) logs.push(`- (전체 ${p.logs.length}줄 중 최신 ${MAX_LOG_LINES}줄 — 이전 기록은 6번 보관된 전체 자료 참고)`);
+    const archive = (p.archive || '').trim();
+    return [
+      `[AI 작업 이어받기 — ${p.name}]`,
+      ``,
+      `1. 목표`,
+      p.goal.trim() || '- (미입력)',
+      ``,
+      `2. 꼭 지킬 규칙 · 전체 단계`,
+      p.rules.trim() || '- 한국어로 쉽고 짧게 답해 주세요.',
+      ``,
+      `3. 지금까지 끝낸 일`,
+      done.length ? done.join('\n') : '- 아직 완료 표시된 항목 없음',
+      ``,
+      `4. 남은 일 (이어서 할 것)`,
+      todo.length ? todo.join('\n') : '- 남은 일 없음',
+      ``,
+      `5. 최근 작업 로그`,
+      logs.length ? logs.join('\n') : '- 아직 기록된 로그 없음',
+      ``,
+      `6. 보관된 전체 자료 (단계별 원문)`,
+      archive || '- (보관된 자료 없음)',
+      ``,
+      `기존 기록과 전체 단계(모집·강의·제작·판매)를 절대 빼거나 덮어쓰지 말고 이어받아 주세요. 작업이 끝나거나 끊기기 전에는 기존 기록은 그대로 둔 채 [새로 한 일] / [바뀐 결정] / [남은 일:]만 구분해서 적어 주세요.`
+    ].join('\n');
+  }
+
+  function renderChips() {
+    const ids = getIds();
+    const wrap = $('projectChips');
+    wrap.innerHTML = '';
+    ids.forEach(id => {
+      const p = getProject(id);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (id === selectedId ? ' active' : '');
+      b.textContent = p.name;
+      b.addEventListener('click', () => {
+        selectedId = id;
+        try { sessionStorage.setItem(K_LAST, id); } catch {}
+        render();
+      });
+      wrap.appendChild(b);
+    });
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'chip add';
+    addBtn.innerHTML = '<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px"><path d="M12 5v14"/><path d="M5 12h14"/></svg> 새 작업';
+    addBtn.addEventListener('click', () => openProjectSheet(null));
+    wrap.appendChild(addBtn);
+  }
+
+  function renderAiPills(elId, activeVal, onPick) {
+    const el = $(elId);
+    el.innerHTML = '';
+    AIS.forEach(name => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ai-pill' + (name === activeVal ? ' active' : '');
+      b.textContent = name;
+      b.addEventListener('click', () => {
+        onPick(name);
+        renderAiPills(elId, name, onPick);
+      });
+      el.appendChild(b);
+    });
+  }
+
+  function render() {
+    const ids = getIds();
+    if (!ids.length) {
+      seedIfEmpty();
+    }
+    const allIds = getIds();
+    if (!selectedId || !allIds.includes(selectedId)) {
+      selectedId = allIds[0];
+    }
+    renderChips();
+    const p = getProject(selectedId);
+    const doneCnt = p.todos.filter(t => t.done).length;
+    const todoCnt = p.todos.length - doneCnt;
+
+    $('heroName').textContent = p.name;
+    $('heroMeta').textContent = p.logs.length
+      ? `마지막 로그: ${p.logs[0].time} (${p.logs[0].ai})`
+      : '아직 로그가 없어요. 한 줄부터 남겨 보세요.';
+    $('statTodo').textContent = todoCnt;
+    $('statDone').textContent = doneCnt;
+    $('statLogs').textContent = p.logs.length;
+
+    if (document.activeElement !== $('goalInput')) $('goalInput').value = p.goal;
+    if (document.activeElement !== $('rulesInput')) $('rulesInput').value = p.rules;
+    if (document.activeElement !== $('archiveInput')) $('archiveInput').value = p.archive || '';
+    $('todoSummary').textContent = `${doneCnt} / ${p.todos.length}`;
+
+    // Todos (incomplete first)
+    const todoList = $('todoList');
+    todoList.innerHTML = '';
+    const ordered = [...p.todos.filter(t => !t.done), ...p.todos.filter(t => t.done)];
+    if (!ordered.length) {
+      const e = document.createElement('div');
+      e.className = 'empty';
+      e.textContent = '남은 일이 없어요. 아래 칸에서 추가할 수 있어요.';
+      todoList.appendChild(e);
+    } else {
+      ordered.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'check-row' + (item.done ? ' done' : '');
+        const box = document.createElement('span');
+        box.className = 'check-box';
+        box.innerHTML = item.done ? '<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px"><path d="M20 6 9 17l-5-5"/></svg>' : '';
+        const text = document.createElement('span');
+        text.className = 'check-text';
+        text.textContent = item.text;
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'row-del';
+        del.setAttribute('aria-label', '항목 삭제');
+        del.innerHTML = '<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+        del.addEventListener('click', ev => {
+          ev.stopPropagation();
+          const next = getProject(selectedId).todos.filter(t => t.id !== item.id);
+          safeSet(pKey(selectedId, 'todos'), next);
+          render();
+          showToast('항목을 뺐어요.');
+        });
+        row.addEventListener('click', () => {
+          const cur = getProject(selectedId).todos;
+          const next = cur.map(t => t.id === item.id ? { ...t, done: !t.done } : t);
+          safeSet(pKey(selectedId, 'todos'), next);
+          render();
+        });
+        row.appendChild(box);
+        row.appendChild(text);
+        row.appendChild(del);
+        todoList.appendChild(row);
+      });
+    }
+
+    // Logs
+    const logList = $('logList');
+    logList.innerHTML = '';
+    if (!p.logs.length) {
+      const e = document.createElement('div');
+      e.className = 'empty';
+      e.textContent = '아직 작업 로그가 없어요.';
+      logList.appendChild(e);
+    } else {
+      p.logs.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'log-item';
+        const body = document.createElement('div');
+        body.className = 'log-body';
+        const meta = document.createElement('div');
+        meta.className = 'log-meta';
+        const tag = document.createElement('span');
+        tag.className = 'log-tag';
+        tag.textContent = item.ai || '직접';
+        const time = document.createElement('span');
+        time.textContent = item.time;
+        meta.appendChild(tag);
+        meta.appendChild(time);
+        const txt = document.createElement('div');
+        txt.className = 'log-text';
+        txt.textContent = item.text;
+        body.appendChild(meta);
+        body.appendChild(txt);
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'row-del';
+        del.setAttribute('aria-label', '로그 삭제');
+        del.innerHTML = '<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+        del.addEventListener('click', () => {
+          const next = getProject(selectedId).logs.filter(l => l.id !== item.id);
+          safeSet(pKey(selectedId, 'logs'), next);
+          render();
+          showToast('로그 한 줄을 지웠어요.');
+        });
+        div.appendChild(body);
+        div.appendChild(del);
+        logList.appendChild(div);
+      });
+    }
+  }
+
+  async function copyFromTextarea(ta) {
+    const text = ta.value || '';
+    let copied = false;
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      }
+    } catch {}
+    if (!copied) {
+      ta.focus();
+      try { ta.select(); ta.setSelectionRange(0, text.length); } catch {}
+      try { copied = document.execCommand('copy'); } catch {}
+    }
+    if (copied) {
+      showToast('복사했어요! 다른 AI에 바로 붙여 넣으세요.');
+    } else {
+      ta.focus();
+      try { ta.select(); ta.setSelectionRange(0, text.length); } catch {}
+      showToast('전체 선택했어요! 길게 눌러 복사하세요.');
+    }
+  }
+
+  function openPreview(autoSelect) {
+    const p = getProject(selectedId);
+    const txt = buildHandoffText(p);
+    const ta = $('handoffPreviewText');
+    ta.value = txt;
+    const dl = $('downloadMdBtn');
+    const safeName = (p.name || 'baton').replace(/[\\/:*?"<>|]/g, '_');
+    dl.setAttribute('download', `${safeName}-이어가기.md`);
+    dl.href = 'data:text/markdown;charset=utf-8,' + encodeURIComponent(txt);
+    $('previewSheet').classList.add('open');
+    if (autoSelect) setTimeout(() => copyFromTextarea(ta), 80);
+  }
+
+  function openProjectSheet(editId) {
+    editingProjId = editId;
+    $('confirmDeleteRow').style.display = 'none';
+    if (editId) {
+      const p = getProject(editId);
+      $('projectSheetTitle').textContent = '작업 이름·관리';
+      $('projNameInput').value = p.name;
+      $('projGoalInput').value = p.goal;
+      $('deleteProjWrap').style.display = getIds().length > 1 ? 'flex' : 'none';
+    } else {
+      $('projectSheetTitle').textContent = '새 작업 추가';
+      $('projNameInput').value = '';
+      $('projGoalInput').value = '';
+      $('deleteProjWrap').style.display = 'none';
+    }
+    $('projectSheet').classList.add('open');
+  }
+
+  // Bind events
+  $('copyHandoffBtn').addEventListener('click', () => openPreview(true));
+  $('previewHandoffBtn').addEventListener('click', () => openPreview(false));
+  $('copyFromSheetBtn').addEventListener('click', () => copyFromTextarea($('handoffPreviewText')));
+  $('editProjBtn').addEventListener('click', () => openProjectSheet(selectedId));
+
+  $('openImportBtn').addEventListener('click', () => {
+    $('importText').value = '';
+    $('importSheet').classList.add('open');
+  });
+
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => $(btn.dataset.close).classList.remove('open'));
+  });
+  document.querySelectorAll('.sheet-bg').forEach(bg => {
+    bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('open'); });
+  });
+
+  function addLog(text, ai) {
+    const clean = text.trim();
+    if (!clean) return;
+    const logs = getProject(selectedId).logs;
+    logs.unshift({ id: 'l_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), time: nowLabel(), ai, text: clean });
+    safeSet(pKey(selectedId, 'logs'), logs);
+    render();
+  }
+
+  $('addLogBtn').addEventListener('click', () => {
+    const v = $('quickLogInput').value.trim();
+    if (!v) { showToast('로그 내용을 한 줄 적어 주세요.'); return; }
+    addLog(v, currentAi);
+    $('quickLogInput').value = '';
+    showToast('로그에 남겼어요!');
+  });
+  $('quickLogInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); $('addLogBtn').click(); }
+  });
+
+  function addTodo() {
+    const v = $('newTodoInput').value.trim();
+    if (!v) return;
+    const todos = getProject(selectedId).todos;
+    todos.unshift({ id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), text: v, done: false });
+    safeSet(pKey(selectedId, 'todos'), todos);
+    $('newTodoInput').value = '';
+    render();
+    showToast('남은 일에 넣었어요.');
+  }
+  $('addTodoBtn').addEventListener('click', addTodo);
+  $('newTodoInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); addTodo(); }
+  });
+
+  const saveTimers = {};
+  function scheduleTextSave(field, value, noteId) {
+    const note = $(noteId || 'goalSavedNote');
+    note.textContent = '저장 중…';
+    clearTimeout(saveTimers[field]);
+    saveTimers[field] = setTimeout(() => {
+      safeSet(pKey(selectedId, field), value);
+      note.textContent = '자동 저장됨';
+    }, 350);
+  }
+  $('goalInput').addEventListener('input', e => scheduleTextSave('goal', e.target.value));
+  $('rulesInput').addEventListener('input', e => scheduleTextSave('rules', e.target.value));
+  $('archiveInput').addEventListener('input', e => scheduleTextSave('archive', e.target.value, 'archiveSavedNote'));
+
+  $('applyImportBtn').addEventListener('click', () => {
+    const raw = $('importText').value.trim();
+    if (!raw) { showToast('붙여 넣을 요약을 먼저 입력해 주세요.'); return; }
+    const lines = raw.split(/\r?\n/).map(s => s.replace(/^[-*•]\s*/, '').trim()).filter(Boolean);
+    const logs = getProject(selectedId).logs;
+    const todos = getProject(selectedId).todos;
+    let addedTodo = 0;
+    const logLines = [];
+    lines.forEach(line => {
+      const m = line.match(/^(?:\[)?\s*(?:남은\s*일|다음|할\s*일|todo)\s*(?:\]\s*[:：]?|[:：])\s*(.+)$/i);
+      if (m && m[1].trim()) {
+        todos.unshift({ id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), text: m[1].trim(), done: false });
+        addedTodo++;
+      } else {
+        logLines.push(line);
+      }
+    });
+    if (logLines.length) {
+      logs.unshift({
+        id: 'l_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        time: nowLabel(),
+        ai: importAi,
+        text: logLines.join(' · ')
+      });
+      safeSet(pKey(selectedId, 'logs'), logs);
+    }
+    if (addedTodo) safeSet(pKey(selectedId, 'todos'), todos);
+    $('importSheet').classList.remove('open');
+    render();
+    showToast(addedTodo ? `로그와 남은 일 ${addedTodo}개를 합쳤어요!` : '로그에 그대로 합쳤어요!');
+  });
+
+  $('saveProjBtn').addEventListener('click', () => {
+    const name = $('projNameInput').value.trim();
+    const goal = $('projGoalInput').value.trim();
+    if (!name) { showToast('작업 이름을 적어 주세요.'); return; }
+    if (editingProjId) {
+      safeSet(pKey(editingProjId, 'name'), name);
+      safeSet(pKey(editingProjId, 'goal'), goal);
+      showToast('작업 정보를 고쳤어요.');
+    } else {
+      const id = 'p' + Date.now().toString(36);
+      const ids = getIds();
+      ids.push(id);
+      safeSet(K_IDS, ids);
+      safeSet(pKey(id, 'name'), name);
+      safeSet(pKey(id, 'goal'), goal);
+      safeSet(pKey(id, 'rules'), '한국어로만 쉽고 짧게 답하기');
+      safeSet(pKey(id, 'archive'), '');
+      safeSet(pKey(id, 'todos'), []);
+      safeSet(pKey(id, 'logs'), [{ id: 'l_' + Date.now(), time: nowLabel(), ai: '직접', text: '새 작업 시작' }]);
+      selectedId = id;
+      try { sessionStorage.setItem(K_LAST, id); } catch {}
+      showToast('새 작업을 추가했어요!');
+    }
+    $('projectSheet').classList.remove('open');
+    render();
+  });
+
+  $('askDeleteProjBtn').addEventListener('click', () => {
+    $('confirmDeleteRow').style.display = 'flex';
+  });
+  $('cancelDeleteBtn').addEventListener('click', () => {
+    $('confirmDeleteRow').style.display = 'none';
+  });
+  $('doDeleteBtn').addEventListener('click', () => {
+    const ids = getIds().filter(x => x !== editingProjId);
+    if (!ids.length) return;
+    safeSet(K_IDS, ids);
+    ['name', 'goal', 'rules', 'todos', 'logs', 'archive'].forEach(f => safeRemove(pKey(editingProjId, f)));
+    selectedId = ids[0];
+    try { sessionStorage.setItem(K_LAST, selectedId); } catch {}
+    $('projectSheet').classList.remove('open');
+    render();
+    showToast('작업을 삭제했어요.');
+  });
+
+  // 홈 화면에 추가 (PWA 설치)
+  let deferredInstall = null;
+  const installBtn = $('installBtn');
+  if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+    installBtn.hidden = true;
+  }
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredInstall = e;
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstall = null;
+    showToast('홈 화면에 추가했어요!');
+  });
+  installBtn.addEventListener('click', async () => {
+    if (deferredInstall) {
+      const ev = deferredInstall;
+      deferredInstall = null;
+      try { ev.prompt(); await ev.userChoice; } catch {}
+      return;
+    }
+    showToast("크롬 오른쪽 위 ⋮ → '홈 화면에 추가'를 누르면 바탕화면에 아이콘이 생겨요.");
+  });
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  // Boot
+  seedIfEmpty();
+  try { selectedId = sessionStorage.getItem(K_LAST) || getIds()[0]; } catch { selectedId = getIds()[0]; }
+  renderAiPills('aiPills', currentAi, v => { currentAi = v; });
+  renderAiPills('importAiPills', importAi, v => { importAi = v; });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -6,5 +6,6 @@ Disallow: /shorts/
 Disallow: /studio/
 Disallow: /tarot-book/
 Disallow: /photo-tool/
+Disallow: /ai-baton/
 
 Sitemap: https://ddakdagury80-crypto.github.io/arcana-live/sitemap.xml
